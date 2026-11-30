@@ -217,6 +217,7 @@ executionos/
   timeutils.py     UTC helpers and week/month/year bounds
   params.py        reading request values (period, date, timezone, cursor, JSON body)
   feedback.py      feedback route (a feature this small is one file)
+  integrations.py  work time for another app, with a server key (see Integrations)
   auth/            routes.py, tokens.py
   sessions/        routes.py, service.py, history.py
   dashboard/       routes.py, service.py, streak.py
@@ -650,6 +651,48 @@ All under `/api/`, with `@jwt_required()`.
 - The search waits 300 ms after the last key, needs 2 characters, and asks again after a change so its results stay current.
 - Settings replace the center and the right of the screen. The feedback text is kept in `feedbackStore` while you visit other options.
 - Sizes are `calc(N * var(--profile-size-unit))`. The unit follows the window's width and height, so the screen never scrolls. The content is `75vw` wide, like Rooms and the Dashboard.
+
+## Integrations
+
+`integrations.py`. AccPal, a private accountability app by the same owner, reads the finished work time of its users.
+ExecutionOS stays the source of truth.
+
+### Contract
+
+`GET /api/integrations/work-sessions` with the header `X-Integration-Key`. Another server calls it, so it takes a key
+instead of a sign-in.
+
+```json
+{
+  "success": true,
+  "username": "ana",
+  "sessions": [
+    { "date": "2026-10-27T12:00:00.000", "actual_time_seconds": 3600 }
+  ]
+}
+```
+
+- The whole history in one answer, oldest first. No missions, targets, or ids.
+- `date` is when the session ended, in UTC with no `Z`. AccPal converts it to local time.
+- Sessions with no time worked are left out. A running session does not count. Overdue room sessions are finalized first.
+- A wrong or missing key answers `401` "Invalid integration key". An unexpected failure answers a generic `500`. Every
+  answer has `Cache-Control: no-store`.
+
+### Keys
+
+- Set on the server in `INTEGRATION_KEYS`, written as `user_id:key,user_id:key`. They use user ids because a username
+  can change.
+- A key under 32 characters or a malformed entry is ignored. With the variable unset, nobody gets in.
+- A key grants only this read of that user. It is not a sign-in, it does not depend on the password, and it works until
+  it is removed.
+- No table, screen, CORS rule, rate limit, or pagination.
+
+### Adding a user
+
+1. Look up the user id: `SELECT id, username FROM users WHERE username = '...';`
+2. Create a key: `python3 -c "import secrets; print('xos_' + secrets.token_urlsafe(32))"`
+3. Add `id:key` to `INTEGRATION_KEYS` on Render and redeploy.
+4. The user pastes the key into AccPal.
 
 ## Dynamic DOM
 
