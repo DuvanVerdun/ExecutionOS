@@ -7,6 +7,51 @@
 - It shipped Nov 19, 2026, see `docs/changelog.md`.
 - Technical design is in `docs/architecture.md`, and behavior in `docs/product.md`.
 
+## AccPal Integration
+
+A backend change outside the version plan, **not live until it is deployed and the keys
+are set**. AccPal, a private accountability app by the same owner, reads the finished
+work time of its users. ExecutionOS stays the source of truth.
+
+### Contract
+
+`GET /api/integrations/work-sessions` with the header `X-Integration-Key`.
+
+```json
+{
+  "success": true,
+  "username": "ana",
+  "sessions": [
+    { "date": "2026-10-27T12:00:00.000", "actual_time_seconds": 3600 }
+  ]
+}
+```
+
+- The whole history in one answer, oldest first. No missions, targets, or ids.
+- `date` is when the session ended, in UTC with no `Z`. AccPal converts it to local time.
+- Sessions with no time worked are left out. A running session does not count.
+  Overdue room sessions are finalized first.
+- A wrong or missing key answers `401` "Invalid integration key". An unexpected failure
+  answers a generic `500`. Every answer has `Cache-Control: no-store`.
+
+### Keys
+
+- Set on the server in `INTEGRATION_KEYS`, written as `user_id:key,user_id:key`. They
+  use user ids because a username can change.
+- A key under 32 characters or a malformed entry is ignored. With the variable unset,
+  nobody gets in.
+- A key grants only this read of that user. It is not a sign-in, it does not depend on
+  the password, and it works until it is removed.
+- No new table, migration, screen, CORS change, rate limit, or pagination.
+
+### Setup
+
+1. Deploy the backend.
+2. Look up each user id: `SELECT id, username FROM users WHERE username IN (...);`
+3. Create one key per user: `python -c "import secrets; print('xos_' + secrets.token_urlsafe(32))"`
+4. Set `INTEGRATION_KEYS` on Render and redeploy.
+5. Each user pastes their key into AccPal.
+
 ## Next
 
 **v0.8 — Mobile Version** is next.

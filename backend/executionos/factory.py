@@ -11,6 +11,7 @@ from executionos.config import configure
 from executionos.dashboard.routes import dashboard_bp
 from executionos.extensions import db, jwt
 from executionos.feedback import feedback_bp
+from executionos.integrations import integrations_bp
 from executionos.rooms.routes import rooms_bp
 from executionos.sessions.routes import sessions_bp
 from executionos.social.routes import social_bp
@@ -26,7 +27,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     CORS(app, supports_credentials=True, origins=["https://executionos-mvp.netlify.app", "http://localhost:5500"])
     jwt.init_app(app)
 
-    for blueprint in (account_bp, admin_bp, auth_bp, sessions_bp, dashboard_bp, rooms_bp, feedback_bp, social_bp):
+    for blueprint in (account_bp, admin_bp, auth_bp, sessions_bp, dashboard_bp, rooms_bp, feedback_bp, social_bp, integrations_bp):
         app.register_blueprint(blueprint)
 
     return app

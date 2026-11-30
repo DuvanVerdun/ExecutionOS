@@ -20,6 +20,7 @@ def configure(app: Flask, test_config: dict[str, Any] | None = None) -> None:
 
         app.config["JWT_SECRET_KEY"] = os.environ["JWT_SECRET_KEY"]
         app.config["ADMIN_API_KEY"] = os.environ.get("ADMIN_API_KEY", "")
+        app.config["INTEGRATION_KEYS"] = os.environ.get("INTEGRATION_KEYS", "")
     else:
         app.config.update(test_config)
 
