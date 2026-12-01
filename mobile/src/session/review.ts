@@ -1,9 +1,12 @@
 import { randomUUID } from 'expo-crypto';
 import { authStore } from '@/auth/state';
+import { resetDashboardData } from '@/dashboard/dashboard';
 import { t } from '@/i18n/i18n';
 import { errorStatus } from '@/lib/errors';
 import { waitForMinimumFeedback } from '@/lib/timing';
 import { showMessage } from '@/message';
+import { loadStreakCelebration, showStreakCelebration } from '@/streak/celebration';
+import { loadStreak } from '@/streak/streak';
 import { postSession } from './api';
 import { planDraftStore, reviewStore, sessionStore } from './state';
 import { clearActiveSession, saveActiveSession, sessionQueue } from './storage';
@@ -29,7 +32,15 @@ async function resetApp(): Promise<void> {
 /** How a finished session ended: saved on the server, kept in the queue of the phone, or not done at all. */
 export type FinishOutcome = 'saved' | 'queued' | 'failed';
 
-/** Save or queue the exact submission, and report what happened. A failed one leaves the work where it was. */
+/** Tell the user how a finished session ended. */
+export function showFinishMessage(outcome: Exclude<FinishOutcome, 'failed'>): void {
+    showMessage(outcome === 'saved' ? t('session.saved') : t('session.savedOffline'), { isSuccess: outcome === 'saved' });
+}
+
+/**
+ * Save or queue the exact submission, and report what happened. A failed one leaves the work where it was.
+ * When the session was the first of the day, the streak celebration is set for the streak screen.
+ */
 export async function handleFinishWork(): Promise<FinishOutcome> {
     if (sessionStore.get().isFinishing) return 'failed';
     const userId = authStore.get().userId;
@@ -89,9 +100,12 @@ export async function handleFinishWork(): Promise<FinishOutcome> {
                 console.error('Could not remove synced session:', error);
             }
         }
+        const celebration = saved ? await loadStreakCelebration() : null;
         await waitForMinimumFeedback(feedbackStartedAt);
         await resetApp();
-        showMessage(saved ? t('session.saved') : t('session.savedOffline'), { isSuccess: saved });
+        resetDashboardData();
+        void loadStreak();
+        if (celebration) showStreakCelebration(celebration);
         outcome = saved ? 'saved' : 'queued';
     } catch (error) {
         console.error('Could not finish session:', error);

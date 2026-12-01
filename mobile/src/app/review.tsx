@@ -7,7 +7,8 @@ import { useBlockBackButton } from '@/hooks/useBlockBackButton';
 import { useT } from '@/i18n/i18n';
 import { formatDurationHoursMinutesSeconds } from '@/lib/durations';
 import { useStore } from '@/lib/store';
-import { handleContinueWork, handleFinishWork } from '@/session/review';
+import { streakCelebrationStore } from '@/streak/celebration';
+import { handleContinueWork, handleFinishWork, showFinishMessage } from '@/session/review';
 import { reviewStore, sessionStore, type FinishLabel } from '@/session/state';
 import { colors, fonts } from '@/theme';
 
@@ -34,9 +35,16 @@ export default function ReviewScreen() {
         router.replace('/focus');
     }
 
-    /** Save the session, and go back to Plan when it is saved or kept on the phone. */
+    /** Save the session. Then celebrate the streak if it grew, and otherwise open the Dashboard. */
     async function handleFinish(): Promise<void> {
-        if (await handleFinishWork() !== 'failed') router.dismissTo('/plan');
+        const outcome = await handleFinishWork();
+        if (outcome === 'failed') return;
+        if (streakCelebrationStore.get().celebration !== null) {
+            router.replace('/streak');
+            return;
+        }
+        router.dismissTo('/dashboard');
+        showFinishMessage(outcome);
     }
 
     return (

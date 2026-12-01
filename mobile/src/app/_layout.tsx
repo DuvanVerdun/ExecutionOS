@@ -44,6 +44,7 @@ export default function RootLayout() {
                         <Stack.Screen name="(tabs)" />
                         <Stack.Screen name="focus" options={{ gestureEnabled: false, animation: 'fade' }} />
                         <Stack.Screen name="review" options={{ gestureEnabled: false, animation: 'fade' }} />
+                        <Stack.Screen name="streak" options={{ gestureEnabled: false, animation: 'fade' }} />
                     </Stack.Protected>
                     <Stack.Protected guard={status === 'signedOut'}>
                         <Stack.Screen name="(auth)" />
