@@ -6841,3 +6841,16 @@ button.following-row:hover,
         font-size: 18px;
     }
 }
+
+@media (max-width: 900px) {
+    .modal-card {
+        --modal-size-unit: 0.75px;
+        max-height: 100%;
+        overflow-y: auto;
+    }
+
+    .modal-close-btn {
+        width: 40px;
+        height: 40px;
+    }
+}
