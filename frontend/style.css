@@ -7166,6 +7166,10 @@ button.following-row:hover,
         display: contents;
     }
 
+    .profile-header::before {
+        display: none;
+    }
+
     .profile-header .wordmark,
     .profile-header .streak-container {
         display: none;
