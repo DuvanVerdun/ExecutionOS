@@ -1,0 +1,294 @@
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
+import { Button } from '@/components/Button';
+import { useT, type TranslationKey } from '@/i18n/i18n';
+import { at } from '@/lib/arrays';
+import { formatMonthAndYear, formatShortDate, parseLocalDate } from '@/lib/dates';
+import { formatDurationHoursMinutes } from '@/lib/durations';
+import { useStore } from '@/lib/store';
+import { colors, fonts } from '@/theme';
+import type { CalendarDay } from '@/types/dashboard';
+import { loadStreak, shiftStreakMonth, streakStore } from './streak';
+
+const WEEKDAYS = [
+    'streak.monday', 'streak.tuesday', 'streak.wednesday', 'streak.thursday', 'streak.friday', 'streak.saturday', 'streak.sunday'
+] as const satisfies readonly TranslationKey[];
+
+const LEGEND = [
+    { state: 'work', label: 'streak.legendWork' },
+    { state: 'rest', label: 'streak.legendRest' },
+    { state: 'today', label: 'streak.legendToday' }
+] as const satisfies readonly { state: 'work' | 'rest' | 'today'; label: TranslationKey }[];
+
+/** Return how a day looks. A day without work looks like a day that has not come yet. */
+function getVisualState(day: CalendarDay): 'work' | 'rest' | 'today' | 'neutral' {
+    return day.state === 'work' || day.state === 'rest' || day.state === 'today' ? day.state : 'neutral';
+}
+
+/** Draw what the summary of a day says: its date, and what it holds. */
+function DaySummary({ day }: { day: CalendarDay }) {
+    const t = useT();
+    let detail: string;
+    if (day.state === 'work') {
+        const sessions = day.total_sessions === 1 ? t('streak.sessionsOne') : t('streak.sessionsOther', { count: day.total_sessions });
+        detail = `${sessions} · ${t('session.focused', { time: formatDurationHoursMinutes(day.total_time_seconds) })}`;
+    } else if (day.state === 'rest') {
+        detail = t('landing.tip.rest');
+    } else if (day.state === 'today') {
+        detail = t('landing.tip.today');
+    } else if (day.state === 'missed') {
+        detail = t('streak.noSessions');
+    } else {
+        detail = t('landing.tip.future');
+    }
+    return (
+        <View style={styles.summary}>
+            <Text style={styles.summaryDate}>{formatShortDate(parseLocalDate(day.date))}</Text>
+            <Text style={styles.summaryDetail}>{detail}</Text>
+        </View>
+    );
+}
+
+/** Draw the consistency calendar of a month: a circle for each day, the legend, and the totals. Touching a day shows its summary. */
+function CalendarBody() {
+    const t = useT();
+    const { view, calendar, restDaysRemaining, totalWorkedDays } = useStore(streakStore);
+    const [selectedDate, setSelectedDate] = useState<string | null>(null);
+    const isLoading = view === 'loading';
+    const selectedDay = calendar.days.find(/** Find the day that was touched. */ (day) => day.date === selectedDate) ?? null;
+
+    if (view === 'failed') {
+        return (
+            <View style={styles.failure}>
+                <Text style={styles.failureText}>{t('streak.loadFailed')}</Text>
+                <Button label={t('common.retry')} tone="quiet" onPress={() => { void loadStreak(); }} />
+            </View>
+        );
+    }
+
+    const firstDay = parseLocalDate(at(calendar.days, 0).date);
+    const emptyCellsBeforeFirstDay = (firstDay.getDay() + 6) % 7;
+
+    return (
+        <>
+            <View accessibilityLabel={isLoading ? t('streak.loading') : undefined} style={styles.grid}>
+                {WEEKDAYS.map(/** Draw a weekday heading. */ (weekday) => (
+                    <View key={weekday} style={styles.cell}>
+                        <Text style={styles.weekday}>{t(weekday)}</Text>
+                    </View>
+                ))}
+                {Array.from({ length: emptyCellsBeforeFirstDay }, /** Draw an empty cell before the first day. */ (_, index) => <View key={`empty-${index}`} style={styles.cell} />)}
+                {calendar.days.map(/** Draw a day with its work, rest, today, or neutral state. */ (day) => {
+                    const visualState = getVisualState(day);
+                    return (
+                        <View key={day.date} style={styles.cell}>
+                            <Pressable
+                                disabled={isLoading}
+                                style={[styles.day, isLoading ? styles.dayLoading : dayStyles[visualState]]}
+                                onPress={() => { setSelectedDate(day.date); }}
+                            >
+                                <Text style={[styles.dayNumber, !isLoading && visualState === 'work' && styles.dayNumberWork]}>
+                                    {isLoading ? '' : parseLocalDate(day.date).getDate()}
+                                </Text>
+                            </Pressable>
+                        </View>
+                    );
+                })}
+            </View>
+            {selectedDay !== null && !isLoading && <DaySummary day={selectedDay} />}
+            {!isLoading && (
+                <>
+                    <View style={styles.footer}>
+                        <View style={styles.legend}>
+                            {LEGEND.map(/** Draw a legend entry. */ ({ state, label }) => (
+                                <View key={state} style={styles.legendEntry}>
+                                    <View style={[styles.marker, dayStyles[state]]} />
+                                    <Text style={styles.legendLabel}>{t(label)}</Text>
+                                </View>
+                            ))}
+                        </View>
+                        <View style={styles.total}>
+                            <Text style={styles.totalValue}>{totalWorkedDays ?? '—'}</Text>
+                            <Text style={styles.totalLabel}>{t('streak.totalDays')}</Text>
+                        </View>
+                    </View>
+                    <Text style={styles.restDays}>
+                        {restDaysRemaining === 1 ? t('streak.restDaysOne') : t('streak.restDaysOther', { count: restDaysRemaining })}
+                    </Text>
+                </>
+            )}
+        </>
+    );
+}
+
+/** Draw the consistency calendar over the screen. It closes when the user touches outside it. */
+export function StreakCalendar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+    const t = useT();
+    const { calendar } = useStore(streakStore);
+    const title = calendar.month === '' ? '' : formatMonthAndYear(parseLocalDate(`${calendar.month}-01`));
+
+    return (
+        <Modal animationType="fade" transparent visible={isOpen} onRequestClose={onClose}>
+            <SafeAreaView style={styles.overlay}>
+                <Pressable accessibilityLabel={t('header.openStreak')} style={StyleSheet.absoluteFill} onPress={onClose} />
+                <View style={styles.card}>
+                    <View style={styles.monthRow}>
+                        <Pressable accessibilityLabel={t('streak.previousMonth')} accessibilityRole="button" hitSlop={8} onPress={() => { shiftStreakMonth(-1); }}>
+                            <ChevronLeftIcon color={colors.white} />
+                        </Pressable>
+                        <Text style={styles.month}>{title}</Text>
+                        <Pressable accessibilityLabel={t('streak.nextMonth')} accessibilityRole="button" hitSlop={8} onPress={() => { shiftStreakMonth(1); }}>
+                            <ChevronRightIcon color={colors.white} />
+                        </Pressable>
+                    </View>
+                    <CalendarBody />
+                </View>
+            </SafeAreaView>
+        </Modal>
+    );
+}
+
+const dayStyles = StyleSheet.create({
+    work: { backgroundColor: colors.reward },
+    rest: { borderWidth: 2, borderColor: colors.reward },
+    today: { backgroundColor: colors.border },
+    neutral: {}
+});
+
+const styles = StyleSheet.create({
+    overlay: {
+        flex: 1,
+        justifyContent: 'center',
+        padding: 16,
+        backgroundColor: 'rgba(11, 11, 11, 0.7)'
+    },
+    card: {
+        gap: 16,
+        padding: 20,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 24,
+        backgroundColor: colors.surface
+    },
+    monthRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+    },
+    month: {
+        color: colors.white,
+        fontFamily: fonts.regular,
+        fontSize: 24
+    },
+    grid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap'
+    },
+    cell: {
+        width: `${100 / 7}%`,
+        alignItems: 'center',
+        paddingVertical: 3
+    },
+    weekday: {
+        color: colors.white,
+        fontFamily: fonts.regular,
+        fontSize: 16
+    },
+    day: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 40,
+        height: 40,
+        borderRadius: 20
+    },
+    dayLoading: {
+        backgroundColor: colors.surfaceSelected
+    },
+    dayNumber: {
+        color: colors.white,
+        fontFamily: fonts.regular,
+        fontSize: 18
+    },
+    dayNumberWork: {
+        color: colors.page
+    },
+    summary: {
+        alignItems: 'center',
+        padding: 12,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 16,
+        backgroundColor: colors.surfaceSelected
+    },
+    summaryDate: {
+        color: colors.white,
+        fontFamily: fonts.regular,
+        fontSize: 18
+    },
+    summaryDetail: {
+        color: colors.text,
+        fontFamily: fonts.regular,
+        fontSize: 16
+    },
+    footer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 16
+    },
+    legend: {
+        gap: 8
+    },
+    legendEntry: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12
+    },
+    marker: {
+        width: 20,
+        height: 20,
+        borderRadius: 10
+    },
+    legendLabel: {
+        color: colors.white,
+        fontFamily: fonts.regular,
+        fontSize: 18
+    },
+    total: {
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingVertical: 14,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 16,
+        backgroundColor: colors.surfaceSelected
+    },
+    totalValue: {
+        color: colors.white,
+        fontFamily: fonts.bold,
+        fontSize: 26
+    },
+    totalLabel: {
+        color: colors.text,
+        fontFamily: fonts.regular,
+        fontSize: 16,
+        textAlign: 'center'
+    },
+    restDays: {
+        color: colors.text,
+        fontFamily: fonts.regular,
+        fontSize: 16,
+        lineHeight: 22
+    },
+    failure: {
+        gap: 16
+    },
+    failureText: {
+        color: colors.text,
+        fontFamily: fonts.regular,
+        fontSize: 18,
+        textAlign: 'center'
+    }
+});

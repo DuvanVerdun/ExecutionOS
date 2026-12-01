@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/Button';
 import { useT } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
@@ -33,6 +34,7 @@ export default function PlanScreen() {
 
     return (
         <SafeAreaView style={styles.screen}>
+            <AppHeader />
             <KeyboardAvoidingView behavior="padding" style={styles.screen}>
                 <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                     <View style={styles.card}>

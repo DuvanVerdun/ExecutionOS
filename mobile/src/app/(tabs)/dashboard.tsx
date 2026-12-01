@@ -2,6 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/Button';
 import { OptionMenu } from '@/components/OptionMenu';
 import { changeDashboardMetric, dashboardStore, loadDashboard, loadMoreSessions, retryPagination } from '@/dashboard/dashboard';
@@ -84,6 +85,7 @@ export default function DashboardScreen() {
 
     return (
         <SafeAreaView edges={['top']} style={styles.screen}>
+            <AppHeader />
             <FlatList
                 contentContainerStyle={styles.content}
                 data={groups}

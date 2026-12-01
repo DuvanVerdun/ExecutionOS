@@ -1,7 +1,9 @@
 import { authStore } from '@/auth/state';
+import { resetDashboardData } from '@/dashboard/dashboard';
 import { t } from '@/i18n/i18n';
 import { errorStatus } from '@/lib/errors';
 import { showMessage } from '@/message';
+import { loadStreak } from '@/streak/streak';
 import { postSession } from './api';
 import { sessionStore } from './state';
 import { sessionQueue } from './storage';
@@ -24,6 +26,8 @@ export async function syncOfflineWork(): Promise<void> {
             await postSession(item, userId);
             await sessionQueue.remove(userId, item.submissionId);
         }
+        resetDashboardData();
+        void loadStreak();
         showMessage(t('sync.done'), { isSuccess: true });
     } catch (error) {
         console.error('Session sync failed:', error);

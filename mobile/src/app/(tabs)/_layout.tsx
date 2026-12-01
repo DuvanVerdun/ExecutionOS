@@ -6,6 +6,7 @@ import { DashboardIcon, PlanIcon, UserIcon } from '@/components/icons';
 import { useT, type TranslationKey } from '@/i18n/i18n';
 import { restoreSavedWork } from '@/session/restore';
 import { syncOfflineWork } from '@/session/sync';
+import { loadStreak } from '@/streak/streak';
 import { colors } from '@/theme';
 
 interface TabIconProps {
@@ -30,13 +31,14 @@ const TABS = [
 
 /**
  * The screens of someone who is signed in, with the tab bar at the bottom. It shows icons only, and each tab has its name for screen readers.
- * When it opens, it brings back the work that was left unfinished. Each time the app comes back, it sends the sessions that waited.
+ * When it opens, it loads the streak and brings back the work that was left unfinished. Each time the app comes back, it sends the sessions that waited.
  */
 export default function TabsLayout() {
     const t = useT();
     const router = useRouter();
 
     useEffect(() => {
+        void loadStreak();
         void restoreSavedWork().then(/** Open the screen of the work that came back. */ (screen) => {
             if (screen === 'focus') router.push('/focus');
             if (screen === 'review') router.push('/review');
