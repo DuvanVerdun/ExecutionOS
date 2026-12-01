@@ -7156,9 +7156,14 @@ button.following-row:hover,
         display: none;
     }
 
-    .profile-card {
+    .profile-card,
+    .profile-skeleton-card {
         align-self: stretch;
     }
+    .profile-skeleton-card {
+        height: calc(460 * var(--profile-size-unit));
+    }
+
 
     .profile-icon-btn {
         width: 44px;
