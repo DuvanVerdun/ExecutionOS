@@ -6375,3 +6375,36 @@ button.following-row:hover,
         max-width: calc(100vw - 32px);
     }
 }
+
+@media (max-width: 900px) {
+    .register-screen,
+    .login-screen {
+        --lu: 1px;
+    }
+
+    .auth-header {
+        width: calc(100% - 32px);
+        height: 56px;
+        margin-top: 12px;
+        padding: 0 16px;
+    }
+
+    .auth-body {
+        padding: 16px 16px 32px;
+    }
+
+    .auth-visual {
+        display: none;
+    }
+
+    .auth-column {
+        width: min(480px, 100%);
+        gap: 16px;
+    }
+
+    .register-card,
+    .login-card {
+        gap: 24px;
+        padding: 32px 20px;
+    }
+}
