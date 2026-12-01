@@ -6300,10 +6300,10 @@ button.following-row:hover,
     .plan-header,
     .dashboard-header {
         --header-offset: 12px;
-        --header-padding: 16px;
+        --header-height: 56px;
+        --header-padding: calc(var(--header-height) / 2);
         --header-gap: 16px;
         --header-avatar-size: 32px;
-        --header-height: 56px;
     }
 
     .plan-header {
@@ -6324,6 +6324,7 @@ button.following-row:hover,
     #dashboard-streak-btn,
     #rooms-streak-btn,
     #profile-streak-btn {
+        margin: 0;
         font-size: 18px;
     }
 
