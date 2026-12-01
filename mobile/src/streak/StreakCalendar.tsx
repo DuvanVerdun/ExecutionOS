@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
@@ -27,8 +27,21 @@ function getVisualState(day: CalendarDay): 'work' | 'rest' | 'today' | 'neutral'
     return day.state === 'work' || day.state === 'rest' || day.state === 'today' ? day.state : 'neutral';
 }
 
-/** Draw what the summary of a day says: its date, and what it holds. */
-function DaySummary({ day }: { day: CalendarDay }) {
+/** Where a day sits in the grid. */
+interface SelectedDay {
+    day: CalendarDay;
+    /** The middle of the day, from the left of the grid. */
+    x: number;
+    /** The top of the day, from the top of the grid. */
+    y: number;
+}
+
+/** The width of the box that holds a summary. The summary is centered in it, and the box stays inside the grid. */
+const SUMMARY_BOX_WIDTH = 240;
+
+/** Draw what the summary of a day says: its date, and what it holds. It hangs above the day, like the one of the web. */
+function DaySummary({ selected, gridWidth, gridHeight }: { selected: SelectedDay; gridWidth: number; gridHeight: number }) {
+    const { day, x, y } = selected;
     const t = useT();
     let detail: string;
     if (day.state === 'work') {
@@ -44,9 +57,17 @@ function DaySummary({ day }: { day: CalendarDay }) {
         detail = t('landing.tip.future');
     }
     return (
-        <View style={styles.summary}>
-            <Text style={styles.summaryDate}>{formatShortDate(parseLocalDate(day.date))}</Text>
-            <Text style={styles.summaryDetail}>{detail}</Text>
+        <View
+            pointerEvents="none"
+            style={[styles.summaryBox, {
+                left: Math.min(Math.max(x - SUMMARY_BOX_WIDTH / 2, 0), gridWidth - SUMMARY_BOX_WIDTH),
+                bottom: gridHeight - y + 6
+            }]}
+        >
+            <View style={styles.summary}>
+                <Text style={styles.summaryDate}>{formatShortDate(parseLocalDate(day.date))}</Text>
+                <Text style={styles.summaryDetail}>{detail}</Text>
+            </View>
         </View>
     );
 }
@@ -55,9 +76,20 @@ function DaySummary({ day }: { day: CalendarDay }) {
 function CalendarBody() {
     const t = useT();
     const { view, calendar, restDaysRemaining, totalWorkedDays } = useStore(streakStore);
-    const [selectedDate, setSelectedDate] = useState<string | null>(null);
+    const [selected, setSelected] = useState<SelectedDay | null>(null);
+    const [gridSize, setGridSize] = useState({ width: 0, height: 0 });
+    const dayLayouts = useRef(new Map<string, { x: number; y: number; width: number }>());
     const isLoading = view === 'loading';
-    const selectedDay = calendar.days.find(/** Find the day that was touched. */ (day) => day.date === selectedDate) ?? null;
+
+    /** Show the summary of a day, or hide it when the day is touched again. */
+    function toggleSummary(day: CalendarDay): void {
+        const layout = dayLayouts.current.get(day.date);
+        if (layout === undefined || selected?.day.date === day.date) {
+            setSelected(null);
+            return;
+        }
+        setSelected({ day, x: layout.x + layout.width / 2, y: layout.y });
+    }
 
     if (view === 'failed') {
         return (
@@ -73,7 +105,11 @@ function CalendarBody() {
 
     return (
         <>
-            <View accessibilityLabel={isLoading ? t('streak.loading') : undefined} style={styles.grid}>
+            <View
+                accessibilityLabel={isLoading ? t('streak.loading') : undefined}
+                style={styles.grid}
+                onLayout={(event) => { setGridSize(event.nativeEvent.layout); }}
+            >
                 {WEEKDAYS.map(/** Draw a weekday heading. */ (weekday) => (
                     <View key={weekday} style={styles.cell}>
                         <Text style={styles.weekday}>{t(weekday)}</Text>
@@ -83,11 +119,15 @@ function CalendarBody() {
                 {calendar.days.map(/** Draw a day with its work, rest, today, or neutral state. */ (day) => {
                     const visualState = getVisualState(day);
                     return (
-                        <View key={day.date} style={styles.cell}>
+                        <View
+                            key={day.date}
+                            style={styles.cell}
+                            onLayout={(event) => { dayLayouts.current.set(day.date, event.nativeEvent.layout); }}
+                        >
                             <Pressable
                                 disabled={isLoading}
                                 style={[styles.day, isLoading ? styles.dayLoading : dayStyles[visualState]]}
-                                onPress={() => { setSelectedDate(day.date); }}
+                                onPress={() => { toggleSummary(day); }}
                             >
                                 <Text style={[styles.dayNumber, !isLoading && visualState === 'work' && styles.dayNumberWork]}>
                                     {isLoading ? '' : parseLocalDate(day.date).getDate()}
@@ -96,8 +136,8 @@ function CalendarBody() {
                         </View>
                     );
                 })}
+                {selected !== null && !isLoading && <DaySummary selected={selected} gridWidth={gridSize.width} gridHeight={gridSize.height} />}
             </View>
-            {selectedDay !== null && !isLoading && <DaySummary day={selectedDay} />}
             {!isLoading && (
                 <>
                     <View style={styles.footer}>
@@ -143,7 +183,7 @@ export function StreakCalendar({ isOpen, onClose }: { isOpen: boolean; onClose: 
                             <ChevronRightIcon color={colors.white} />
                         </Pressable>
                     </View>
-                    <CalendarBody />
+                    <CalendarBody key={calendar.month} />
                 </View>
             </SafeAreaView>
         </Modal>
@@ -213,6 +253,11 @@ const styles = StyleSheet.create({
     },
     dayNumberWork: {
         color: colors.page
+    },
+    summaryBox: {
+        position: 'absolute',
+        alignItems: 'center',
+        width: SUMMARY_BOX_WIDTH
     },
     summary: {
         alignItems: 'center',
