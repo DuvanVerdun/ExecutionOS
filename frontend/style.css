@@ -6505,34 +6505,14 @@ button.following-row:hover,
         pointer-events: none;
         transition: opacity .3s ease;
     }
+        background: linear-gradient(to bottom, transparent, var(--color-page));
 
     .landing-cta-fade.is-shown {
         opacity: 1;
     }
 
-    .landing-cta-fade::before,
-    .landing-cta-fade::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        transition: opacity .3s ease;
-    }
-
-    .landing-cta-fade::before {
-        background: linear-gradient(to bottom, transparent, var(--color-page));
-    }
-
-    .landing-cta-fade::after {
-        background: linear-gradient(to bottom, transparent, var(--color-cta));
+    .landing-header.is-at-end .landing-cta-fade {
         opacity: 0;
-    }
-
-    .landing-header.is-at-end .landing-cta-fade::before {
-        opacity: 0;
-    }
-
-    .landing-header.is-at-end .landing-cta-fade::after {
-        opacity: 1;
     }
 
     .landing-screen {
