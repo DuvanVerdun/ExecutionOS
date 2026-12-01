@@ -88,3 +88,30 @@ export function StopIcon({ color }: IconProps) {
         </Svg>
     );
 }
+
+/** The three lines of a filter button. */
+export function FilterIcon({ color }: IconProps) {
+    return (
+        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round">
+            <Path d="M4 7h16M7 12h10M10 17h4" />
+        </Svg>
+    );
+}
+
+/** The arrow that points left, to the previous period. */
+export function ChevronLeftIcon({ color }: IconProps) {
+    return (
+        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M15 6l-6 6 6 6" />
+        </Svg>
+    );
+}
+
+/** The arrow that points right, to the next period. */
+export function ChevronRightIcon({ color }: IconProps) {
+    return (
+        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M9 6l6 6-6 6" />
+        </Svg>
+    );
+}

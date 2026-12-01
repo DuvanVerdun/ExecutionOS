@@ -1,8 +1,182 @@
-import { ScreenTitle } from '@/components/ScreenTitle';
-import { useT } from '@/i18n/i18n';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button } from '@/components/Button';
+import { OptionMenu } from '@/components/OptionMenu';
+import { changeDashboardMetric, dashboardStore, loadDashboard, loadMoreSessions, retryPagination } from '@/dashboard/dashboard';
+import { PeriodControls } from '@/dashboard/PeriodControls';
+import { DayCard, type DayGroup } from '@/dashboard/SessionHistory';
+import { SummaryCards } from '@/dashboard/SummaryCards';
+import { TrendChart } from '@/dashboard/TrendChart';
+import { useT, type PlainTranslationKey } from '@/i18n/i18n';
+import { groupSessionsByLocalDate } from '@/lib/dates';
+import { useStore } from '@/lib/store';
+import { colors, fonts } from '@/theme';
+import type { DashboardMetric } from '@/types/dashboard';
 
-/** Draw the Dashboard screen. */
+const METRICS = [
+    { value: 'time', label: 'dashboard.metricTime' },
+    { value: 'completion', label: 'dashboard.metricCompletion' },
+    { value: 'sessions', label: 'dashboard.metricSessions' }
+] as const satisfies readonly { value: DashboardMetric; label: PlainTranslationKey }[];
+
+/** Draw the placeholders of the numbers and the chart while the Dashboard loads. */
+function Skeleton() {
+    return (
+        <View accessibilityRole="progressbar" style={styles.skeleton}>
+            <View style={[styles.skeletonBlock, styles.skeletonSummary]} />
+            <View style={[styles.skeletonBlock, styles.skeletonChart]} />
+        </View>
+    );
+}
+
+/** Draw the Dashboard screen: the numbers of a period, the trend, and the history of its sessions. */
 export default function DashboardScreen() {
     const t = useT();
-    return <ScreenTitle title={t('nav.dashboard')} />;
+    const router = useRouter();
+    const { period, metric, surface, data, sessions, dailySummaries, isLoadingMore, paginationFailed } = useStore(dashboardStore);
+    const groups: DayGroup[] = [...groupSessionsByLocalDate(sessions).entries()].map(/** Join the sessions of a day with the summary of that day. */ ([dateKey, daySessions]) => ({
+        dateKey,
+        sessions: daySessions,
+        summary: dailySummaries[dateKey]
+    }));
+
+    useFocusEffect(useCallback(() => {
+        if (dashboardStore.get().data === null) void loadDashboard();
+    }, []));
+
+    const header = (
+        <View style={styles.header}>
+            <View style={styles.titleRow}>
+                {surface !== 'error' && <Text style={styles.title}>{t('dashboard.stats')}</Text>}
+                <PeriodControls />
+            </View>
+            {surface === 'loading' && <Skeleton />}
+            {surface === 'error' && (
+                <View style={styles.message}>
+                    <Text style={styles.messageTitle}>{`${t('dashboard.unreachable')} ${t('dashboard.tryAgainSoon')}`}</Text>
+                    <Button label={t('common.retry')} tone="quiet" onPress={() => { void loadDashboard(); }} />
+                </View>
+            )}
+            {surface === 'empty' && (
+                <View style={styles.message}>
+                    <Text style={styles.messageTitle}>{t('dashboard.emptyTitle')}</Text>
+                    <Text style={styles.messageText}>{t('dashboard.emptyText')}</Text>
+                    <Button label={t('dashboard.startMission')} onPress={() => { router.navigate('/plan'); }} />
+                </View>
+            )}
+            {surface === 'data' && data !== null && (
+                <>
+                    <SummaryCards summary={data.summary} />
+                    <View style={styles.chartCard}>
+                        <View style={styles.chartHeader}>
+                            <Text style={styles.title}>{t('dashboard.chartTitle')}</Text>
+                            <OptionMenu label="dashboard.chooseMetric" options={METRICS} selected={metric} onSelect={changeDashboardMetric} />
+                        </View>
+                        <TrendChart buckets={data.trend} period={period} metric={metric} />
+                    </View>
+                    <Text style={styles.title}>{t('dashboard.sessionHistory')}</Text>
+                </>
+            )}
+        </View>
+    );
+
+    return (
+        <SafeAreaView edges={['top']} style={styles.screen}>
+            <FlatList
+                contentContainerStyle={styles.content}
+                data={groups}
+                keyExtractor={(group) => group.dateKey}
+                ListFooterComponent={
+                    <View style={styles.footer}>
+                        {isLoadingMore && <ActivityIndicator color={colors.text} />}
+                        {paginationFailed && (
+                            <>
+                                <Text style={styles.messageText}>{t('common.moreSessionsFailed')}</Text>
+                                <Button label={t('common.retry')} tone="quiet" onPress={retryPagination} />
+                            </>
+                        )}
+                    </View>
+                }
+                ListHeaderComponent={header}
+                renderItem={({ item }) => <DayCard group={item} />}
+                onEndReached={() => { void loadMoreSessions(); }}
+                onEndReachedThreshold={0.5}
+            />
+        </SafeAreaView>
+    );
 }
+
+const styles = StyleSheet.create({
+    screen: {
+        flex: 1,
+        backgroundColor: colors.page
+    },
+    content: {
+        padding: 16,
+        paddingBottom: 32
+    },
+    header: {
+        gap: 16
+    },
+    titleRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12
+    },
+    title: {
+        color: colors.text,
+        fontFamily: fonts.bold,
+        fontSize: 22
+    },
+    skeleton: {
+        gap: 16
+    },
+    skeletonBlock: {
+        borderRadius: 24,
+        backgroundColor: colors.surface
+    },
+    skeletonSummary: {
+        height: 220
+    },
+    skeletonChart: {
+        height: 300
+    },
+    chartCard: {
+        gap: 16,
+        padding: 16,
+        borderRadius: 24,
+        backgroundColor: colors.surface
+    },
+    chartHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+    },
+    message: {
+        alignItems: 'stretch',
+        gap: 16,
+        paddingVertical: 32
+    },
+    messageTitle: {
+        color: colors.white,
+        fontFamily: fonts.bold,
+        fontSize: 24,
+        lineHeight: 30,
+        textAlign: 'center'
+    },
+    messageText: {
+        color: colors.text,
+        fontFamily: fonts.regular,
+        fontSize: 18,
+        lineHeight: 24,
+        textAlign: 'center'
+    },
+    footer: {
+        gap: 16,
+        paddingTop: 24
+    }
+});

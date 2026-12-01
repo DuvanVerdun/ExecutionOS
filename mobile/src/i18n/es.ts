@@ -158,5 +158,7 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'streak.sessionsOne': '1 sesión',
     'streak.sessionsOther': '{count} sesiones',
     'streak.restDaysOne': 'Te queda 1 día de descanso esta semana.',
-    'streak.restDaysOther': 'Te quedan {count} días de descanso esta semana.'
+    'streak.restDaysOther': 'Te quedan {count} días de descanso esta semana.',
+    'review.sessions': 'Sesiones',
+    'review.averageSessionTime': 'Tiempo promedio por sesión'
 };

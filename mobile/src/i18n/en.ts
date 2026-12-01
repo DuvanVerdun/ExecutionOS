@@ -159,5 +159,7 @@ export const en = {
     'streak.sessionsOne': '1 session',
     'streak.sessionsOther': '{count} sessions',
     'streak.restDaysOne': '1 rest day remaining this week.',
-    'streak.restDaysOther': '{count} rest days remaining this week.'
+    'streak.restDaysOther': '{count} rest days remaining this week.',
+    'review.sessions': 'Sessions',
+    'review.averageSessionTime': 'Avg. Session Time'
 } as const;
