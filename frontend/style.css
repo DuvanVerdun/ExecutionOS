@@ -6505,11 +6505,11 @@ button.following-row:hover,
         left: 0;
         display: block;
         height: calc(var(--landing-cta-height) + 2 * var(--landing-cta-margin));
+        background: linear-gradient(to bottom, transparent, var(--color-page));
         opacity: 0;
         pointer-events: none;
         transition: opacity .3s ease;
     }
-        background: linear-gradient(to bottom, transparent, var(--color-page));
 
     .landing-cta-fade.is-shown {
         opacity: 1;
@@ -7159,10 +7159,10 @@ button.following-row:hover,
     .profile-skeleton-card {
         align-self: stretch;
     }
+
     .profile-skeleton-card {
         height: calc(460 * var(--profile-size-unit));
     }
-
 
     .profile-icon-btn {
         width: 44px;
