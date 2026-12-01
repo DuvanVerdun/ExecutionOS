@@ -78,3 +78,8 @@ export async function setLanguage(language: Language): Promise<void> {
         return;
     }
 }
+
+/** Return the locale that dates and numbers follow in the language the app shows now. */
+export function getLocale(): string {
+    return languageStore.get().language === 'es' ? 'es' : 'en-US';
+}

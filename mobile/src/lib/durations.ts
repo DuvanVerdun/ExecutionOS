@@ -16,6 +16,14 @@ export function formatDuration(totalSeconds: number): string {
     return String(seconds);
 }
 
+/** Format a duration using hours and whole minutes. */
+export function formatDurationHoursMinutes(totalSeconds: number): string {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    if (hours >= 1) return `${hours}h ${minutes}${t('common.minutesShort')}`;
+    return `${minutes}${t('common.minutesShort')}`;
+}
+
 /** Format a duration with unit labels and sub-minute seconds. */
 export function formatDurationHoursMinutesSeconds(totalSeconds: number): string {
     const hours = Math.floor(totalSeconds / 3600);
@@ -31,4 +39,11 @@ export function formatDurationHoursMinutesSeconds(totalSeconds: number): string 
         return `${minutes}${t('common.minutesShort')}`;
     }
     return `${seconds} ${t('common.secondsLong')}`;
+}
+
+/** Format an average session time. Averages under a minute show seconds. */
+export function formatAverageSessionTime(totalSeconds: number | null): string {
+    if (totalSeconds === null) return '0m';
+    if (totalSeconds < 60) return `${totalSeconds}s`;
+    return formatDurationHoursMinutes(totalSeconds);
 }

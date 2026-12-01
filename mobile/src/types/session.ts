@@ -35,3 +35,35 @@ export interface StoredActiveSession {
     userId: number | null;
     pendingSubmission: SessionSubmission | null;
 }
+
+/** A saved session in a history list. */
+export interface HistorySession {
+    id: number;
+    /** UTC time without a Z. */
+    date: string;
+    mission: string;
+    target_time_seconds: number;
+    actual_time_seconds: number;
+    percentage_completed: number;
+    completion_status: CompletionStatus;
+}
+
+export interface DailySummary {
+    total_sessions: number;
+    total_time_seconds: number;
+    average_completion_percentage: number;
+    average_session_time_seconds: number;
+}
+
+/** Where the next page of the history starts. */
+export interface HistoryCursor {
+    date: string;
+    id: number;
+}
+
+/** One page of the user's own history. */
+export interface HistoryPage {
+    sessions: HistorySession[];
+    daily_summaries: Record<string, DailySummary>;
+    next_cursor: HistoryCursor | null;
+}
