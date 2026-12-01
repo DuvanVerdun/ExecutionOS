@@ -6719,3 +6719,125 @@ button.following-row:hover,
         overflow: hidden;
     }
 }
+
+@media (max-width: 900px) {
+    .dashboard-container {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .dashboard-content {
+        width: calc(100vw - 32px);
+    }
+
+    .dashboard-weekly-stats-container,
+    #dashboard-data-container {
+        width: 100%;
+    }
+
+    .dashboard-stats-header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .dashboard-content-title {
+        width: auto;
+        font-size: 22px;
+    }
+
+    .dashboard-period-controls {
+        gap: 8px;
+    }
+
+    .dashboard-period-navigation {
+        gap: 2px;
+        height: 40px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .dashboard-filter-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .dashboard-summary-card {
+        gap: 8px;
+        padding: 16px;
+    }
+
+    .dashboard-summary-value {
+        font-size: 28px;
+    }
+
+    .dashboard-summary-label {
+        font-size: 16px;
+    }
+
+    .dashboard-loading {
+        --skeleton-summary-row-height: calc(2 * 16px + 28px * 1.15 + 8px + 16px * 1.25);
+    }
+
+    .dashboard-trend-section {
+        gap: 16px;
+        margin-bottom: 40px;
+        padding: 16px 4px 8px;
+    }
+
+    .dashboard-trend-header {
+        padding: 0 12px;
+    }
+
+    #dashboard-trend-chart,
+    .dashboard-skeleton-chart {
+        aspect-ratio: 360 / 260;
+    }
+
+    .dashboard-skeleton-chart {
+        min-height: 0;
+    }
+
+    #dashboard-sessions-list-container {
+        gap: 40px;
+    }
+
+    .dashboard-session-card {
+        gap: 16px;
+        padding: 40px 16px 24px;
+    }
+
+    .dashboard-session-date {
+        left: 16px;
+        max-width: calc(100% - 32px);
+        padding: 8px 16px;
+        font-size: 15px;
+        white-space: nowrap;
+    }
+
+    .dashboard-session-mission-container {
+        gap: 12px;
+    }
+
+    .dashboard-daily-summary {
+        gap: 16px;
+    }
+
+    .dashboard-session-time-and-percentage-container,
+    .dashboard-daily-summary-metrics {
+        gap: 8px;
+        font-size: 14px;
+    }
+
+    .dashboard-session-toggle-menu-icon {
+        padding: 8px;
+    }
+
+    .dashboard-error-message,
+    .empty-dashboard-cta-title {
+        font-size: 24px;
+    }
+
+    .empty-dashboard-cta-paragraph {
+        font-size: 18px;
+    }
+}
