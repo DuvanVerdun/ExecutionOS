@@ -24,6 +24,13 @@ export function formatDurationHoursMinutes(totalSeconds: number): string {
     return `${minutes}${t('common.minutesShort')}`;
 }
 
+/** Format a duration with the short units `h` and `m`, like "1h 30m". */
+export function formatDurationCompact(totalSeconds: number): string {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    return hours >= 1 ? `${hours}h ${minutes}m` : `${minutes}m`;
+}
+
 /** Format a duration with unit labels and sub-minute seconds. */
 export function formatDurationHoursMinutesSeconds(totalSeconds: number): string {
     const hours = Math.floor(totalSeconds / 3600);

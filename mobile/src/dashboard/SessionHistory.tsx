@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@/i18n/i18n';
 import { at } from '@/lib/arrays';
 import { formatSessionDateLabel } from '@/lib/dates';
-import { formatDurationHoursMinutes } from '@/lib/durations';
+import { formatDurationCompact } from '@/lib/durations';
 import { colors, fonts } from '@/theme';
 import type { DailySummary, HistorySession } from '@/types/session';
 
@@ -21,7 +21,7 @@ function DailySummarySection({ summary }: { summary: DailySummary }) {
             <Text style={styles.summaryTitle}>{t('dashboard.dailySummary')}</Text>
             <View style={styles.metrics}>
                 <Text style={styles.metric}>{t('dashboard.dailySessions', { count: summary.total_sessions })}</Text>
-                <Text style={styles.metric}>{t('session.focused', { time: formatDurationHoursMinutes(summary.total_time_seconds) })}</Text>
+                <Text style={styles.metric}>{t('session.focused', { time: formatDurationCompact(summary.total_time_seconds) })}</Text>
                 <Text style={styles.metric}>{t('dashboard.dailyCompletion', { percentage: Math.round(summary.average_completion_percentage) })}</Text>
             </View>
         </View>
@@ -35,8 +35,8 @@ function SessionRow({ session }: { session: HistorySession }) {
         <View style={styles.block}>
             <Text style={styles.mission}>{session.mission}</Text>
             <View style={styles.metrics}>
-                <Text style={styles.metric}>{t('session.target', { time: formatDurationHoursMinutes(session.target_time_seconds) })}</Text>
-                <Text style={styles.metric}>{t('session.focused', { time: formatDurationHoursMinutes(session.actual_time_seconds) })}</Text>
+                <Text style={styles.metric}>{t('session.target', { time: formatDurationCompact(session.target_time_seconds) })}</Text>
+                <Text style={styles.metric}>{t('session.focused', { time: formatDurationCompact(session.actual_time_seconds) })}</Text>
                 <Text style={styles.metric}>{t('session.completion', { percentage: Math.floor(session.percentage_completed) })}</Text>
             </View>
         </View>
