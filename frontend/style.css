@@ -6677,6 +6677,21 @@ button.following-row:hover,
         font-size: 15px;
     }
 
+    .landing-review-time {
+        font-size: min(26px, 7vw);
+        white-space: nowrap;
+    }
+
+    .landing-review-buttons {
+        gap: 12px;
+    }
+
+    .landing-review-buttons button {
+        flex: 1;
+        padding: 14px 12px;
+        font-size: 17px;
+    }
+
     .landing-proof-demo .dashboard-trend-section {
         padding: 12px 8px;
         gap: 12px;
@@ -6793,7 +6808,9 @@ button.following-row:hover,
     }
 
     #review-actual-time-display {
-        font-size: 28px;
+        font-size: min(28px, 7vw);
+        overflow-wrap: normal;
+        text-wrap: balance;
     }
 
     .review-button-container {
@@ -7113,7 +7130,8 @@ button.following-row:hover,
     }
 
     .room-review-card #review-actual-time-display {
-        font-size: 28px;
+        font-size: min(28px, 7vw);
+        overflow-wrap: normal;
     }
 
     .room-review-card .review-summary > div {
