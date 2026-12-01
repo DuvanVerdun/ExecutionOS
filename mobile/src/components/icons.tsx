@@ -115,3 +115,23 @@ export function ChevronRightIcon({ color }: IconProps) {
         </Svg>
     );
 }
+
+/** The three dots, one above the other, of the button that opens the options of an item. */
+export function MoreIcon({ color }: IconProps) {
+    return (
+        <Svg width={24} height={24} viewBox="0 0 24 24">
+            <Circle cx="12" cy="5" r="2" fill={color} />
+            <Circle cx="12" cy="12" r="2" fill={color} />
+            <Circle cx="12" cy="19" r="2" fill={color} />
+        </Svg>
+    );
+}
+
+/** The cross of the button that closes a window. */
+export function CloseIcon({ color }: IconProps) {
+    return (
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round">
+            <Path d="M6 6 18 18M18 6 6 18" />
+        </Svg>
+    );
+}

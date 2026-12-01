@@ -10,10 +10,11 @@ interface AuthFieldProps {
     onChangeText: (value: string) => void;
     /** What is wrong with the value. Empty when nothing is. */
     error: string;
-    autoComplete: 'email' | 'username' | 'current-password' | 'new-password';
+    autoComplete: 'email' | 'username' | 'current-password' | 'new-password' | 'off';
     /** A hint shown under the field while there is no error. */
     hint?: string;
     isPassword?: boolean;
+    maxLength?: number;
     keyboardType?: KeyboardTypeOptions;
     returnKeyType?: ReturnKeyTypeOptions;
     onSubmitEditing?: () => void;
@@ -22,7 +23,7 @@ interface AuthFieldProps {
 
 /** Draw a form field. Its label sits inside the field, and moves up to the border when the field has focus or text. */
 export function AuthField({
-    label, value, onChangeText, error, autoComplete, hint, isPassword = false, keyboardType, returnKeyType, onSubmitEditing, inputRef
+    label, value, onChangeText, error, autoComplete, hint, isPassword = false, maxLength, keyboardType, returnKeyType, onSubmitEditing, inputRef
 }: AuthFieldProps) {
     const t = useT();
     const [isFocused, setIsFocused] = useState(false);
@@ -39,6 +40,7 @@ export function AuthField({
                     autoComplete={autoComplete}
                     autoCorrect={false}
                     keyboardType={keyboardType}
+                    maxLength={maxLength}
                     returnKeyType={returnKeyType}
                     secureTextEntry={isPassword && !isVisible}
                     style={[styles.input, isPassword && styles.passwordInput]}

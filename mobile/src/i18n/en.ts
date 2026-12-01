@@ -171,5 +171,6 @@ export const en = {
     'session.delete': 'Delete Session',
     'session.deleting': 'Deleting…',
     'session.deleteConfirm': 'Delete this session?',
-    'session.deleteFailed': 'Couldn’t delete this session. Try again.'
+    'session.deleteFailed': 'Couldn’t delete this session. Try again.',
+    'session.openMenu': 'Session options'
 } as const;

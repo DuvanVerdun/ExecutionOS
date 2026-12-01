@@ -170,5 +170,6 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'session.delete': 'Eliminar sesión',
     'session.deleting': 'Eliminando…',
     'session.deleteConfirm': '¿Eliminar esta sesión?',
-    'session.deleteFailed': 'No se pudo eliminar esta sesión. Inténtalo de nuevo.'
+    'session.deleteFailed': 'No se pudo eliminar esta sesión. Inténtalo de nuevo.',
+    'session.openMenu': 'Opciones de la sesión'
 };

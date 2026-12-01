@@ -5,6 +5,7 @@ import { formatSessionDateLabel } from '@/lib/dates';
 import { formatDurationCompact } from '@/lib/durations';
 import { colors, fonts } from '@/theme';
 import type { DailySummary, HistorySession } from '@/types/session';
+import { SessionMenu } from './SessionMenu';
 
 /** The sessions of one local day, and the summary of that day when it has more than one session. */
 export interface DayGroup {
@@ -33,7 +34,10 @@ function SessionRow({ session }: { session: HistorySession }) {
     const t = useT();
     return (
         <View style={styles.block}>
-            <Text style={styles.mission}>{session.mission}</Text>
+            <View style={styles.missionRow}>
+                <Text style={styles.mission}>{session.mission}</Text>
+                <SessionMenu session={session} />
+            </View>
             <View style={styles.metrics}>
                 <Text style={styles.metric}>{t('session.target', { time: formatDurationCompact(session.target_time_seconds) })}</Text>
                 <Text style={styles.metric}>{t('session.focused', { time: formatDurationCompact(session.actual_time_seconds) })}</Text>
@@ -100,7 +104,13 @@ const styles = StyleSheet.create({
         fontFamily: fonts.regular,
         fontSize: 16
     },
+    missionRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 12
+    },
     mission: {
+        flex: 1,
         color: colors.text,
         fontFamily: fonts.regular,
         fontSize: 18,
