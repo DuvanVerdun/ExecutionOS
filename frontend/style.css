@@ -6631,3 +6631,91 @@ button.following-row:hover,
         font-size: 16px;
     }
 }
+
+@media (max-width: 900px) {
+    .plan-screen {
+        height: auto;
+        min-height: 100dvh;
+    }
+
+    .plan-container {
+        flex: 1;
+        height: auto;
+        padding-top: var(--mobile-header-space);
+    }
+
+    .plan-content {
+        flex: 1;
+        height: auto;
+        padding-top: 16px;
+    }
+
+    .plan-input-section {
+        --plan-size-unit: 0.75px;
+        width: min(480px, calc(100vw - 32px));
+        min-height: 0;
+    }
+
+    .focus-screen {
+        padding: 16px;
+    }
+
+    #focus-timer-ring-container {
+        width: min(480px, 70dvh, calc(100vw - 32px));
+    }
+
+    .focus-display-container {
+        width: 66%;
+    }
+
+    #focus-mission-display {
+        font-size: 18px;
+    }
+
+    #focus-target-time-display {
+        font-size: 16px;
+    }
+
+    #focus-current-time-display {
+        flex: 0 0 auto;
+        font-size: min(64px, 15vw);
+    }
+
+    .focus-button-container .normal-button {
+        padding: 18px;
+    }
+
+    .review-screen {
+        padding: 0 16px;
+    }
+
+    .review-container {
+        width: min(480px, calc(100vw - 32px));
+        padding: 24px 20px;
+    }
+
+    .review-summary > div {
+        padding: 24px 8px;
+    }
+
+    #review-actual-time-display {
+        font-size: 28px;
+    }
+
+    .review-button-container {
+        gap: 12px;
+    }
+
+    .review-button-container button {
+        flex: 1;
+        padding: 14px 12px;
+        font-size: 18px;
+    }
+
+    .streak-screen {
+        --streak-size-unit: min(0.75px, calc(100vw / 560));
+        --streak-flame-size: calc(200 * var(--streak-size-unit));
+        padding: 24px;
+        overflow: hidden;
+    }
+}
