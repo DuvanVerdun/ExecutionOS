@@ -6411,8 +6411,11 @@ button.following-row:hover,
         --calendar-size-unit: 0.75px;
     }
 
+    .streak-day-summary {
+        margin-left: var(--tooltip-shift, 0px);
+    }
+
     .streak-day-summary:not(.landing-day-summary) {
-        left: 50% !important;
         width: max-content;
         max-width: calc(100vw - 32px);
     }
@@ -6648,10 +6651,6 @@ button.following-row:hover,
 
     .landing-proof-demo .dashboard-summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .landing-day-summary {
-        left: calc(50% + var(--tooltip-shift, 0px));
     }
 
     .landing-proof-demo .dashboard-metric-toggle button {

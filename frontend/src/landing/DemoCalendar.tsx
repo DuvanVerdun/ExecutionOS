@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useKeepInWindow } from '../hooks/useKeepInWindow';
 import { useT, type TranslationKey } from '../i18n/i18n';
 import { parseLocalDate } from '../lib/dates';
 import { DaySummaryContent } from '../streak/DaySummaryContent';
@@ -13,28 +14,10 @@ function getVisualState(day: CalendarDay): 'work' | 'rest' | 'today' | 'neutral'
     return day.state === 'work' || day.state === 'rest' || day.state === 'today' ? day.state : 'neutral';
 }
 
-/** The space that a summary card keeps from the edges of the window. */
-const CARD_MARGIN_PX = 8;
-
-/**
- * Draw the summary card of a day: its date, and what it holds. It hangs above the day.
- * A day near the edge of a narrow window would push the card out of it, so the card slides back in (`--tooltip-shift`, used by the mobile layout).
- */
+/** Draw the summary card of a day: its date, and what it holds. It hangs above the day. */
 function DaySummary({ day }: { day: CalendarDay }) {
     const cardRef = useRef<HTMLDivElement>(null);
-
-    useLayoutEffect(() => {
-        const card = cardRef.current;
-        const cell = card?.parentElement;
-        if (!card || !cell) return;
-        const cellBox = cell.getBoundingClientRect();
-        const center = cellBox.left + cellBox.width / 2;
-        const halfWidth = card.offsetWidth / 2;
-        const outsideLeft = CARD_MARGIN_PX - (center - halfWidth);
-        const outsideRight = center + halfWidth - (document.documentElement.clientWidth - CARD_MARGIN_PX);
-        const shift = outsideLeft > 0 ? outsideLeft : outsideRight > 0 ? -outsideRight : 0;
-        card.style.setProperty('--tooltip-shift', `${shift}px`);
-    }, []);
+    useKeepInWindow(cardRef);
 
     return (
         <div ref={cardRef} className="streak-day-summary landing-day-summary" role="tooltip">

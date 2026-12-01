@@ -1,5 +1,6 @@
 import { useRef, useState, type MouseEvent } from 'react';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useKeepInWindow } from '../hooks/useKeepInWindow';
 import { useRevealedWhenInView } from '../hooks/useRevealedWhenInView';
 import { useT } from '../i18n/i18n';
 import { at } from '../lib/arrays';
@@ -48,6 +49,8 @@ interface TrendChartProps {
 export function TrendChart({ buckets, period, metric }: TrendChartProps) {
     const t = useT();
     const plotRef = useRef<HTMLDivElement>(null);
+    const summaryRef = useRef<HTMLDivElement>(null);
+    useKeepInWindow(summaryRef);
     const isRevealed = useRevealedWhenInView(plotRef, REVEAL_WAIT_MS);
     const shape = useIsMobile() ? MOBILE_SHAPE : WIDE_SHAPE;
     const plotWidth = shape.width - shape.left - shape.right;
@@ -167,6 +170,7 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
             </svg>
             {hoveredPoint && (
                 <div
+                    ref={summaryRef}
                     key={hoveredPoint.bucket.bucket_start}
                     className="streak-day-summary dashboard-trend-summary"
                     role="tooltip"
