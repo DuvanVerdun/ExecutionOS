@@ -13,7 +13,8 @@ export function StreakSection({ today }: { today: Date }) {
     const [isPillHovered, setIsPillHovered] = useState(false);
     const days = demoMonthDays(today);
     const dayBeforeYesterday = formatLocalDate(addDays(today, -2));
-    const pillDate = days.some(/** Find the day before yesterday. */ (day) => day.date === dayBeforeYesterday) ? dayBeforeYesterday : null;
+    const fallbackPillDate = isMobile ? formatLocalDate(today) : null;
+    const pillDate = days.some(/** Find the day before yesterday. */ (day) => day.date === dayBeforeYesterday) ? dayBeforeYesterday : fallbackPillDate;
     const leadingBlanks = (parseLocalDate(at(days, 0).date).getDay() + 6) % 7;
     const restDaysRemaining = demoRestDaysRemaining(today);
 
@@ -32,6 +33,7 @@ export function StreakSection({ today }: { today: Date }) {
                     className={isPillHovered ? 'landing-hover-pill is-hovered' : 'landing-hover-pill'}
                     onMouseEnter={() => { setIsPillHovered(true); }}
                     onMouseLeave={() => { setIsPillHovered(false); }}
+                    onClick={isMobile ? () => { setIsPillHovered(true); } : undefined}
                 >
                     {t(isMobile ? 'landing.streak.tap' : 'landing.streak.hover')}<span aria-hidden="true"> →</span>
                 </p>
