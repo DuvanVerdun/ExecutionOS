@@ -27,7 +27,8 @@ export async function configureNotifications(): Promise<void> {
     try {
         await setNotificationChannelAsync(CHANNEL_ID, {
             name: t('notification.channel'),
-            importance: AndroidImportance.HIGH
+            importance: AndroidImportance.HIGH,
+            vibrationPattern: [0, 250, 250, 250]
         });
     } catch (error) {
         console.error('Could not set up the target alert channel:', error);
