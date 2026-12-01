@@ -4,17 +4,12 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } f
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/Button';
+import { TimeInput } from '@/components/TimeInput';
 import { useT } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
 import { startWork, validateMissionFields, type MissionValidationError } from '@/session/plan';
 import { planDraftStore } from '@/session/state';
 import { colors, fonts } from '@/theme';
-
-/** Turn what the user typed into a HH:MM time. Each digit comes in from the right, like on a kitchen timer. */
-function toTimeInput(text: string): string {
-    const digits = text.replace(/\D/g, '').slice(-4).padStart(4, '0');
-    return `${digits.slice(0, 2)}:${digits.slice(2)}`;
-}
 
 /** Draw the Plan screen: the mission, the time to focus, and the button that starts the work. */
 export default function PlanScreen() {
@@ -53,13 +48,11 @@ export default function PlanScreen() {
                         </View>
                         <View style={styles.group}>
                             <Text style={styles.heading}>{t('mission.timeHeading')}</Text>
-                            <TextInput
-                                accessibilityLabel={t('mission.timeLabel')}
-                                keyboardType="number-pad"
-                                selection={{ start: targetTime.length, end: targetTime.length }}
-                                style={[styles.input, styles.timeInput, error?.field === 'targetTime' && styles.inputInvalid]}
+                            <TimeInput
+                                isInvalid={error?.field === 'targetTime'}
+                                label={t('mission.timeLabel')}
                                 value={targetTime}
-                                onChangeText={(value) => { planDraftStore.update({ targetTime: toTimeInput(value) }); setError(null); }}
+                                onChange={(value) => { planDraftStore.update({ targetTime: value }); setError(null); }}
                             />
                             {error?.field === 'targetTime' && <Text style={[styles.error, styles.centered]}>{error.message}</Text>}
                         </View>
@@ -106,11 +99,6 @@ const styles = StyleSheet.create({
         color: colors.text,
         fontFamily: fonts.regular,
         fontSize: 20
-    },
-    timeInput: {
-        alignSelf: 'center',
-        minWidth: 140,
-        textAlign: 'center'
     },
     inputInvalid: {
         borderColor: colors.cta
