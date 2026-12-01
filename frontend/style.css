@@ -6295,13 +6295,14 @@ button.following-row:hover,
     :root {
         --mobile-nav-height: 64px;
         --mobile-header-space: 84px;
+        --mobile-pill-inset: 28px;
     }
 
     .plan-header,
     .dashboard-header {
         --header-offset: 12px;
         --header-height: 56px;
-        --header-padding: calc(var(--header-height) / 2);
+        --header-padding: var(--mobile-pill-inset);
         --header-gap: 16px;
         --header-avatar-size: 32px;
     }
@@ -6330,8 +6331,8 @@ button.following-row:hover,
 
     .header-nav {
         position: fixed;
-        right: 0;
         z-index: 10;
+        right: 0;
         bottom: 0;
         left: 0;
         box-sizing: border-box;
@@ -6437,7 +6438,7 @@ button.following-row:hover,
         width: calc(100% - 32px);
         height: 56px;
         margin-top: 12px;
-        padding: 0 16px;
+        padding: 0 var(--mobile-pill-inset);
     }
 
     .auth-body {
@@ -6467,11 +6468,11 @@ button.following-row:hover,
 @media (max-width: 950px) {
     .landing-header {
         top: 12px;
-        left: 12px;
-        width: calc(100% - 24px);
+        left: 16px;
+        width: calc(100% - 32px);
         height: 56px;
-        gap: 8px;
-        padding: 0 12px;
+        gap: 4px;
+        padding: 0 var(--mobile-pill-inset);
         background-color: rgb(20 20 20 / calc(var(--header-background, 0) * 95%));
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
@@ -6480,6 +6481,16 @@ button.following-row:hover,
     .landing-header {
         --landing-cta-height: 56px;
         --landing-cta-margin: 16px;
+    }
+
+    .landing-login-btn {
+        padding: 0.5em 0.7em;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .language-toggle {
+        font-size: 13px;
     }
 
     .landing-header-cta {
@@ -7290,5 +7301,26 @@ button.following-row:hover,
 
     .settings-skeleton-text {
         width: min(100%, 360px);
+    }
+}
+
+@media (max-width: 362px) {
+    :root {
+        --mobile-pill-inset: 20px;
+    }
+}
+
+@media (max-width: 340px) {
+    :root {
+        --mobile-pill-inset: 12px;
+    }
+
+    .landing-header {
+        gap: 2px;
+    }
+
+    .landing-login-btn {
+        padding: 0.4em 0.55em;
+        font-size: 11px;
     }
 }
