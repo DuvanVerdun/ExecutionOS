@@ -135,3 +135,12 @@ export function CloseIcon({ color }: IconProps) {
         </Svg>
     );
 }
+
+/** The arrow that points up, of the button that goes back to the top. */
+export function ArrowUpIcon({ color }: IconProps) {
+    return (
+        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="m6 12 6-6 6 6M12 6v12" />
+        </Svg>
+    );
+}

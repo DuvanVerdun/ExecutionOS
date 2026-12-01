@@ -1,9 +1,10 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/Button';
+import { ArrowUpIcon } from '@/components/icons';
 import { OptionMenu } from '@/components/OptionMenu';
 import { changeDashboardMetric, dashboardStore, loadDashboard, loadMoreSessions, retryPagination } from '@/dashboard/dashboard';
 import { PeriodControls } from '@/dashboard/PeriodControls';
@@ -37,6 +38,9 @@ export default function DashboardScreen() {
     const t = useT();
     const router = useRouter();
     const { period, metric, surface, data, sessions, dailySummaries, isLoadingMore, paginationFailed } = useStore(dashboardStore);
+    const listRef = useRef<FlatList<DayGroup>>(null);
+    const [statsHeight, setStatsHeight] = useState(0);
+    const [isPastStats, setIsPastStats] = useState(false);
     const groups: DayGroup[] = [...groupSessionsByLocalDate(sessions).entries()].map(/** Join the sessions of a day with the summary of that day. */ ([dateKey, daySessions]) => ({
         dateKey,
         sessions: daySessions,
@@ -48,7 +52,7 @@ export default function DashboardScreen() {
     }, []));
 
     const header = (
-        <View style={styles.header}>
+        <View style={styles.header} onLayout={(event) => { setStatsHeight(event.nativeEvent.layout.height); }}>
             <View style={styles.titleRow}>
                 {surface !== 'error' && <Text style={styles.title}>{t('dashboard.stats')}</Text>}
                 <PeriodControls />
@@ -87,6 +91,7 @@ export default function DashboardScreen() {
         <SafeAreaView edges={['top']} style={styles.screen}>
             <AppHeader />
             <FlatList
+                ref={listRef}
                 contentContainerStyle={styles.content}
                 data={groups}
                 keyExtractor={(group) => group.dateKey}
@@ -103,9 +108,21 @@ export default function DashboardScreen() {
                 }
                 ListHeaderComponent={header}
                 renderItem={({ item }) => <DayCard group={item} />}
+                scrollEventThrottle={100}
                 onEndReached={() => { void loadMoreSessions(); }}
                 onEndReachedThreshold={0.5}
+                onScroll={(event) => { setIsPastStats(event.nativeEvent.contentOffset.y > statsHeight); }}
             />
+            {isPastStats && (
+                <Pressable
+                    accessibilityLabel={t('dashboard.backToStats')}
+                    accessibilityRole="button"
+                    style={styles.backToStats}
+                    onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); }}
+                >
+                    <ArrowUpIcon color={colors.text} />
+                </Pressable>
+            )}
         </SafeAreaView>
     );
 }
@@ -180,5 +197,18 @@ const styles = StyleSheet.create({
     footer: {
         gap: 16,
         paddingTop: 24
+    },
+    backToStats: {
+        position: 'absolute',
+        right: 16,
+        bottom: 16,
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 52,
+        height: 52,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 26,
+        backgroundColor: colors.surface
     }
 });
