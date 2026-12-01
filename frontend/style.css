@@ -698,6 +698,10 @@ button {
     font-size: clamp(20px, 1.875vw, 44px);
 }
 
+.header-nav {
+    display: contents;
+}
+
 .header-nav-btn {
     padding: 0;
     border: none;
@@ -6266,4 +6270,108 @@ button.following-row:hover,
 .settings-retry-btn:focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: 4px;
+}
+
+
+/* Mobile Styles */
+
+@media (max-width: 900px) {
+    :root {
+        --mobile-nav-height: 64px;
+        --mobile-header-space: 84px;
+    }
+
+    .plan-header,
+    .dashboard-header {
+        --header-offset: 12px;
+        --header-padding: 16px;
+        --header-gap: 16px;
+        --header-avatar-size: 32px;
+        --header-height: 56px;
+    }
+
+    .plan-header {
+        left: 16px;
+        width: calc(100% - 32px);
+    }
+
+    .dashboard-header {
+        width: calc(100% - 32px);
+    }
+
+    .plan-header .wordmark,
+    .dashboard-header .wordmark {
+        font-size: 20px;
+    }
+
+    #plan-streak-btn,
+    #dashboard-streak-btn,
+    #rooms-streak-btn,
+    #profile-streak-btn {
+        font-size: 18px;
+    }
+
+    .header-nav {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        height: var(--mobile-nav-height);
+        padding: 8px 16px;
+        border-top: 1px solid var(--color-border);
+        background-color: rgb(20 20 20 / 85%);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+    }
+
+    .header-nav-btn {
+        border-radius: 12px;
+        font-size: 16px;
+    }
+
+    .header-nav-btn[aria-current='page'] {
+        background-color: var(--color-surface-selected);
+    }
+
+    .plan-screen,
+    .dashboard-screen,
+    .rooms-screen,
+    .profile-screen {
+        box-sizing: border-box;
+        padding-bottom: calc(var(--mobile-nav-height) + 24px);
+    }
+
+    .dashboard-back-to-stats {
+        right: 16px;
+        bottom: calc(var(--mobile-nav-height) + 16px);
+        width: 48px;
+        height: 48px;
+    }
+
+    #plan-streak-popup,
+    #dashboard-streak-popup,
+    #rooms-streak-popup,
+    #profile-streak-popup {
+        --calendar-size-unit: min(0.8px, calc((100vw - 32px) / 460));
+        max-height: calc(100dvh - var(--header-offset) - var(--header-height) - var(--mobile-nav-height) - 32px);
+    }
+
+    .streak-day-summary {
+        --calendar-size-unit: 0.75px;
+    }
+
+    .streak-day-summary:not(.landing-day-summary) {
+        left: 50% !important;
+        width: max-content;
+        max-width: calc(100vw - 32px);
+    }
+
+    .floating-message {
+        top: var(--mobile-header-space);
+        max-width: calc(100vw - 32px);
+    }
 }

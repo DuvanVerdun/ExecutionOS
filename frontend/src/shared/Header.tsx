@@ -19,7 +19,7 @@ interface HeaderProps {
     className: string;
 }
 
-/** Draw the header of a screen: the wordmark, the three navigation buttons, the streak and the way to the Profile. */
+/** Draw the header of a screen: the wordmark, the three navigation buttons, the streak and the way to the Profile. On mobile the stylesheet moves the navigation to the bottom. */
 export function Header({ screen, className }: HeaderProps) {
     const t = useT();
     const { openScreen: openStreakScreen, currentStreak } = useStore(streakStore);
@@ -46,17 +46,19 @@ export function Header({ screen, className }: HeaderProps) {
     return (
         <header className={className}>
             <h1 className="wordmark">ExecutionOS</h1>
-            {NAVIGATION_SCREENS.map(/** Draw a navigation button. The one of the current screen is marked. */ (target) => (
-                <button
-                    key={target}
-                    type="button"
-                    className="header-nav-btn"
-                    aria-current={target === screen ? 'page' : undefined}
-                    onClick={() => { void goToHeaderScreen(target, screen); }}
-                >
-                    {t(NAVIGATION_LABELS[target])}
-                </button>
-            ))}
+            <nav className="header-nav">
+                {NAVIGATION_SCREENS.map(/** Draw a navigation button. The one of the current screen is marked. */ (target) => (
+                    <button
+                        key={target}
+                        type="button"
+                        className="header-nav-btn"
+                        aria-current={target === screen ? 'page' : undefined}
+                        onClick={() => { void goToHeaderScreen(target, screen); }}
+                    >
+                        {t(NAVIGATION_LABELS[target])}
+                    </button>
+                ))}
+            </nav>
             <div className="streak-container">
                 <button
                     ref={streakButtonRef}

@@ -3,6 +3,7 @@ import { setLoginRequiredHandler } from '../auth/http';
 import { authStore } from '../auth/state';
 import { leaveDashboardScreen, resetDashboardData } from '../dashboard/dashboard';
 import { t } from '../i18n/i18n';
+import { scrollToTopOnMobile } from '../lib/viewport';
 import { leaveProfileScreen, resetProfileData } from '../profile/profile';
 import { leaveRoomScreen } from '../rooms/room';
 import { resetRoomSessionClient, setReviewRoomMode } from '../rooms/room-session';
@@ -53,6 +54,9 @@ export function registerNavigationHooks(): void {
     });
     addBeforeSwitchHook(/** Start the next screen at the top: the Landing is a long page, and the page keeps its scroll. */ (_nextScreen, currentScreen) => {
         if (currentScreen === 'landing') window.scrollTo(0, 0);
+    });
+    addBeforeSwitchHook(/** Start every screen at the top on mobile. */ () => {
+        scrollToTopOnMobile();
     });
     addBeforeSwitchHook(/** Prepare the Focus and Review screens before they show. */ (nextScreen, currentScreen) => {
         if (nextScreen === 'focus' && currentScreen === 'loading') {

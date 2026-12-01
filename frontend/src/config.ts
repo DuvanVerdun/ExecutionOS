@@ -6,6 +6,9 @@ if (window.location.hostname === 'executionos-mvp.netlify.app') {
     BACKEND_URL = 'https://localhost:5000';
 }
 
+/** The windows that get the mobile layout. It is the media query that `style.css` uses. */
+export const MOBILE_MEDIA_QUERY = '(max-width: 900px)';
+
 export const ROOM_POLL_INTERVAL_MS = 15000;
 
 export const ROOM_REQUEST_TIMEOUT_MS = 20000;
