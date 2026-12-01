@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { Button } from '@/components/Button';
+import { Pulse } from '@/components/Pulse';
 import { useT, type TranslationKey } from '@/i18n/i18n';
 import { at } from '@/lib/arrays';
 import { formatMonthAndYear, formatShortDate, parseLocalDate } from '@/lib/dates';
@@ -124,21 +125,19 @@ function CalendarBody() {
                             style={styles.cell}
                             onLayout={(event) => { dayLayouts.current.set(day.date, event.nativeEvent.layout); }}
                         >
-                            <Pressable
-                                disabled={isLoading}
-                                style={[styles.day, isLoading ? styles.dayLoading : dayStyles[visualState]]}
-                                onPress={() => { toggleSummary(day); }}
-                            >
-                                <Text style={[styles.dayNumber, !isLoading && visualState === 'work' && styles.dayNumberWork]}>
-                                    {isLoading ? '' : parseLocalDate(day.date).getDate()}
-                                </Text>
-                            </Pressable>
+                            {isLoading ? <Pulse style={[styles.day, styles.dayLoading]} /> : (
+                                <Pressable style={[styles.day, dayStyles[visualState]]} onPress={() => { toggleSummary(day); }}>
+                                    <Text style={[styles.dayNumber, visualState === 'work' && styles.dayNumberWork]}>
+                                        {parseLocalDate(day.date).getDate()}
+                                    </Text>
+                                </Pressable>
+                            )}
                         </View>
                     );
                 })}
                 {selected !== null && !isLoading && <DaySummary selected={selected} gridWidth={gridSize.width} gridHeight={gridSize.height} />}
             </View>
-            {!isLoading && (
+            {isLoading ? <Pulse style={styles.loadingFooter} /> : (
                 <>
                     <View style={styles.footer}>
                         <View style={styles.legend}>
@@ -300,6 +299,11 @@ const styles = StyleSheet.create({
         color: colors.white,
         fontFamily: fonts.regular,
         fontSize: 18
+    },
+    loadingFooter: {
+        height: 110,
+        borderRadius: 24,
+        backgroundColor: colors.border
     },
     total: {
         alignItems: 'center',
