@@ -102,6 +102,15 @@ export async function loadMoreSessions(): Promise<void> {
     }
 }
 
+/** Show a new mission on a session of the list. The server has already saved it, and no total depends on it. */
+export function setSessionMission(sessionId: number, mission: string): void {
+    dashboardStore.update({
+        sessions: dashboardStore.get().sessions.map(/** Change the mission of the matching session. */ (session) => (
+            session.id === sessionId ? { ...session, mission } : session
+        ))
+    });
+}
+
 /** Retry the failed history page request. */
 export function retryPagination(): void {
     if (dashboardStore.get().isLoading || dashboardStore.get().isLoadingMore) return;
@@ -109,8 +118,11 @@ export function retryPagination(): void {
     void loadMoreSessions();
 }
 
-/** Show loaded Dashboard data: the summary and trend, the first sessions, and the position of the next page. */
-function showDashboard(dashboardResult: ApiSuccess<DashboardData>, firstPage: Pick<DashboardState, 'sessions' | 'dailySummaries' | 'nextCursor'>): void {
+/** The sessions on screen, their daily summaries, and where the next page starts. */
+type SessionList = Pick<DashboardState, 'sessions' | 'dailySummaries' | 'nextCursor'>;
+
+/** Show loaded Dashboard data: the summary and trend, the sessions, and the position of the next page. */
+function showDashboard(dashboardResult: ApiSuccess<DashboardData>, firstPage: SessionList): void {
     const { period, anchorDates } = dashboardStore.get();
     const nextAnchorDates = period !== 'all_time' && dashboardResult.period.start_date
         ? { ...anchorDates, [period]: dashboardResult.period.start_date }
@@ -153,6 +165,51 @@ export async function loadDashboard(): Promise<void> {
         if (generation !== loadGeneration) return;
         console.error('Dashboard loading error:', error);
         dashboardStore.update({ surface: 'error' });
+    } finally {
+        if (generation === loadGeneration) dashboardStore.update({ isLoading: false });
+    }
+}
+
+/** Fetch session pages from the first one until there are at least this many sessions, or no page is left. */
+async function fetchSessionsAtLeast(period: DashboardPeriod, anchorDate: string, minimumCount: number): Promise<SessionList> {
+    let list: SessionList = { sessions: [], dailySummaries: {}, nextCursor: null };
+    do {
+        const page = await fetchSessionsPage(period, anchorDate, list.nextCursor);
+        if (!page.success) throw new Error(page.error);
+        list = {
+            sessions: [...list.sessions, ...page.sessions],
+            dailySummaries: { ...list.dailySummaries, ...page.daily_summaries },
+            nextCursor: page.next_cursor
+        };
+    } while (list.nextCursor !== null && list.sessions.length < minimumCount);
+    return list;
+}
+
+/**
+ * Update the Dashboard after a session was deleted, without a loading state.
+ * The session leaves the list at once. The summary, the trend and the daily summaries then refresh in place,
+ * and the list keeps the length it had. If the refresh fails, the whole Dashboard loads again.
+ */
+export async function refreshDashboard(deletedSessionId: number): Promise<void> {
+    const generation = ++loadGeneration;
+    const { period, anchorDates, sessions } = dashboardStore.get();
+    const anchorDate = anchorDates[period];
+    const remaining = sessions.filter(/** Keep every session except the deleted one. */ (session) => session.id !== deletedSessionId);
+    dashboardStore.update({ sessions: remaining, isLoading: true, isLoadingMore: false, paginationFailed: false });
+
+    try {
+        const [dashboardResult, list] = await Promise.all([
+            fetchDashboardData(period, anchorDate),
+            fetchSessionsAtLeast(period, anchorDate, remaining.length)
+        ]);
+        if (generation !== loadGeneration) return;
+        if (!dashboardResult.success) throw new Error(dashboardResult.error);
+        showDashboard(dashboardResult, list);
+        await loadStreak();
+    } catch (error) {
+        if (generation !== loadGeneration) return;
+        console.error('Dashboard refresh error:', error);
+        await loadDashboard();
     } finally {
         if (generation === loadGeneration) dashboardStore.update({ isLoading: false });
     }

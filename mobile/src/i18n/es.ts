@@ -160,5 +160,15 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'streak.restDaysOne': 'Te queda 1 día de descanso esta semana.',
     'streak.restDaysOther': 'Te quedan {count} días de descanso esta semana.',
     'review.sessions': 'Sesiones',
-    'review.averageSessionTime': 'Tiempo promedio por sesión'
+    'review.averageSessionTime': 'Tiempo promedio por sesión',
+    'common.save': 'Guardar',
+    'common.saving': 'Guardando…',
+    'session.edit': 'Editar misión',
+    'session.editClose': 'Cerrar el formulario de editar misión',
+    'session.missionLabel': 'Misión',
+    'session.editFailed': 'No se pudo guardar la misión. Inténtalo de nuevo.',
+    'session.delete': 'Eliminar sesión',
+    'session.deleting': 'Eliminando…',
+    'session.deleteConfirm': '¿Eliminar esta sesión?',
+    'session.deleteFailed': 'No se pudo eliminar esta sesión. Inténtalo de nuevo.'
 };

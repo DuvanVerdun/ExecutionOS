@@ -10,7 +10,7 @@ export interface MissionValidationError {
 }
 
 /** Return the problem of a mission, or an empty string when the mission is valid. */
-function getMissionError(mission: string): string {
+export function getMissionError(mission: string): string {
     if (!mission.trim()) return t('mission.required');
     if (mission.length > 50) return t('mission.tooLong');
     return '';

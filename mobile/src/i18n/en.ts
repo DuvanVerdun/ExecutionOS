@@ -161,5 +161,15 @@ export const en = {
     'streak.restDaysOne': '1 rest day remaining this week.',
     'streak.restDaysOther': '{count} rest days remaining this week.',
     'review.sessions': 'Sessions',
-    'review.averageSessionTime': 'Avg. Session Time'
+    'review.averageSessionTime': 'Avg. Session Time',
+    'common.save': 'Save',
+    'common.saving': 'Saving…',
+    'session.edit': 'Edit Mission',
+    'session.editClose': 'Close edit mission form',
+    'session.missionLabel': 'Mission',
+    'session.editFailed': 'Couldn’t save the mission. Try again.',
+    'session.delete': 'Delete Session',
+    'session.deleting': 'Deleting…',
+    'session.deleteConfirm': 'Delete this session?',
+    'session.deleteFailed': 'Couldn’t delete this session. Try again.'
 } as const;
