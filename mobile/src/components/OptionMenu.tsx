@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View, type HostInstance } from 'react-native';
 import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { colors, fonts } from '@/theme';
 import { FilterIcon } from './icons';
@@ -22,7 +22,7 @@ interface MenuPosition {
 export function OptionMenu<Value extends string>({ label, options, selected, onSelect }: OptionMenuProps<Value>) {
     const t = useT();
     const { width: windowWidth } = useWindowDimensions();
-    const buttonRef = useRef<View>(null);
+    const buttonRef = useRef<HostInstance>(null);
     const [position, setPosition] = useState<MenuPosition | null>(null);
 
     /** Open the menu under the button. */
