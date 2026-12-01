@@ -118,7 +118,7 @@ export const en = {
     'dashboard.noSessions': 'No sessions in this period.',
     'dashboard.dailySummary': 'Daily Summary',
     'dashboard.dailySessions': '{count} sessions',
-    'dashboard.dailyCompletion': '{percentage}% avg. completion',
+    'dashboard.dailyCompletion': '{percentage}% completed',
     'streak.previousMonth': 'Previous month',
     'streak.nextMonth': 'Next month',
     'streak.loadFailed': 'Couldn’t load this month. Try again.',

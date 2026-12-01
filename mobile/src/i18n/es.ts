@@ -117,7 +117,7 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'dashboard.noSessions': 'No hay sesiones en este período.',
     'dashboard.dailySummary': 'Resumen del día',
     'dashboard.dailySessions': '{count} sesiones',
-    'dashboard.dailyCompletion': '{percentage}% de completado promedio',
+    'dashboard.dailyCompletion': '{percentage}% completado',
     'streak.previousMonth': 'Mes anterior',
     'streak.nextMonth': 'Mes siguiente',
     'streak.loadFailed': 'No se pudo cargar este mes. Inténtalo de nuevo.',
