@@ -9,17 +9,19 @@ import { FloatingMessage } from '@/components/FloatingMessage';
 import { Unreachable } from '@/components/Unreachable';
 import { loadLanguage } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
+import { checkSavedWork, resetSavedWorkCheck, restoreStore } from '@/session/restore';
 import { configureNotifications } from '@/session/notification';
 import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
-/** The first thing the app does: load the fonts and the language, restore the sign-in, and show the screens of the user who is signed in or out. */
+/** The first thing the app does: load the fonts and the language, restore the sign-in and the saved work, and show the screens of the user who is signed in or out. */
 export default function RootLayout() {
     const [areFontsLoaded] = useFonts({ Outfit_400Regular, Outfit_600SemiBold, Outfit_700Bold });
     const [isLanguageLoaded, setIsLanguageLoaded] = useState(false);
     const { status } = useStore(authStore);
-    const isReady = areFontsLoaded && isLanguageLoaded && status !== 'starting';
+    const { status: savedWorkStatus } = useStore(restoreStore);
+    const isReady = areFontsLoaded && isLanguageLoaded && status !== 'starting' && (status !== 'signedIn' || savedWorkStatus === 'done');
 
     useEffect(() => {
         void loadLanguage().then(() => {
@@ -28,6 +30,11 @@ export default function RootLayout() {
         });
         void restoreSession();
     }, []);
+
+    useEffect(() => {
+        if (status === 'signedIn') void checkSavedWork();
+        else resetSavedWorkCheck();
+    }, [status]);
 
     useEffect(() => {
         if (isReady) void SplashScreen.hideAsync();
