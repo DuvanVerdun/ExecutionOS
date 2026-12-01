@@ -118,6 +118,7 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'landing.streak.text': 'Los días de descanso son planeados, no fallos.',
     'landing.streak.days': 'días de racha',
     'landing.streak.hover': 'Pasa el cursor sobre un día para ver sus sesiones',
+    'landing.streak.tap': 'Toca un día para ver sus sesiones',
     'landing.tip.rest': 'Día de descanso',
     'landing.tip.today': 'Hoy',
     'landing.tip.future': 'Aún sin sesiones',

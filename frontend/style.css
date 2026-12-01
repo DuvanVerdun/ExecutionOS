@@ -6612,17 +6612,8 @@ button.following-row:hover,
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .landing-calendar-grid {
-        position: relative;
-    }
-
-    .landing-calendar-grid .streak-calendar-day {
-        position: static;
-    }
-
-    .landing-calendar-grid .streak-calendar-day-work.is-highlighted,
-    .landing-calendar-grid .streak-calendar-day-today.is-highlighted {
-        filter: none;
+    .landing-day-summary {
+        left: calc(50% + var(--tooltip-shift, 0px));
     }
 
     .landing-proof-demo .dashboard-metric-toggle button {
