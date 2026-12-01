@@ -1,0 +1,37 @@
+export type CompletionStatus = 'completed' | 'partial';
+
+/** The session being worked on now (Plan, Focus, Review). */
+export interface ActiveSession {
+    currentMission: string;
+    targetTimeSeconds: number;
+    actualTimeSeconds: number;
+    completionStatus: CompletionStatus;
+    percentageCompleted: number;
+    isTimerRunning: boolean;
+    /** ISO time, or '' before the session starts. */
+    startTimestamp: string;
+    /** ISO time, or '' while the timer runs. */
+    pauseStartTimestamp: string;
+    pausedTimeSeconds: number;
+}
+
+/** A finished session, exactly as it is sent to the server and kept in the queue. */
+export interface SessionSubmission {
+    submissionId: string;
+    date: string;
+    mission: string;
+    targetTimeSeconds: number;
+    actualTimeSeconds: number;
+}
+
+/** The active session as saved on this phone. */
+export interface StoredActiveSession {
+    mission: string;
+    targetTimeSeconds: number;
+    actualTimeSeconds: number;
+    startTimestamp: string;
+    pauseStartTimestamp: string;
+    pausedTimeSeconds: number;
+    userId: number | null;
+    pendingSubmission: SessionSubmission | null;
+}

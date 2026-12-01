@@ -1,8 +1,11 @@
+import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
-import type { ComponentType } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, type ComponentType } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 import { DashboardIcon, PlanIcon, UserIcon } from '@/components/icons';
 import { useT, type TranslationKey } from '@/i18n/i18n';
+import { restoreSavedWork } from '@/session/restore';
+import { syncOfflineWork } from '@/session/sync';
 import { colors } from '@/theme';
 
 interface TabIconProps {
@@ -25,9 +28,24 @@ const TABS = [
     { name: 'settings', title: 'settings.title', Icon: UserIcon }
 ] as const satisfies readonly { name: string; title: TranslationKey; Icon: ComponentType<{ color: string }> }[];
 
-/** The screens of someone who is signed in, with the tab bar at the bottom. It shows icons only, and each tab has its name for screen readers. */
+/**
+ * The screens of someone who is signed in, with the tab bar at the bottom. It shows icons only, and each tab has its name for screen readers.
+ * When it opens, it brings back the work that was left unfinished. Each time the app comes back, it sends the sessions that waited.
+ */
 export default function TabsLayout() {
     const t = useT();
+    const router = useRouter();
+
+    useEffect(() => {
+        void restoreSavedWork().then(/** Open the screen of the work that came back. */ (screen) => {
+            if (screen === 'focus') router.push('/focus');
+            if (screen === 'review') router.push('/review');
+        });
+        const subscription = AppState.addEventListener('change', /** Send the waiting sessions when the app comes back. */ (state) => {
+            if (state === 'active') void syncOfflineWork();
+        });
+        return () => { subscription.remove(); };
+    }, [router]);
 
     return (
         <Tabs

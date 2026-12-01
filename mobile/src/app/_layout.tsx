@@ -5,9 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { restoreSession } from '@/auth/session';
 import { authStore } from '@/auth/state';
+import { FloatingMessage } from '@/components/FloatingMessage';
 import { Unreachable } from '@/components/Unreachable';
 import { loadLanguage } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
+import { configureNotifications } from '@/session/notification';
 import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -20,7 +22,10 @@ export default function RootLayout() {
     const isReady = areFontsLoaded && isLanguageLoaded && status !== 'starting';
 
     useEffect(() => {
-        void loadLanguage().then(() => { setIsLanguageLoaded(true); });
+        void loadLanguage().then(() => {
+            setIsLanguageLoaded(true);
+            void configureNotifications();
+        });
         void restoreSession();
     }, []);
 
@@ -37,12 +42,15 @@ export default function RootLayout() {
                 <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}>
                     <Stack.Protected guard={status === 'signedIn'}>
                         <Stack.Screen name="(tabs)" />
+                        <Stack.Screen name="focus" options={{ gestureEnabled: false, animation: 'fade' }} />
+                        <Stack.Screen name="review" options={{ gestureEnabled: false, animation: 'fade' }} />
                     </Stack.Protected>
                     <Stack.Protected guard={status === 'signedOut'}>
                         <Stack.Screen name="(auth)" />
                     </Stack.Protected>
                 </Stack>
             )}
+            <FloatingMessage />
         </>
     );
 }
