@@ -283,6 +283,7 @@ const styles = StyleSheet.create({
         gap: 16
     },
     legend: {
+        flexShrink: 0,
         gap: 8
     },
     legendEntry: {
@@ -306,6 +307,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.border
     },
     total: {
+        flex: 1,
         alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 14,
