@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PauseIcon, PlayIcon, StopIcon } from '@/components/icons';
@@ -20,7 +20,9 @@ export default function FocusScreen() {
     const router = useRouter();
     const { width, height } = useWindowDimensions();
     const { currentMission, targetTimeSeconds, actualTimeSeconds, percentageCompleted, isTimerRunning } = useStore(sessionStore).active;
+    const [isStopping, setIsStopping] = useState(false);
     const ringSize = Math.min(width - 32, height * 0.7, 480);
+    const showsRunning = isTimerRunning || isStopping;
     useBlockBackButton();
 
     useEffect(() => {
@@ -30,8 +32,9 @@ export default function FocusScreen() {
         return () => { subscription.remove(); };
     }, []);
 
-    /** Stop the session and open Review. */
+    /** Stop the session and open Review. The pause button stays as it was until the screen leaves. */
     function handleStop(): void {
+        setIsStopping(true);
         stopSession();
         router.replace('/review');
     }
@@ -55,12 +58,12 @@ export default function FocusScreen() {
                     </Text>
                     <View style={styles.buttons}>
                         <Pressable
-                            accessibilityLabel={isTimerRunning ? t('focus.pause') : t('focus.resume')}
+                            accessibilityLabel={showsRunning ? t('focus.pause') : t('focus.resume')}
                             accessibilityRole="button"
                             style={styles.button}
-                            onPress={isTimerRunning ? pauseSession : resumeSession}
+                            onPress={showsRunning ? pauseSession : resumeSession}
                         >
-                            {isTimerRunning ? <PauseIcon color={colors.text} /> : <PlayIcon color={colors.text} />}
+                            {showsRunning ? <PauseIcon color={colors.text} /> : <PlayIcon color={colors.text} />}
                         </Pressable>
                         <Pressable accessibilityLabel={t('focus.stop')} accessibilityRole="button" style={styles.button} onPress={handleStop}>
                             <StopIcon color={colors.text} />
