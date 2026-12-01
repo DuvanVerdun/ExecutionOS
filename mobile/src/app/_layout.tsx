@@ -1,0 +1,48 @@
+import { Outfit_400Regular, Outfit_600SemiBold, Outfit_700Bold, useFonts } from '@expo-google-fonts/outfit';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { restoreSession } from '@/auth/session';
+import { authStore } from '@/auth/state';
+import { Unreachable } from '@/components/Unreachable';
+import { loadLanguage } from '@/i18n/i18n';
+import { useStore } from '@/lib/store';
+import { colors } from '@/theme';
+
+void SplashScreen.preventAutoHideAsync();
+
+/** The first thing the app does: load the fonts and the language, restore the sign-in, and show the screens of the user who is signed in or out. */
+export default function RootLayout() {
+    const [areFontsLoaded] = useFonts({ Outfit_400Regular, Outfit_600SemiBold, Outfit_700Bold });
+    const [isLanguageLoaded, setIsLanguageLoaded] = useState(false);
+    const { status } = useStore(authStore);
+    const isReady = areFontsLoaded && isLanguageLoaded && status !== 'starting';
+
+    useEffect(() => {
+        void loadLanguage().then(() => { setIsLanguageLoaded(true); });
+        void restoreSession();
+    }, []);
+
+    useEffect(() => {
+        if (isReady) void SplashScreen.hideAsync();
+    }, [isReady]);
+
+    if (!isReady) return null;
+
+    return (
+        <>
+            <StatusBar style="light" />
+            {status === 'unreachable' ? <Unreachable /> : (
+                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}>
+                    <Stack.Protected guard={status === 'signedIn'}>
+                        <Stack.Screen name="(tabs)" />
+                    </Stack.Protected>
+                    <Stack.Protected guard={status === 'signedOut'}>
+                        <Stack.Screen name="(auth)" />
+                    </Stack.Protected>
+                </Stack>
+            )}
+        </>
+    );
+}
