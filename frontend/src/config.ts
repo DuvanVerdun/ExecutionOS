@@ -7,7 +7,7 @@ if (window.location.hostname === 'executionos-mvp.netlify.app') {
 }
 
 /** The windows that get the mobile layout. It is the media query that `style.css` uses. */
-export const MOBILE_MEDIA_QUERY = '(max-width: 900px)';
+export const MOBILE_MEDIA_QUERY = '(max-width: 950px)';
 
 export const ROOM_POLL_INTERVAL_MS = 15000;
 

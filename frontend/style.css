@@ -6275,7 +6275,7 @@ button.following-row:hover,
 
 /* Mobile Styles */
 
-@media (max-width: 900px) {
+@media (max-width: 950px) {
     :root {
         --mobile-nav-height: 64px;
         --mobile-header-space: 84px;
@@ -6376,7 +6376,7 @@ button.following-row:hover,
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 950px) {
     .register-screen,
     .login-screen {
         --lu: 1px;
@@ -6407,9 +6407,13 @@ button.following-row:hover,
         gap: 24px;
         padding: 32px 20px;
     }
+
+    .auth-invite-row {
+        flex-wrap: wrap;
+    }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 950px) {
     .landing-header {
         top: 12px;
         left: 12px;
@@ -6632,7 +6636,7 @@ button.following-row:hover,
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 950px) {
     .plan-screen {
         height: auto;
         min-height: 100dvh;
@@ -6661,7 +6665,7 @@ button.following-row:hover,
     }
 
     #focus-timer-ring-container {
-        width: min(480px, 70dvh, calc(100vw - 32px));
+        width: min(480px, 74dvh, calc(100vw - 32px));
     }
 
     .focus-display-container {
@@ -6669,7 +6673,7 @@ button.following-row:hover,
     }
 
     #focus-mission-display {
-        font-size: 18px;
+        font-size: min(18px, 4.6vw, 3.6dvh);
     }
 
     #focus-target-time-display {
@@ -6678,7 +6682,7 @@ button.following-row:hover,
 
     #focus-current-time-display {
         flex: 0 0 auto;
-        font-size: min(64px, 15vw);
+        font-size: min(64px, 15vw, 13dvh);
     }
 
     .focus-button-container .normal-button {
@@ -6720,7 +6724,7 @@ button.following-row:hover,
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 950px) {
     .dashboard-container {
         width: 100%;
         min-width: 0;
@@ -6728,6 +6732,13 @@ button.following-row:hover,
 
     .dashboard-content {
         width: calc(100vw - 32px);
+        max-width: 560px;
+    }
+
+    .dashboard-content .dashboard-trend-plot {
+        align-self: center;
+        width: 100%;
+        max-width: 480px;
     }
 
     .dashboard-weekly-stats-container,
@@ -6842,7 +6853,7 @@ button.following-row:hover,
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 950px) {
     .modal-card {
         --modal-size-unit: 0.75px;
         max-height: 100%;
@@ -6853,9 +6864,13 @@ button.following-row:hover,
         width: 40px;
         height: 40px;
     }
+
+    .modal-actions {
+        flex-wrap: wrap;
+    }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 950px) {
     .rooms-screen,
     .room-screen {
         --rooms-size-unit: 0.75px;
@@ -7021,7 +7036,7 @@ button.following-row:hover,
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 950px) {
     .profile-screen {
         --profile-size-unit: 0.75px;
         height: auto;
@@ -7054,7 +7069,21 @@ button.following-row:hover,
     }
 
     .profile-streak {
+        gap: 12px;
         padding: 20px;
+    }
+
+    .profile-streak-number {
+        gap: 8px;
+        font-size: min(72px, 17vw);
+    }
+
+    .profile-streak-flame {
+        font-size: min(60px, 14vw);
+    }
+
+    .profile-streak-best {
+        padding: 16px;
     }
 
     .profile-heatmap {
