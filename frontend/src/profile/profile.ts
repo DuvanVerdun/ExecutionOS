@@ -1,6 +1,7 @@
 import { authStore } from '../auth/state';
 import { SEARCH_DEBOUNCE_MS, SEARCH_MIN_LENGTH, SOCIAL_POLL_INTERVAL_MS } from '../config';
 import { t } from '../i18n/i18n';
+import { scrollToTopOnMobile } from '../lib/viewport';
 import { confirmAction } from '../shared/confirm';
 import { setFloatingMessage } from '../shared/floating-message';
 import { loadStreak } from '../streak/streak';
@@ -131,8 +132,9 @@ export async function openOwnProfile(): Promise<void> {
     await showChosenProfile();
 }
 
-/** Show the profile of someone. */
+/** Show the profile of someone. On mobile the profile is above the list, so the page goes to the top. */
 export async function openProfile(username: string): Promise<void> {
+    scrollToTopOnMobile();
     if (username === authStore.get().username) {
         await openOwnProfile();
         return;
