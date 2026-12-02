@@ -30,6 +30,7 @@ const PILL_HEIGHT = 44;
 
 /** The space above and below the pills in the tab bar. */
 const BAR_PADDING = 12;
+const ITEM_HEIGHT = PILL_HEIGHT + 2 * BAR_PADDING;
 
 const TABS = [
     { name: 'plan', title: 'nav.plan', Icon: PlanIcon },
@@ -62,7 +63,7 @@ export default function TabsLayout() {
             screenOptions={{
                 headerShown: false,
                 tabBarShowLabel: false,
-                tabBarStyle: [styles.bar, { height: PILL_HEIGHT + 2 * BAR_PADDING + insets.bottom }],
+                tabBarStyle: [styles.bar, { height: ITEM_HEIGHT + insets.bottom }],
                 tabBarItemStyle: styles.item,
                 tabBarIconStyle: styles.icon,
                 sceneStyle: { backgroundColor: colors.page }
@@ -89,6 +90,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.surface
     },
     item: {
+        height: ITEM_HEIGHT,
         justifyContent: 'center',
         padding: 0
     },
