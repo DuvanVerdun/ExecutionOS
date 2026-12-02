@@ -50,6 +50,15 @@ export const dashboardStore = createStore<DashboardState>({
 /** Grows with every load, so older results can be ignored. */
 let loadGeneration = 0;
 
+/** What a period showed when it loaded. */
+interface LoadedPeriod {
+    dashboardResult: ApiSuccess<DashboardData>;
+    firstPage: SessionList;
+}
+
+/** The periods that were loaded, by period and first date. A period that comes back shows what it had while its new data loads. */
+const periodCache = new Map<string, LoadedPeriod>();
+
 /** Give the selected period its first date, today's, when it has none. */
 function initializeAnchorDate(): void {
     const { period, anchorDates } = dashboardStore.get();
@@ -62,6 +71,7 @@ function initializeAnchorDate(): void {
 /** Forget the loaded data, so the next visit loads it again. The selected period stays. Used on sign-out and after a session is finished. */
 export function resetDashboardData(): void {
     loadGeneration += 1;
+    periodCache.clear();
     dashboardStore.update({ data: null, sessions: [], dailySummaries: {}, nextCursor: null, surface: 'loading', isLoading: false });
 }
 
@@ -104,6 +114,7 @@ export async function loadMoreSessions(): Promise<void> {
 
 /** Show a new mission on a session of the list. The server has already saved it, and no total depends on it. */
 export function setSessionMission(sessionId: number, mission: string): void {
+    periodCache.clear();
     dashboardStore.update({
         sessions: dashboardStore.get().sessions.map(/** Change the mission of the matching session. */ (session) => (
             session.id === sessionId ? { ...session, mission } : session
@@ -137,18 +148,24 @@ function showDashboard(dashboardResult: ApiSuccess<DashboardData>, firstPage: Se
     });
 }
 
-/** Load the data and the first sessions of the selected period. Results of an older load are ignored. */
+/**
+ * Load the data and the first sessions of the selected period. Results of an older load are ignored.
+ * A period that was loaded before shows at once, and refreshes in place.
+ */
 export async function loadDashboard(): Promise<void> {
     initializeAnchorDate();
     const generation = ++loadGeneration;
     const { period, anchorDates } = dashboardStore.get();
     const anchorDate = anchorDates[period];
+    const cacheKey = `${period}:${anchorDate}`;
+    const cached = periodCache.get(cacheKey);
+    if (cached) showDashboard(cached.dashboardResult, cached.firstPage);
     dashboardStore.update({
         isLoading: true,
         isLoadingMore: false,
         paginationFailed: false,
         periodRange: getSelectedPeriodRange(),
-        surface: 'loading'
+        ...(cached ? {} : { surface: 'loading' as const })
     });
 
     try {
@@ -159,12 +176,14 @@ export async function loadDashboard(): Promise<void> {
         if (generation !== loadGeneration) return;
         if (!dashboardResult.success) throw new Error(dashboardResult.error);
         if (!page.success) throw new Error(page.error);
-        showDashboard(dashboardResult, { sessions: page.sessions, dailySummaries: page.daily_summaries, nextCursor: page.next_cursor });
+        const firstPage = { sessions: page.sessions, dailySummaries: page.daily_summaries, nextCursor: page.next_cursor };
+        periodCache.set(cacheKey, { dashboardResult, firstPage });
+        showDashboard(dashboardResult, firstPage);
         await loadStreak();
     } catch (error) {
         if (generation !== loadGeneration) return;
         console.error('Dashboard loading error:', error);
-        dashboardStore.update({ surface: 'error' });
+        if (!cached) dashboardStore.update({ surface: 'error' });
     } finally {
         if (generation === loadGeneration) dashboardStore.update({ isLoading: false });
     }
@@ -192,6 +211,7 @@ async function fetchSessionsAtLeast(period: DashboardPeriod, anchorDate: string,
  */
 export async function refreshDashboard(deletedSessionId: number): Promise<void> {
     const generation = ++loadGeneration;
+    periodCache.clear();
     const { period, anchorDates, sessions } = dashboardStore.get();
     const anchorDate = anchorDates[period];
     const remaining = sessions.filter(/** Keep every session except the deleted one. */ (session) => session.id !== deletedSessionId);
