@@ -363,5 +363,9 @@ export const en = {
     'settings.feedbackText': 'Tell us what to improve or what is broken.',
     'auth.invite.label': 'You were invited to focus together',
     'auth.invite.title': 'A room is waiting for you.',
-    'auth.invite.text': 'Log in or register to join.'
+    'auth.invite.text': 'Log in or register to join.',
+    'time.minutesAgo': '{count} min. ago',
+    'time.hoursAgo': '{count} hr. ago',
+    'time.dayAgo': '1 day ago',
+    'time.daysAgo': '{count} days ago'
 } as const;

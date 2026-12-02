@@ -1,4 +1,4 @@
-import { getLocale } from '@/i18n/i18n';
+import { getLocale, t } from '@/i18n/i18n';
 import type { DashboardPeriod } from '@/types/dashboard';
 
 /** Return the time zone of the phone. */
@@ -153,8 +153,8 @@ export function formatShortMonthName(date: Date): string {
 /** Return how long ago a server timestamp was, in the language the app shows: "2 hr. ago", "hace 2 h". */
 export function formatTimeAgo(serverTime: string, nowMs: number): string {
     const seconds = Math.max(0, (nowMs - parseServerTime(serverTime)) / 1000);
-    const formatter = new Intl.RelativeTimeFormat(getLocale(), { numeric: 'always', style: 'short' });
-    if (seconds < 3600) return formatter.format(-Math.max(1, Math.floor(seconds / 60)), 'minute');
-    if (seconds < 86400) return formatter.format(-Math.floor(seconds / 3600), 'hour');
-    return formatter.format(-Math.floor(seconds / 86400), 'day');
+    if (seconds < 3600) return t('time.minutesAgo', { count: Math.max(1, Math.floor(seconds / 60)) });
+    if (seconds < 86400) return t('time.hoursAgo', { count: Math.floor(seconds / 3600) });
+    const days = Math.floor(seconds / 86400);
+    return days === 1 ? t('time.dayAgo') : t('time.daysAgo', { count: days });
 }

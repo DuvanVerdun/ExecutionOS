@@ -362,5 +362,9 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'settings.feedbackText': 'Cuéntanos qué mejorarías o qué falla.',
     'auth.invite.label': 'Te invitaron a concentrarse juntos',
     'auth.invite.title': 'Una sala te está esperando.',
-    'auth.invite.text': 'Inicia sesión o regístrate para unirte.'
+    'auth.invite.text': 'Inicia sesión o regístrate para unirte.',
+    'time.minutesAgo': 'hace {count} min',
+    'time.hoursAgo': 'hace {count} h',
+    'time.dayAgo': 'hace 1 d',
+    'time.daysAgo': 'hace {count} d'
 };
