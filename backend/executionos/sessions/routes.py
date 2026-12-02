@@ -1,7 +1,7 @@
 from typing import Any
 
 from flask import Blueprint, jsonify, request  # type: ignore[attr-defined]
-from flask_jwt_extended import get_jwt, get_jwt_identity, jwt_required  # type: ignore[reportUnknownVariableType]
+from flask_jwt_extended import get_jwt_identity, jwt_required  # type: ignore[reportUnknownVariableType]
 from sqlalchemy import select
 
 from executionos.errors import error_response, server_error

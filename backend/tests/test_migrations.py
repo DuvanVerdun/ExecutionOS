@@ -1,12 +1,13 @@
 from __future__ import annotations
+
 from pathlib import Path
 
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from flask_migrate import upgrade # type: ignore
+from flask_migrate import upgrade  # type: ignore
+from helpers import make_test_app
 
 from executionos.extensions import db
-from helpers import make_test_app
 
 MIGRATIONS = Path(__file__).resolve().parent.parent / "migrations"
 

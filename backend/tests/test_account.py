@@ -1,13 +1,10 @@
 from __future__ import annotations
+
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
 from flask import Flask
-from sqlalchemy import select, update
-
-from executionos.extensions import db
-from executionos.models import Follow, User
 from helpers import (
     USER,
     Account,
@@ -19,6 +16,10 @@ from helpers import (
     refresh,
     request_without_token,
 )
+from sqlalchemy import select, update
+
+from executionos.extensions import db
+from executionos.models import Follow, User
 
 NEW_PASSWORD = "Brand-new-pass-1"
 

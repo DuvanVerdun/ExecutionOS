@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
@@ -6,11 +7,6 @@ from typing import Any, cast
 import pytest
 from flask import Flask
 from flask.wrappers import Response
-from sqlalchemy import select
-from sqlalchemy.orm import Session as OrmSession
-
-from executionos.extensions import db
-from executionos.models import ActiveRoomSession
 from helpers import (
     Account,
     body,
@@ -21,6 +17,11 @@ from helpers import (
     seed_session,
     start_room_session,
 )
+from sqlalchemy import select
+from sqlalchemy.orm import Session as OrmSession
+
+from executionos.extensions import db
+from executionos.models import ActiveRoomSession
 
 WORK_URL = "/api/integrations/work-sessions"
 ANA_KEY = "a" * 40

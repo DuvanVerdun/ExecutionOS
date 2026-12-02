@@ -11,7 +11,6 @@ from executionos.models import Session
 from executionos.sessions.history import session_local_date
 from executionos.timeutils import as_utc_aware
 
-
 CalendarState = Literal["work", "rest", "missed", "neutral", "today"]
 
 
@@ -74,7 +73,7 @@ def calculate_streak_states(
         current_date += timedelta(days=1)
 
     rest_days_remaining = max(0, 2 - rest_days_used)
-    
+
     return (
         current_streak,
         rest_days_remaining,

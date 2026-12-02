@@ -1,16 +1,19 @@
 from __future__ import annotations
+
 from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
 from flask import Flask
+from helpers import Account, body, call, dashboard, list_sessions, make_account, save_session
 
 from executionos.dashboard.streak import calculate_streak_states
-from helpers import Account, body, call, dashboard, list_sessions, make_account, save_session
 
 # work days, today, expected streak, expected rest days left this week
 STREAK_CASES = [
-    pytest.param({date(2026, 10, 26), date(2026, 10, 27), date(2026, 10, 28)}, date(2026, 10, 28), 3, 2, id="three days in a row"),
+    pytest.param(
+        {date(2026, 10, 26), date(2026, 10, 27), date(2026, 10, 28)}, date(2026, 10, 28), 3, 2, id="three days in a row"
+    ),
     pytest.param({date(2026, 10, 26)}, date(2026, 10, 29), 1, 0, id="two rest days keep the streak alive"),
     pytest.param({date(2026, 10, 26)}, date(2026, 10, 30), 0, 0, id="a third idle day breaks it"),
     pytest.param({date(2026, 10, 30), date(2026, 11, 2)}, date(2026, 11, 2), 2, 2, id="a weekend of rest does not break it"),

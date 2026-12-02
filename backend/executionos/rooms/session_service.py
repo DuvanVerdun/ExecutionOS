@@ -11,8 +11,6 @@ from executionos.extensions import db
 from executionos.models import ActiveRoomSession, Room, RoomMembership, Session, SessionEndNotice
 from executionos.params import parse_mission
 from executionos.rooms.errors import RoomNotAvailableError, RoomSessionConflictError
-from executionos.rooms.service import running_session_facts
-from executionos.timeutils import utc_iso
 from executionos.rooms.rules import (
     OverdueReason,
     RunningSessionFacts,
@@ -26,6 +24,8 @@ from executionos.rooms.rules import (
     overdue_reason,
     saved_end_point,
 )
+from executionos.rooms.service import running_session_facts
+from executionos.timeutils import utc_iso
 
 LoadedRow = tuple[ActiveRoomSession, str]
 

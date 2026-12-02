@@ -1,11 +1,12 @@
 from __future__ import annotations
+
 from typing import Any
+
 import pytest
 from flask.testing import FlaskClient
 from flask.wrappers import Response
-from sqlalchemy.orm import Session
-
 from helpers import body, register
+from sqlalchemy.orm import Session
 
 SECRET = "SECRET-INTERNAL-DETAIL"
 

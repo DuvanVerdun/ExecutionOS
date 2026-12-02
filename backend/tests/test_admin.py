@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -6,7 +7,6 @@ import pytest
 from flask import Flask
 from flask.testing import FlaskClient
 from flask.wrappers import Response
-
 from helpers import body, list_sessions, make_account, make_test_app, session_payload
 
 ADMIN_KEY = "k" * 40

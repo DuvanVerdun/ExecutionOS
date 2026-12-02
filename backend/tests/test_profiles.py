@@ -1,15 +1,16 @@
 from __future__ import annotations
+
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
 from flask import Flask
+from helpers import Account, body, call, make_account, request_without_token, seed_session
 from sqlalchemy import update
 
 from executionos.dashboard.streak import CalendarState, best_streak
 from executionos.extensions import db
 from executionos.models import Presence, User
-from helpers import Account, body, call, make_account, request_without_token, seed_session
 
 NOT_AVAILABLE = {"success": False, "error": "User not available"}
 REPORT = {"state": "working", "mission": "write tests", "workedSeconds": 600, "targetSeconds": 3600}

@@ -9,9 +9,8 @@ from sqlalchemy.exc import IntegrityError
 from executionos.extensions import db
 from executionos.models import ActiveRoomSession, Room, RoomMembership, Session
 from executionos.rooms.errors import RoomConflictError, RoomForbiddenError, RoomNotAvailableError
-from executionos.timeutils import as_utc_aware
 from executionos.rooms.rules import RunningSessionFacts, overdue_reason
-
+from executionos.timeutils import as_utc_aware
 
 ROOM_NAME_MAX_LENGTH = 50
 LINK_TOKEN_BYTES = 16

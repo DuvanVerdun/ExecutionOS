@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
-
 PRESENCE_TIMEOUT_SECONDS = 180
 
 ReportedState = Literal["working", "paused"]

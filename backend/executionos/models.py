@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Index, String, ForeignKey, UniqueConstraint, false
+from sqlalchemy import ForeignKey, Index, String, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from executionos.extensions import db
@@ -269,7 +269,7 @@ class Feedback(db.Model):
     )
     message: Mapped[str] = mapped_column(String(2000), nullable=False)
     created_at: Mapped[datetime] = mapped_column(nullable=False)
-    
+
     def __init__(self, user_id: int, message: str, created_at: datetime) -> None:
         self.user_id = user_id
         self.message = message

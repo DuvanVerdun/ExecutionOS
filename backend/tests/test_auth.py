@@ -1,13 +1,11 @@
 from __future__ import annotations
+
 import re
+from typing import cast
+
 from flask import Flask
 from flask.testing import FlaskClient
 from flask.wrappers import Response
-from sqlalchemy import select
-from executionos.extensions import db
-from executionos.models import User
-from typing import cast
-
 from helpers import (
     USER,
     body,
@@ -20,6 +18,10 @@ from helpers import (
     request_without_token,
     set_cookie_headers,
 )
+from sqlalchemy import select
+
+from executionos.extensions import db
+from executionos.models import User
 
 # The only routes that may answer without a token. Adding a public route is a deliberate decision.
 PUBLIC_ENDPOINTS = {"auth.register", "auth.login", "static"}
