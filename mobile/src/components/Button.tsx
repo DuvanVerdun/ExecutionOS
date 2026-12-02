@@ -9,7 +9,7 @@ interface ButtonProps {
     tone?: 'cta' | 'reward' | 'outline' | 'quiet';
 }
 
-/** Draw a button. */
+/** Draw a button. Its label stays on one line, and gets smaller when the button is too narrow for it. */
 export function Button({ label, onPress, disabled = false, tone = 'cta' }: ButtonProps) {
     return (
         <Pressable
@@ -18,7 +18,7 @@ export function Button({ label, onPress, disabled = false, tone = 'cta' }: Butto
             onPress={onPress}
             style={({ pressed }) => [styles.button, buttonStyles[tone], (pressed || disabled) && styles.dimmed]}
         >
-            <Text style={[styles.label, labelStyles[tone]]}>{label}</Text>
+            <Text adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1} style={[styles.label, labelStyles[tone]]}>{label}</Text>
         </Pressable>
     );
 }
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     button: {
         alignItems: 'center',
         paddingVertical: 16,
-        paddingHorizontal: 24,
+        paddingHorizontal: 12,
         borderRadius: 12
     },
     dimmed: {
