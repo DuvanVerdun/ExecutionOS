@@ -64,6 +64,7 @@ Single repository with explicit boundaries:
 
 - `/frontend`
 - `/backend`
+- `/mobile`
 - `/docs`
 
 Do not move responsibilities between layers without a concrete reason.
@@ -79,8 +80,8 @@ src/
   App.tsx        shows the screen that is active, and the parts above every screen
   config.ts      backend address and timing constants
   app/           startup.ts (restore sign-in, first screen), hooks.ts (steps around screen changes), favicon.ts, LoadingScreen
-  lib/           pure helpers (durations, dates, validation, timing, errors, arrays, css, favicon), store.ts, dom.ts
-  hooks/         shared React hooks: useDocumentEvent, useInView, useToday
+  lib/           pure helpers (durations, dates, validation, timing, errors, arrays, css, favicon, viewport), store.ts, dom.ts
+  hooks/         shared React hooks: useDocumentEvent, useInView, useIsMobile, useKeepInWindow, useNow, useToday
   i18n/          en.ts, es.ts, i18n.ts (see Frontend Texts)
   types/         backend response shapes and shared types
   shared/        navigation (which screen shows), last-screen, floating message, modals (ModalOverlay, ModalHeader,
@@ -313,6 +314,8 @@ ExecutionOS uses a two-token JWT system.
 - Cross-origin requests that require it use `credentials: "include"`.
 
 Cookie authentication and the `Authorization` header are separate mechanisms.
+
+The Android app has no browser to keep the cookie, so it keeps the refresh token by hand (see Mobile App).
 
 ### Refresh
 
@@ -720,6 +723,60 @@ Use fluid sizing where appropriate and verify the intended desktop range.
 
 Values should come from design intent rather than browser zoom, monitor size, or
 development-environment accidents.
+
+### Phones
+
+- There is one mobile layout, for windows up to 950 px wide. `MOBILE_MEDIA_QUERY` in `config.ts` and the
+  `@media (max-width: 950px)` blocks under "Mobile Styles" at the end of `style.css` say the same number.
+  `useIsMobile` reads it in React.
+- The header navigation moves to a bar at the bottom, with icons instead of text. The Profile icon is the fourth one.
+- Desktop must stay as it is. A change for phones goes inside those blocks.
+
+## Mobile App
+
+The Android app (`mobile/`) is the same product on a phone: the same account, the same backend, and every screen of
+the web app except the Landing. The backend did not change for it. iPhone and the app stores are not part of it.
+
+- Expo SDK 58 and React Native, in strict TypeScript. Expo Router: each file in `src/app/` is a screen.
+- A direct-install APK, built by EAS Build: `npm run build:android` (the `preview` profile of `eas.json`).
+- The backend address is `EXPO_PUBLIC_BACKEND_URL`, or the production backend (`src/config.ts`).
+- Checks: `npm run typecheck` and `npm run lint` from `mobile/`. GitHub Actions does not run them, and there are no mobile tests yet.
+  The typed routes come from `.expo/types`, which `npx expo start` writes, so start it once before the typecheck.
+
+### Structure
+
+```
+src/
+  app/           the screens. (auth)/ has login and register. (tabs)/ has plan, dashboard, rooms and profile.
+                 focus, review, streak, room/[id] and join/[token] sit above the tabs
+  components/    shared pieces: Button, AuthField, MissionCard, DropdownMenu, FormModal, ConfirmModal, StatCards,
+                 ProgressRing, Avatar, icons
+  hooks/ i18n/ lib/ types/   like the web
+  auth/ session/ dashboard/ streak/ feedback/ rooms/ profile/   one folder per feature, like the web
+  config.ts confirm.ts message.ts theme.ts   constants, the confirm window, the floating message, colors and fonts
+```
+
+- **The web is the reference.** The logic of each feature is a copy of the web's, with the same file names. It is
+  plain TypeScript, and state lives in the same small store (`lib/store.ts`). Only what a phone changes is different.
+- **Navigation** is Expo Router. The tabs sit under a stack. Signed-in screens and signed-out screens are
+  separate groups (`Stack.Protected`), so a lost sign-in leaves the signed-in screens at once. On Focus, Review and the
+  streak screen, the Android back button does nothing, so work is never left running behind another screen.
+- **Sign-in.** The access token lives in memory. The refresh token is read from the `Set-Cookie` header of
+  login, register and refresh, kept in `expo-secure-store`, and sent back as a `Cookie` header to `/api/refresh`.
+  Requests send no cookies. A refresh that answers 401, 403 or 422 deletes the token.
+- **Saved work** is in AsyncStorage: the active session, the offline queue (at most 15) and the language. A session
+  that was running comes back paused after the app closes. A room session comes back from the server.
+- **Timer.** Timestamp-based like the web, and it catches up when the app comes back. A local notification
+  (`expo-notifications`) sets the alert at the target time, for personal and room sessions, even when the phone is locked.
+- **Room sessions** use the same client as the web (`rooms/room-session.ts`), with Expo Router in place of
+  `navigateTo`. The check-in is a window, a vibration every 10 seconds, and two phone alerts. A phone that sleeps stops
+  the app's timers: with no heartbeat for 180 seconds the server ends the session, as for a closed tab.
+- **Room links** are the web links (`<web address>/#join=<token>`). An Android intent filter opens them in the app
+  (without verification, so Android asks). `+native-intent.ts` turns the link into `/join/<token>`, and the token waits
+  until the user is signed in. The Join window also takes a pasted link.
+- **Texts.** A copy of the web's keys, minus the Landing, in `src/i18n/`. `useT()` returns one function for each
+  language, so the React Compiler sees a change of language. The engine has no `Intl.RelativeTimeFormat`, so "time ago" uses keys.
+- **Icon and splash** are the teal ring of the web's tab icon, and the wordmark under it on the splash.
 
 ## Architecture Rule
 

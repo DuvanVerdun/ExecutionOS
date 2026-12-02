@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useKeepInWindow } from '../hooks/useKeepInWindow';
 import { useT, type TranslationKey } from '../i18n/i18n';
 import { parseLocalDate } from '../lib/dates';
 import { DaySummaryContent } from '../streak/DaySummaryContent';
@@ -15,8 +16,11 @@ function getVisualState(day: CalendarDay): 'work' | 'rest' | 'today' | 'neutral'
 
 /** Draw the summary card of a day: its date, and what it holds. It hangs above the day. */
 function DaySummary({ day }: { day: CalendarDay }) {
+    const cardRef = useRef<HTMLDivElement>(null);
+    useKeepInWindow(cardRef);
+
     return (
-        <div className="streak-day-summary landing-day-summary" role="tooltip">
+        <div ref={cardRef} className="streak-day-summary landing-day-summary" role="tooltip">
             <DaySummaryContent day={day} detailClassName="landing-day-summary-detail" />
         </div>
     );

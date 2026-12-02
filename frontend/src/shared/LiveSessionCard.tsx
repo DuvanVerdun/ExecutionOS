@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useKeepInWindow } from '../hooks/useKeepInWindow';
 import { formatDuration } from '../lib/durations';
 import type { LiveSession } from '../types/rooms';
 
@@ -14,8 +16,10 @@ export interface Anchor {
  */
 export function LiveSessionCard({ session, worked, anchor }: { session: LiveSession; worked: number; anchor: Anchor }) {
     const percentage = Math.floor(worked / session.target_time_seconds * 100);
+    const cardRef = useRef<HTMLDivElement>(null);
+    useKeepInWindow(cardRef);
     return createPortal(
-        <div className="streak-day-summary room-live-summary" role="tooltip" style={{ left: anchor.x, top: anchor.y }}>
+        <div ref={cardRef} className="streak-day-summary room-live-summary" role="tooltip" style={{ left: anchor.x, top: anchor.y }}>
             {session.mission !== null && <p>{session.mission}</p>}
             <p className="streak-day-summary-detail">
                 {`${formatDuration(Math.floor(worked))} / ${formatDuration(session.target_time_seconds)} · ${percentage}%`}

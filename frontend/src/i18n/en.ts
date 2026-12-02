@@ -119,6 +119,7 @@ export const en = {
     'landing.streak.text': 'Rest days are planned, not failures.',
     'landing.streak.days': 'day streak',
     'landing.streak.hover': 'Hover a day to see its sessions',
+    'landing.streak.tap': 'Tap a day to see its sessions',
     'landing.tip.rest': 'Rest day',
     'landing.tip.today': 'Today',
     'landing.tip.future': 'No sessions yet',

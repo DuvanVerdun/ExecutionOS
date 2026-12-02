@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { useT } from '../i18n/i18n';
 import { at } from '../lib/arrays';
 import { addDays, formatLocalDate, formatMonthAndYear, parseLocalDate } from '../lib/dates';
@@ -8,10 +9,12 @@ import { DEMO_TOTAL_WORKED_DAYS, demoCurrentStreak, demoMonthDays, demoRestDaysR
 /** Draw the section that shows the consistency calendar and the streak. */
 export function StreakSection({ today }: { today: Date }) {
     const t = useT();
+    const isMobile = useIsMobile();
     const [isPillHovered, setIsPillHovered] = useState(false);
     const days = demoMonthDays(today);
     const dayBeforeYesterday = formatLocalDate(addDays(today, -2));
-    const pillDate = days.some(/** Find the day before yesterday. */ (day) => day.date === dayBeforeYesterday) ? dayBeforeYesterday : null;
+    const fallbackPillDate = isMobile ? formatLocalDate(today) : null;
+    const pillDate = days.some(/** Find the day before yesterday. */ (day) => day.date === dayBeforeYesterday) ? dayBeforeYesterday : fallbackPillDate;
     const leadingBlanks = (parseLocalDate(at(days, 0).date).getDay() + 6) % 7;
     const restDaysRemaining = demoRestDaysRemaining(today);
 
@@ -30,8 +33,9 @@ export function StreakSection({ today }: { today: Date }) {
                     className={isPillHovered ? 'landing-hover-pill is-hovered' : 'landing-hover-pill'}
                     onMouseEnter={() => { setIsPillHovered(true); }}
                     onMouseLeave={() => { setIsPillHovered(false); }}
+                    onClick={isMobile ? () => { setIsPillHovered(true); } : undefined}
                 >
-                    {t('landing.streak.hover')}<span aria-hidden="true"> →</span>
+                    {t(isMobile ? 'landing.streak.tap' : 'landing.streak.hover')}<span aria-hidden="true"> →</span>
                 </p>
             </div>
             <div className="landing-calendar">

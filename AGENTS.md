@@ -98,6 +98,7 @@ Keep the doc comment of a function true when you change what the function does.
 Preserve established ExecutionOS patterns:
 
 - React, TypeScript (strict), and CSS frontend, built with Vite.
+- React Native, Expo and TypeScript (strict) for the Android app, copying the logic of the web frontend.
 - Flask backend using the app-factory architecture.
 - SQLAlchemy 2.0 query style.
 - Prefer `select()` + explicit execution/scalar result patterns.
@@ -137,6 +138,7 @@ Before answering that a change is done, run the checks CI runs, in WSL Ubuntu:
 
 - Backend: `pyright` and `python -m pytest`.
 - Frontend: `npm run typecheck`, `npm run lint`, `npm test`.
+- Mobile (CI does not run it): `npm run typecheck` and `npm run lint` in `mobile/`.
 
 The backend venv is `backend/venv` (Python 3.13). Activate it first: `source venv/bin/activate`.
 
@@ -204,7 +206,7 @@ When a version ships, the product docs catch up. `product.md`, `architecture.md`
   - **Foundations:** current tokens and components. Until it is rebuilt, `style.css` wins.
   - **Archive:** old versions. Don't edit.
 - Figma calls are scarce (Starter plan). Call Figma only when I ask. Don't read the file back to check your own work. Write a whole screen per call. Ask for a screenshot instead.
-- The web app is desktop only. See `docs/product.md`.
+- The web app works on desktop and on phones, and the Android app is in `mobile/`. See `docs/product.md`.
 - Don't invent colors, sizes, radii, or copy. Ask first.
 
 ## Communication

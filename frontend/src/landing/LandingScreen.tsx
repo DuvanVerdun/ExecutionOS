@@ -16,12 +16,13 @@ import { useRevealOnScroll } from './useRevealOnScroll';
 export function LandingScreen() {
     const today = useToday();
     const heroCtaRef = useRef<HTMLButtonElement>(null);
+    const finalCtaRef = useRef<HTMLButtonElement>(null);
     const mainRef = useRef<HTMLElement>(null);
     useRevealOnScroll(mainRef);
 
     return (
         <Screen name="landing" className="landing-screen">
-            <LandingHeader heroCtaRef={heroCtaRef} />
+            <LandingHeader heroCtaRef={heroCtaRef} finalCtaRef={finalCtaRef} />
             <main ref={mainRef}>
                 <HeroSection today={today} ctaRef={heroCtaRef} />
                 <PainSection />
@@ -30,7 +31,7 @@ export function LandingScreen() {
                 <ProofSection today={today} />
                 <StreakSection today={today} />
                 <RoomsSection />
-                <FinalCtaSection today={today} />
+                <FinalCtaSection today={today} ctaRef={finalCtaRef} />
             </main>
         </Screen>
     );

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useKeepInWindow } from '../hooks/useKeepInWindow';
 import { useT, type TranslationKey } from '../i18n/i18n';
 import { at } from '../lib/arrays';
 import { formatMonthAndYear, parseLocalDate } from '../lib/dates';
@@ -32,8 +33,10 @@ interface HoveredDay {
  */
 function DaySummaryCard({ hovered }: { hovered: HoveredDay }) {
     const { day } = hovered;
+    const cardRef = useRef<HTMLDivElement>(null);
+    useKeepInWindow(cardRef);
     return createPortal(
-        <div className="streak-day-summary" role="tooltip" style={{ left: hovered.x, top: hovered.y }}>
+        <div ref={cardRef} className="streak-day-summary" role="tooltip" style={{ left: hovered.x, top: hovered.y }}>
             <DaySummaryContent day={day} detailClassName="streak-day-summary-detail" />
         </div>,
         document.body
