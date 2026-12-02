@@ -8,10 +8,12 @@ import { authStore } from '@/auth/state';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { FloatingMessage } from '@/components/FloatingMessage';
 import { Unreachable } from '@/components/Unreachable';
+import { resetDashboardData } from '@/dashboard/dashboard';
 import { loadLanguage } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
 import { checkSavedWork, resetSavedWorkCheck, restoreStore } from '@/session/restore';
 import { configureNotifications } from '@/session/notification';
+import { resetStreak } from '@/streak/streak';
 import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -33,8 +35,15 @@ export default function RootLayout() {
     }, []);
 
     useEffect(() => {
-        if (status === 'signedIn') void checkSavedWork();
-        else resetSavedWorkCheck();
+        if (status === 'signedIn') {
+            void checkSavedWork();
+            return;
+        }
+        resetSavedWorkCheck();
+        if (status === 'signedOut') {
+            resetDashboardData();
+            resetStreak();
+        }
     }, [status]);
 
     useEffect(() => {
