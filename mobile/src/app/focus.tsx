@@ -69,8 +69,8 @@ export default function FocusScreen() {
                 <View style={[styles.inside, { width: ringSize * 0.66 }]}>
                     <View style={styles.top}>
                         {room.active && <Text numberOfLines={1} style={styles.roomName}>{room.roomName}</Text>}
-                        <Text numberOfLines={3} style={styles.mission}>{currentMission}</Text>
-                        <Text style={styles.target}>{formatDuration(targetTimeSeconds)}</Text>
+                        <Text numberOfLines={3} style={styles.mission} textBreakStrategy="balanced">{currentMission}</Text>
+                        <Text style={styles.target}>{t('review.target', { time: formatDuration(targetTimeSeconds) })}</Text>
                     </View>
                     <Text adjustsFontSizeToFit numberOfLines={1} style={[styles.time, { fontSize: ringSize * 0.2 }]}>
                         {formatDuration(actualTimeSeconds)}
@@ -118,8 +118,8 @@ const styles = StyleSheet.create({
         fontSize: 16
     },
     mission: {
-        color: colors.text,
-        fontFamily: fonts.regular,
+        color: colors.white,
+        fontFamily: fonts.semibold,
         fontSize: 18,
         lineHeight: 24,
         textAlign: 'center'
