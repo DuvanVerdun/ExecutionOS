@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useKeepInWindow } from '../hooks/useKeepInWindow';
 import { useT, type TranslationKey } from '../i18n/i18n';
 import { at } from '../lib/arrays';
-import { formatMonthAndYear, parseLocalDate } from '../lib/dates';
+import { formatLocalDate, formatMonthAndYear, parseLocalDate } from '../lib/dates';
 import { useStore } from '../lib/store';
 import type { CalendarDay } from '../types/dashboard';
 import type { HeaderScreenName } from '../types/screens';
@@ -74,6 +74,7 @@ export function StreakPopup({ screen }: { screen: HeaderScreenName }) {
     }
 
     const firstDay = parseLocalDate(at(calendar.days, 0).date);
+    const today = formatLocalDate(new Date());
     const emptyCellsBeforeFirstDay = (firstDay.getDay() + 6) % 7;
 
     return (
@@ -86,12 +87,12 @@ export function StreakPopup({ screen }: { screen: HeaderScreenName }) {
             >
                 {WEEKDAYS.map(/** Draw a weekday heading. */ (weekday) => <span key={weekday}>{t(weekday)}</span>)}
                 {Array.from({ length: emptyCellsBeforeFirstDay }, /** Draw an empty cell before the first day. */ (_, index) => <span key={`empty-${index}`} />)}
-                {calendar.days.map(/** Draw a day with its work, rest, today, or neutral state. */ (day) => {
+                {calendar.days.map(/** Draw a day with its work, rest, today, or neutral state, dimmed when it has not come yet. */ (day) => {
                     const visualState = day.state === 'work' || day.state === 'rest' || day.state === 'today' ? day.state : 'neutral';
                     return (
                         <span
                             key={day.date}
-                            className={`streak-calendar-day streak-calendar-day-${visualState}`}
+                            className={`streak-calendar-day streak-calendar-day-${visualState}${day.date > today ? ' is-future' : ''}`}
                             aria-hidden={isLoading ? true : undefined}
                             onMouseEnter={isLoading ? undefined : (event) => {
                                 const box = event.currentTarget.getBoundingClientRect();

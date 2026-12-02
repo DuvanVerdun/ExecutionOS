@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useDocumentEvent } from '../hooks/useDocumentEvent';
 import { useInView } from '../hooks/useInView';
 import { useT } from '../i18n/i18n';
@@ -7,64 +7,38 @@ import { formatSessionDateLabel, groupSessionsByLocalDate } from '../lib/dates';
 import { closestElement } from '../lib/dom';
 import { formatDurationHoursMinutes } from '../lib/durations';
 import { useStore } from '../lib/store';
-import { SessionMenu, SessionTimeSection } from '../shared/SessionCard';
+import { SessionDayHeader, SessionMenu, SessionRow } from '../shared/SessionCard';
 import type { RoomHistorySession } from '../types/rooms';
-import type { DailySummary } from '../types/session';
 import { handleRoomHistoryRetry, loadMoreRoomSessions, loadRoom, setRoomSessionMission } from './room';
 import { roomStore } from './state';
 
-/** Draw the aggregated metrics of one day of room sessions. */
-function RoomDailySummarySection({ summary }: { summary: DailySummary }) {
-    const t = useT();
-    return (
-        <div className="dashboard-daily-summary">
-            <p className="dashboard-daily-summary-title">{t('dashboard.dailySummary')}</p>
-            <div className="dashboard-daily-summary-metrics">
-                <p>{t('dashboard.dailySessions', { count: summary.total_sessions })}</p>
-                <p>{t('session.focused', { time: formatDurationHoursMinutes(summary.total_time_seconds) })}</p>
-                <p>{t('session.completion', { percentage: Math.round(summary.average_completion_percentage) })}</p>
-            </div>
-        </div>
-    );
-}
-
-/** A session with the dividing line before it, when it has one. */
-function SessionBlock({ showDivider, children }: { showDivider: boolean; children: ReactNode }) {
-    return (
-        <>
-            {showDivider && <span className="dashboard-session-division-line"></span>}
-            {children}
-        </>
-    );
-}
-
-/** Draw a room session's author, mission, and delete menu, then its times. */
+/** Draw a room session: its mission, who worked it and its times, and the menu when the session is the user's own. */
 function RoomSessionRow({ session, isMenuOpen, onToggleMenu }: { session: RoomHistorySession; isMenuOpen: boolean; onToggleMenu: () => void }) {
     const t = useT();
     return (
-        <>
-            <div className="dashboard-session-mission-container">
-                <div className="room-session-info">
-                    <p className="room-session-user">
-                        <span className="room-session-username">{session.username}</span>
-                        {session.is_former_member && <span className="room-session-former"> {t('rooms.formerMember')}</span>}
-                    </p>
-                    <p className="dashboard-session-mission">{session.mission_hidden ? t('rooms.missionHidden') : session.mission}</p>
-                </div>
-                {session.is_mine && (
-                    <SessionMenu
-                        sessionId={session.id}
-                        mission={session.mission ?? ''}
-                        screen="room"
-                        onMissionChanged={(mission) => { setRoomSessionMission(session.id, mission); }}
-                        isOpen={isMenuOpen}
-                        onToggle={onToggleMenu}
-                        reload={() => loadRoom({ silent: true, reloadHistory: true })}
-                    />
-                )}
-            </div>
-            <SessionTimeSection session={session} />
-        </>
+        <SessionRow
+            mission={session.mission_hidden ? t('rooms.missionHidden') : session.mission ?? ''}
+            isMissionMuted={session.mission_hidden}
+            session={session}
+            author={(
+                <>
+                    <span className="room-session-username">{session.username}</span>
+                    {session.is_former_member && <span className="room-session-former"> {t('rooms.formerMember')}</span>}
+                    {' · '}
+                </>
+            )}
+            menu={session.is_mine && (
+                <SessionMenu
+                    sessionId={session.id}
+                    mission={session.mission ?? ''}
+                    screen="room"
+                    onMissionChanged={(mission) => { setRoomSessionMission(session.id, mission); }}
+                    isOpen={isMenuOpen}
+                    onToggle={onToggleMenu}
+                    reload={() => loadRoom({ silent: true, reloadHistory: true })}
+                />
+            )}
+        />
     );
 }
 
@@ -97,16 +71,23 @@ export function RoomHistory() {
                     const hasSummary = dailySummary !== undefined && dailySummary.total_sessions > 1;
                     return (
                         <div key={dateKey} className="dashboard-session-card">
-                            <p className="dashboard-session-date">{formatSessionDateLabel(at(daySessions, 0))}</p>
-                            {hasSummary && <RoomDailySummarySection summary={dailySummary} />}
-                            {daySessions.map(/** Draw a session and its separator. */ (session, index) => (
-                                <SessionBlock key={session.id} showDivider={index > 0 || hasSummary}>
+                            <SessionDayHeader
+                                label={formatSessionDateLabel(at(daySessions, 0))}
+                                summary={hasSummary ? [
+                                    t('dashboard.dailySessions', { count: dailySummary.total_sessions }),
+                                    t('session.focused', { time: formatDurationHoursMinutes(dailySummary.total_time_seconds) }),
+                                    t('session.completion', { percentage: Math.round(dailySummary.average_completion_percentage) })
+                                ] : undefined}
+                            />
+                            {daySessions.map(/** Draw a session and the line above it. */ (session) => (
+                                <Fragment key={session.id}>
+                                    <span className="dashboard-session-division-line"></span>
                                     <RoomSessionRow
                                         session={session}
                                         isMenuOpen={openMenuId === session.id}
                                         onToggleMenu={() => { setOpenMenuId(openMenuId === session.id ? null : session.id); }}
                                     />
-                                </SessionBlock>
+                                </Fragment>
                             ))}
                         </div>
                     );

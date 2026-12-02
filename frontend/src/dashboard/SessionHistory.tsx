@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useDocumentEvent } from '../hooks/useDocumentEvent';
 import { useInView } from '../hooks/useInView';
 import { useT } from '../i18n/i18n';
@@ -7,37 +7,23 @@ import { closestElement } from '../lib/dom';
 import { formatSessionDateLabel, groupSessionsByLocalDate } from '../lib/dates';
 import { formatDurationHoursMinutes } from '../lib/durations';
 import { useStore } from '../lib/store';
-import { SessionMenu, SessionTimeSection } from '../shared/SessionCard';
-import type { DailySummary, HistorySession } from '../types/session';
+import { SessionDayHeader, SessionMenu, SessionRow } from '../shared/SessionCard';
+import type { HistorySession } from '../types/session';
 import { dashboardStore, loadMoreSessions, refreshDashboard, retryPagination, setSessionMission } from './dashboard';
 
-/** Draw the aggregated metrics of a day of sessions. */
-function DailySummarySection({ summary }: { summary: DailySummary }) {
-    const t = useT();
-    return (
-        <div className="dashboard-daily-summary">
-            <p className="dashboard-daily-summary-title">{t('dashboard.dailySummary')}</p>
-            <div className="dashboard-daily-summary-metrics">
-                <p>{t('dashboard.dailySessions', { count: summary.total_sessions })}</p>
-                <p>{t('session.focused', { time: formatDurationHoursMinutes(summary.total_time_seconds) })}</p>
-                <p>{t('dashboard.dailyCompletion', { percentage: Math.round(summary.average_completion_percentage) })}</p>
-            </div>
-        </div>
-    );
-}
-
-interface SessionRowProps {
+interface DashboardSessionRowProps {
     session: HistorySession;
     isMenuOpen: boolean;
     onToggleMenu: () => void;
 }
 
-/** Draw a session's mission and menu, then its times. */
-function SessionRow({ session, isMenuOpen, onToggleMenu }: SessionRowProps) {
+/** Draw a session of the Dashboard with its menu. */
+function DashboardSessionRow({ session, isMenuOpen, onToggleMenu }: DashboardSessionRowProps) {
     return (
-        <>
-            <div className="dashboard-session-mission-container">
-                <p className="dashboard-session-mission">{session.mission}</p>
+        <SessionRow
+            mission={session.mission}
+            session={session}
+            menu={(
                 <SessionMenu
                     sessionId={session.id}
                     mission={session.mission}
@@ -47,9 +33,8 @@ function SessionRow({ session, isMenuOpen, onToggleMenu }: SessionRowProps) {
                     onToggle={onToggleMenu}
                     reload={() => refreshDashboard(session.id)}
                 />
-            </div>
-            <SessionTimeSection session={session} />
-        </>
+            )}
+        />
     );
 }
 
@@ -92,16 +77,23 @@ export function SessionHistory() {
                 const firstSession = at(daySessions, 0);
                 return (
                     <div key={dateKey} className="dashboard-session-card" id={`session-card-${dateKey}`}>
-                        <p className="dashboard-session-date">{formatSessionDateLabel(firstSession)}</p>
-                        {hasSummary && <DailySummarySection summary={dailySummary} />}
-                        {daySessions.map(/** Draw a session and its separator. */ (session, index) => (
-                            <SessionBlock key={session.id} showDivider={index > 0 || hasSummary}>
-                                <SessionRow
+                        <SessionDayHeader
+                            label={formatSessionDateLabel(firstSession)}
+                            summary={hasSummary ? [
+                                t('dashboard.dailySessions', { count: dailySummary.total_sessions }),
+                                t('session.focused', { time: formatDurationHoursMinutes(dailySummary.total_time_seconds) }),
+                                t('dashboard.dailyCompletion', { percentage: Math.round(dailySummary.average_completion_percentage) })
+                            ] : undefined}
+                        />
+                        {daySessions.map(/** Draw a session and the line above it. */ (session) => (
+                            <Fragment key={session.id}>
+                                <span className="dashboard-session-division-line"></span>
+                                <DashboardSessionRow
                                     session={session}
                                     isMenuOpen={openMenuId === session.id}
                                     onToggleMenu={() => { setOpenMenuId(openMenuId === session.id ? null : session.id); }}
                                 />
-                            </SessionBlock>
+                            </Fragment>
                         ))}
                     </div>
                 );
@@ -111,15 +103,5 @@ export function SessionHistory() {
                 <button type="button" id="dashboard-pagination-retry-btn" hidden={!paginationFailed} onClick={retryPagination}>{t('common.retry')}</button>
             </div>
         </div>
-    );
-}
-
-/** A session with the dividing line before it, when it has one. */
-function SessionBlock({ showDivider, children }: { showDivider: boolean; children: ReactNode }) {
-    return (
-        <>
-            {showDivider && <span className="dashboard-session-division-line"></span>}
-            {children}
-        </>
     );
 }

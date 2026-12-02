@@ -715,13 +715,17 @@ button {
 }
 
 .header-nav-btn {
-    padding: 0;
+    /* The padding is paid back by the negative margin, so the pill of the current screen does not move the others. */
+    padding: 0.35em 0.9em;
+    margin: -0.35em -0.9em;
     border: none;
+    border-radius: 999px;
     background: none;
     color: var(--color-text);
     font-family: inherit;
     font-size: clamp(14px, 1.25vw, 30px);
     cursor: pointer;
+    transition: background-color .2s ease;
 }
 
 .header-nav-btn:hover {
@@ -729,6 +733,7 @@ button {
 }
 
 .header-nav-btn[aria-current='page'] {
+    background-color: var(--color-surface-selected);
     color: var(--color-white);
     cursor: default;
 }
@@ -885,6 +890,10 @@ button {
 
 .streak-calendar-day-today {
     background-color: var(--color-border);
+}
+
+.streak-calendar-day.is-future {
+    opacity: 0.4;
 }
 
 .streak-calendar .streak-calendar-day-neutral:hover,
@@ -1052,9 +1061,10 @@ button {
 
 .plan-input-section .input:focus ~ .input-placeholder,
 .plan-input-section .input:not(:placeholder-shown) ~ .input-placeholder {
-    top: calc(-15 * var(--plan-size-unit));
-    left: calc(20 * var(--plan-size-unit));
-    padding: 0 calc(4 * var(--plan-size-unit));
+    top: calc(-11 * var(--plan-size-unit));
+    left: calc(18 * var(--plan-size-unit));
+    padding: 0 calc(6 * var(--plan-size-unit));
+    font-size: calc(18 * var(--plan-size-unit));
 }
 
 #plan-target-time-input,
@@ -1188,8 +1198,11 @@ button {
 
 #focus-mission-display {
     font-size: clamp(20px, 2.8vh, 28px);
+    font-weight: 600;
     line-height: 1.3;
+    color: var(--color-white);
     text-align: center;
+    text-wrap: balance;
     max-width: 100%;
     overflow-wrap: anywhere;
 }
@@ -1330,6 +1343,8 @@ button {
     font-size: clamp(18px, calc(4vh - 8px), 30px);
     font-weight: 600;
     line-height: 1.3;
+    color: var(--color-white);
+    text-wrap: balance;
     max-width: 100%;
     overflow-wrap: anywhere;
 }
@@ -1354,10 +1369,12 @@ button {
     border-radius: 16px;
 }
 
-.review-progress-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+/* The label sits at the top of each tile, so both labels share a line, and the value is centered in the space below. */
+.review-progress-container,
+.review-time-container {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
     align-items: center;
     gap: 16px;
 }
@@ -1408,16 +1425,12 @@ button {
 
 .review-time-container {
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     text-align: center;
 }
 
 .review-time-label {
     font-size: clamp(16px, 2.3vh, 22px);
     line-height: 1.4;
-    margin-bottom: 4px;
 }
 
 #review-actual-time-display {
@@ -1461,7 +1474,19 @@ button {
     filter: brightness(1.1);
 }
 
-/* The button that moves the session forward glows: Continue until the goal is reached, then Finish. */
+/* The button that moves the session forward is filled and glows: Continue until the goal is reached, then Finish. The other one is an outline. */
+#review-continue-btn.cta-button {
+    border-color: var(--color-cta);
+    background-color: var(--color-cta);
+    color: var(--color-white);
+}
+
+#review-finish-btn:not(.is-glowing) {
+    border: 1px solid var(--color-reward);
+    background-color: var(--color-surface);
+    color: var(--color-reward);
+}
+
 #review-continue-btn.cta-button:not(:disabled) {
     box-shadow: 0 0 12px rgb(237 53 53 / 35%);
 }
@@ -1642,7 +1667,7 @@ button {
 #dashboard-sessions-list-container {
     display: flex;
     flex-direction: column;
-    gap: clamp(48px, 3.33vw, 64px);
+    gap: 24px;
     color: var(--color-white);
 }
 
@@ -1652,73 +1677,101 @@ button {
     flex-direction: column;
     width: 100%;
     min-width: 0;
-    gap: 24px;
-    padding: 48px clamp(32px, 3.33vw, 48px);
+    padding: 28px clamp(24px, 2.78vw, 48px);
     background-color: var(--color-surface);
     border-radius: 24px;
-    position: relative;
+}
+
+.dashboard-session-day-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding-bottom: 20px;
 }
 
 .dashboard-session-date {
-    max-width: calc(100% - 64px);
-    box-sizing: border-box;
-    padding: 12px 24px;
-    background-color: var(--color-surface-selected);
-    border-radius: 999px;
     color: var(--color-white);
-    position: absolute;
-    top: 0;
-    left: clamp(32px, 5.42vw, 78px);
-    transform: translateY(-50%);
+    font-size: clamp(18px, 1.39vw, 24px);
+    font-weight: 600;
+    line-height: 1.25;
 }
 
-.dashboard-session-mission-container {
-    display: flex;
-    align-items: flex-start;
-    width: 100%;
-    gap: 24px;
-    position: relative;
-}
-
-.dashboard-session-mission {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
+.dashboard-daily-summary,
+.dashboard-session-times {
     color: var(--color-text);
-}
-
-.dashboard-session-time-and-percentage-container,
-.dashboard-daily-summary-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    color: var(--color-white);
-}
-
-.dashboard-session-time-and-percentage-container > p,
-.dashboard-daily-summary-metrics > p {
-    min-width: 0;
+    font-size: clamp(15px, 1.11vw, 18px);
+    line-height: 1.35;
     overflow-wrap: anywhere;
-}
-
-.dashboard-daily-summary {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
-.dashboard-daily-summary-title {
-    color: var(--color-text);
-}
-
-.dashboard-session-toggle-menu-icon {
-    flex-shrink: 0;
 }
 
 .dashboard-session-division-line {
     width: 100%;
     height: 1px;
     background-color: var(--color-border);
+}
+
+.dashboard-session-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 0;
+}
+
+.dashboard-session-card > .dashboard-session-row:last-child {
+    padding-bottom: 0;
+}
+
+.dashboard-session-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.dashboard-session-mission {
+    color: var(--color-white);
+    font-size: clamp(18px, 1.39vw, 24px);
+    font-weight: 500;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-session-mission.is-muted {
+    color: var(--color-text);
+}
+
+.dashboard-session-completion {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+}
+
+.dashboard-session-percentage {
+    color: var(--color-white);
+    font-size: clamp(16px, 1.25vw, 20px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Grey until the target is reached, then teal: a record shows what happened without calling a short session a failure. */
+.dashboard-session-ring {
+    width: clamp(24px, 1.94vw, 32px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+}
+
+.dashboard-session-menu-slot {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    width: 36px;
 }
 
 .dashboard-session-toggle-menu-icon {
@@ -1750,7 +1803,8 @@ button {
     top: calc(100% + 8px);
     right: 0;
     z-index: 2;
-    max-width: 100%;
+    width: max-content;
+    max-width: calc(100vw - 32px);
     flex-direction: column;
     gap: 8px;
 }
@@ -1762,6 +1816,10 @@ button {
     padding: 16px 24px;
     font-size: var(--body);
     border-radius: 16px;
+}
+
+.dashboard-session-menu-btn.is-danger {
+    color: var(--color-cta);
 }
 
 .dashboard-session-menu-btn:hover {
@@ -1939,17 +1997,26 @@ button {
 }
 
 .dashboard-filter-btn {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: clamp(36px, 2.5vw, 48px);
+    gap: 4px;
     height: clamp(36px, 2.5vw, 48px);
-    padding: 0;
+    padding: 0 10px 0 16px;
     border: 1px solid var(--color-border);
-    border-radius: 50%;
+    border-radius: 999px;
     background-color: var(--color-surface);
-    color: var(--color-text);
+    color: var(--color-white);
+    font-family: inherit;
+    font-size: clamp(16px, 1.25vw, 20px);
+    line-height: 1.25;
+    white-space: nowrap;
     cursor: pointer;
+}
+
+.dashboard-filter-btn .material-symbols-outlined {
+    color: var(--color-text);
+    font-size: clamp(20px, 1.67vw, 26px);
 }
 
 .dashboard-filter-btn:hover {
@@ -2068,6 +2135,16 @@ button {
     fill: var(--color-reward);
 }
 
+.dashboard-trend-point.is-current {
+    fill: var(--color-surface);
+    stroke: var(--color-reward);
+    stroke-width: 2.5;
+}
+
+.dashboard-trend-axis-label.is-current {
+    fill: var(--color-white);
+}
+
 .dashboard-trend-hover-line {
     stroke: var(--color-reward);
     stroke-width: 1.5;
@@ -2124,12 +2201,20 @@ button {
     color: var(--color-text);
 }
 
+/* A skeleton has the color of the card that replaces it, so nothing flashes when the data lands. Inside a card it is one step lighter. */
 .dashboard-skeleton {
     position: relative;
     overflow: hidden;
     border-radius: 24px;
-    background-color: var(--color-border);
+    background-color: var(--color-surface);
     animation: dashboard-skeleton-brightness 1.8s ease-in-out infinite;
+}
+
+.following-skeleton-row,
+.settings-skeleton > .dashboard-skeleton,
+.settings-skeleton-row,
+.streak-calendar-loading-footer {
+    background-color: var(--color-surface-selected);
 }
 
 .dashboard-skeleton-summary {
@@ -2434,19 +2519,34 @@ button {
     overflow-wrap: anywhere;
 }
 
+.room-card-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
 .room-card-status {
     display: flex;
     align-items: center;
-    align-self: flex-end;
     gap: calc(11 * var(--rooms-size-unit));
-    font-size: calc(25 * var(--rooms-size-unit));
+    margin-top: calc(21 * var(--rooms-size-unit));
+    padding: calc(8 * var(--rooms-size-unit)) calc(19 * var(--rooms-size-unit));
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: calc(21 * var(--rooms-size-unit));
     line-height: 1.25;
-    color: var(--color-white);
+    color: var(--color-text);
+}
+
+.room-card-status.is-active {
+    border-color: var(--color-reward);
+    color: var(--color-reward);
 }
 
 .room-card-status-dot {
-    width: calc(21 * var(--rooms-size-unit));
-    height: calc(21 * var(--rooms-size-unit));
+    width: calc(13 * var(--rooms-size-unit));
+    height: calc(13 * var(--rooms-size-unit));
     border-radius: 50%;
     background-color: var(--color-border);
 }
@@ -2653,6 +2753,7 @@ button {
 
 .modal-title {
     min-width: 0;
+    text-wrap: balance;
     font-size: calc(32 * var(--modal-size-unit));
     line-height: 1.25;
     font-weight: bold;
@@ -2809,6 +2910,7 @@ button {
 }
 
 .modal-message {
+    text-wrap: balance;
     font-size: calc(28 * var(--modal-size-unit));
     line-height: 1.3;
     font-weight: bold;
@@ -3183,12 +3285,8 @@ button {
 .room-history {
     display: flex;
     flex-direction: column;
-    gap: clamp(48px, 3.33vw, 64px);
+    gap: 24px;
     color: var(--color-white);
-}
-
-.room-history:not(:empty) {
-    padding-top: calc(43 * var(--rooms-size-unit));
 }
 
 .room-history-empty {
@@ -3209,18 +3307,6 @@ button {
 .room-history-empty-text {
     font-size: calc(27 * var(--rooms-size-unit));
     line-height: 1.4;
-}
-
-.room-session-info {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: calc(5 * var(--rooms-size-unit));
-    min-width: 0;
-}
-
-.room-session-user {
-    color: var(--color-text);
 }
 
 .room-session-username {
@@ -6087,8 +6173,10 @@ button.following-row:hover,
 }
 
 .settings-submit-btn:disabled {
+    background-color: var(--color-surface-selected);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    color: var(--color-text);
     cursor: not-allowed;
-    opacity: 0.5;
 }
 
 .settings-submit-btn:disabled[aria-busy],
@@ -6351,6 +6439,8 @@ button.following-row:hover,
         position: relative;
         display: grid;
         place-items: center;
+        padding: 0;
+        margin: 0;
         border-radius: 12px;
     }
 
@@ -6867,8 +6957,8 @@ button.following-row:hover,
     }
 
     .dashboard-filter-btn {
-        width: 40px;
         height: 40px;
+        font-size: 14px;
     }
 
     .dashboard-summary-card {
@@ -6907,35 +6997,52 @@ button.following-row:hover,
         min-height: 0;
     }
 
-    #dashboard-sessions-list-container {
-        gap: 40px;
+    #dashboard-sessions-list-container,
+    .room-history {
+        gap: 16px;
     }
 
     .dashboard-session-card {
-        gap: 16px;
-        padding: 40px 16px 24px;
+        padding: 20px 16px;
+    }
+
+    .dashboard-session-day-header {
+        flex-direction: column;
+        padding-bottom: 14px;
     }
 
     .dashboard-session-date {
-        left: 16px;
-        max-width: calc(100% - 32px);
-        padding: 8px 16px;
         font-size: 15px;
-        white-space: nowrap;
     }
 
-    .dashboard-session-mission-container {
-        gap: 12px;
-    }
-
-    .dashboard-daily-summary {
-        gap: 16px;
-    }
-
-    .dashboard-session-time-and-percentage-container,
-    .dashboard-daily-summary-metrics {
-        gap: 8px;
+    .dashboard-daily-summary,
+    .dashboard-session-times {
         font-size: 14px;
+    }
+
+    .dashboard-session-row {
+        gap: 10px;
+        padding: 14px 0;
+    }
+
+    .dashboard-session-mission {
+        font-size: 16px;
+    }
+
+    .dashboard-session-completion {
+        gap: 8px;
+    }
+
+    .dashboard-session-percentage {
+        font-size: 15px;
+    }
+
+    .dashboard-session-ring {
+        width: 24px;
+    }
+
+    .dashboard-session-menu-slot {
+        width: 40px;
     }
 
     .dashboard-session-toggle-menu-icon {
