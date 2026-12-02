@@ -38,8 +38,9 @@ export function SettingsHeading({ title, text }: { title: string; text: string }
     );
 }
 
-/** Draw a text under a form that says how the last attempt went. It is teal when it is good news and red otherwise. */
+/** Draw a text under a form that says how the last attempt went. It is teal when it is good news and red otherwise. Without a text, it draws nothing. */
 export function SettingsStatus({ text, isSuccess }: { text: string; isSuccess: boolean }) {
+    if (text === '') return null;
     return <Text accessibilityLiveRegion="polite" style={[styles.status, isSuccess && styles.success]}>{text}</Text>;
 }
 
@@ -98,7 +99,6 @@ const styles = StyleSheet.create({
         gap: 20
     },
     status: {
-        minHeight: 22,
         color: colors.cta,
         fontFamily: fonts.regular,
         fontSize: 16,

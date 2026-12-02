@@ -21,7 +21,7 @@ interface AuthFieldProps {
     inputRef?: RefObject<TextInputInstance | null>;
 }
 
-/** Draw a form field. Its label sits inside the field, and moves up to the border when the field has focus or text. */
+/** Draw a form field. Its label sits inside the field, and moves up to the border when the field has focus or text. A label that is too long for the field gets smaller, and never goes under the eye of a password. */
 export function AuthField({
     label, value, onChangeText, error, autoComplete, hint, isPassword = false, maxLength, keyboardType, returnKeyType, onSubmitEditing, inputRef
 }: AuthFieldProps) {
@@ -51,8 +51,16 @@ export function AuthField({
                     onSubmitEditing={onSubmitEditing}
                 />
                 <Text
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                    numberOfLines={1}
                     pointerEvents="none"
-                    style={[styles.label, isLabelRaised ? styles.labelRaised : styles.labelResting, error !== '' && isFocused && styles.labelInvalid]}
+                    style={[
+                        styles.label,
+                        isLabelRaised ? styles.labelRaised : styles.labelResting,
+                        isPassword && !isLabelRaised && styles.labelBesideEye,
+                        error !== '' && isFocused && styles.labelInvalid
+                    ]}
                 >
                     {label}
                 </Text>
@@ -110,6 +118,9 @@ const styles = StyleSheet.create({
     labelResting: {
         left: 20,
         fontSize: 20
+    },
+    labelBesideEye: {
+        right: 56
     },
     labelRaised: {
         top: -11,
