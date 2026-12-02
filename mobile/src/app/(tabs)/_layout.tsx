@@ -5,6 +5,7 @@ import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DashboardIcon, PlanIcon, RoomsIcon, UserIcon } from '@/components/icons';
 import { useT, type TranslationKey } from '@/i18n/i18n';
+import { openOwnProfile } from '@/profile/profile';
 import { joinPendingRoom } from '@/rooms/join';
 import { takeRestoredScreen } from '@/session/restore';
 import { syncOfflineWork } from '@/session/sync';
@@ -58,6 +59,7 @@ const TABS = [
 
 /**
  * The screens of someone who is signed in, with the tab bar at the bottom. It shows icons only, and each tab has its name for screen readers.
+ * Touching the Profile tab always shows the user's own profile, also when it is already open on someone else's.
  * When it opens, it loads the streak, opens the work that was left unfinished, or joins the room of a link that the user came with. Each time the app comes back, it sends the sessions that waited.
  */
 export default function TabsLayout() {
@@ -97,6 +99,7 @@ export default function TabsLayout() {
                         tabBarAccessibilityLabel: t(title),
                         tabBarIcon: ({ focused }) => <TabIcon Icon={Icon} isFocused={focused} />
                     }}
+                    listeners={name === 'profile' ? { tabPress: () => { void openOwnProfile(); } } : undefined}
                 />
             ))}
         </Tabs>

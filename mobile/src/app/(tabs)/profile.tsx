@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect } from 'react';
-import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef } from 'react';
+import { AppState, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/Button';
@@ -40,7 +40,8 @@ function DataSkeleton() {
 /** Draw the Profile screen: the card and the data of one profile, the people the user follows, and the settings of the account. */
 export default function ProfileScreen() {
     const t = useT();
-    const { view, profile, receivedAt, isBusy, panel } = useStore(profileStore);
+    const { view, profile, receivedAt, isBusy, panel, viewing } = useStore(profileStore);
+    const scrollRef = useRef<ScrollViewInstance>(null);
     const isCounting = profile?.data?.live.state === 'working';
     const showsSettings = view === 'ready' && panel === 'settings' && profile?.relation === 'self';
     const now = useNow(isCounting);
@@ -49,6 +50,10 @@ export default function ProfileScreen() {
         void enterProfileScreen();
         return leaveProfileScreen;
     }, []));
+
+    useEffect(() => {
+        scrollRef.current?.scrollTo({ y: 0, animated: false });
+    }, [viewing]);
 
     useEffect(() => {
         const subscription = AppState.addEventListener('change', /** Refresh the profile and the list as soon as the app comes back. */ (state) => {
@@ -60,7 +65,7 @@ export default function ProfileScreen() {
     return (
         <SafeAreaView edges={['top']} style={styles.screen}>
             <AppHeader />
-            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                 {view === 'loading' && (
                     <View accessibilityLabel={t('profile.loading')} accessibilityRole="progressbar" style={styles.skeletons}>
                         <Pulse style={[styles.skeleton, styles.skeletonCard]} />

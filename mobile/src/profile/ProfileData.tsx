@@ -69,17 +69,20 @@ function StreakHero({ streak }: { streak: ProfileDataFields['streak'] }) {
     );
 }
 
+/** The width that the heatmap had the last time it showed, so it draws at once when it shows again. */
+let lastHeatmapWidth = 0;
+
 /** Draw the days of the last six months, one circle for each, a column for each week. */
 function Heatmap({ heatmap }: { heatmap: ProfileDataFields['heatmap'] }) {
     const t = useT();
-    const [width, setWidth] = useState(0);
+    const [width, setWidth] = useState(lastHeatmapWidth);
     const columns = heatmap.states.length / WEEK_DAYS;
     const step = width / columns;
     const radius = (step - DAY_GAP) / 2;
     return (
         <View style={styles.card}>
             <Text style={styles.sectionTitle}>{t('profile.heatmapTitle')}</Text>
-            <View accessibilityLabel={t('profile.heatmapLabel')} accessibilityRole="image" onLayout={(event) => { setWidth(event.nativeEvent.layout.width); }}>
+            <View accessibilityLabel={t('profile.heatmapLabel')} accessibilityRole="image" onLayout={(event) => { lastHeatmapWidth = event.nativeEvent.layout.width; setWidth(lastHeatmapWidth); }}>
                 {width > 0 && (
                     <Svg height={MONTH_ROW_HEIGHT + step * WEEK_DAYS} width={width}>
                         {monthLabels(heatmap.start_date, columns).map(/** Draw the name of one month above its first column. */ (label) => (
