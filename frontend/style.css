@@ -1814,6 +1814,10 @@ button {
     border-radius: 16px;
 }
 
+.dashboard-session-menu-btn.is-danger {
+    color: var(--color-cta);
+}
+
 .dashboard-session-menu-btn:hover {
     cursor: pointer;
     filter: brightness(1.1);

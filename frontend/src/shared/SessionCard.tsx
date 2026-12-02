@@ -121,7 +121,7 @@ export function SessionMenu({ sessionId, mission, screen, isOpen, onToggle, onMi
                     {t('session.edit')}
                 </button>
                 <button
-                    className="dashboard-session-menu-btn"
+                    className="dashboard-session-menu-btn is-danger"
                     data-session-id={sessionId}
                     disabled={isDeleting}
                     onClick={() => { void handleDelete(); }}
