@@ -10,11 +10,12 @@ interface FilterMenuProps<Value extends string> {
     onSelect: (value: Value) => void;
 }
 
-/** Draw a round filter button that opens a menu of options, with the selected one checked. */
+/** Draw a filter button that shows the selected option and opens a menu of options, with the selected one checked. */
 export function FilterMenu<Value extends string>({ label, options, selected, onSelect }: FilterMenuProps<Value>) {
     const t = useT();
     const [isOpen, setIsOpen] = useState(false);
     const filterRef = useRef<HTMLDivElement>(null);
+    const selectedLabel = t(options.find((option) => option.value === selected)?.label ?? label);
 
     useDocumentEvent('click', /** Close the menu when a click occurs outside it. */ (event) => {
         if (event.target instanceof Node && filterRef.current?.contains(event.target)) return;
@@ -26,12 +27,13 @@ export function FilterMenu<Value extends string>({ label, options, selected, onS
             <button
                 type="button"
                 className="dashboard-filter-btn"
-                aria-label={t(label)}
+                aria-label={`${t(label)}: ${selectedLabel}`}
                 aria-haspopup="menu"
                 aria-expanded={isOpen}
                 onClick={() => { setIsOpen(!isOpen); }}
             >
-                <span className="material-symbols-outlined" aria-hidden="true">filter_list</span>
+                <span>{selectedLabel}</span>
+                <span className="material-symbols-outlined" aria-hidden="true">expand_more</span>
             </button>
             {isOpen && (
                 <div className="dashboard-filter-menu" role="menu" aria-label={t(label)}>
