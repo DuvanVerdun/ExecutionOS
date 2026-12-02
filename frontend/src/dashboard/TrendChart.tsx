@@ -45,7 +45,7 @@ interface TrendChartProps {
     metric: DashboardMetric;
 }
 
-/** Draw axes, gridlines, and available trend values. The values appear once the chart is in view, and a card summarizes the point next to the mouse. */
+/** Draw axes, gridlines, and available trend values. The values appear once the chart is in view, the bucket that holds today is hollow and its label white because it is still open, and a card summarizes the point next to the mouse. */
 export function TrendChart({ buckets, period, metric }: TrendChartProps) {
     const t = useT();
     const plotRef = useRef<HTMLDivElement>(null);
@@ -58,6 +58,7 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
     const [hoveredStart, setHoveredStart] = useState<string | null>(null);
     const today = formatLocalDate(new Date());
     const currentMonth = `${today.slice(0, 7)}-01`;
+    const currentBucketStart = period === 'week' || period === 'month' ? today : currentMonth;
     const trend = period === 'year'
         ? buckets.filter(/** Retain calendar buckets through the current month. */ (bucket) => bucket.bucket_start <= currentMonth)
         : buckets;
@@ -156,14 +157,20 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
                                 cx={point.x}
                                 cy={point.y}
                                 r="4"
-                                className="dashboard-trend-point"
+                                className={point.bucket.bucket_start === currentBucketStart ? 'dashboard-trend-point is-current' : 'dashboard-trend-point'}
                                 style={withCssVariables({}, { '--sweep': String((point.x - sweepStart) / sweepWidth) })}
                             />
                         ))}
                     </g>
                 )}
                 {labeledPoints.map(/** Draw a label at an eligible bucket position. */ (point) => (
-                    <text key={point.bucket.bucket_start} x={point.x} y={shape.height - 15} textAnchor="middle" className="dashboard-trend-axis-label">
+                    <text
+                        key={point.bucket.bucket_start}
+                        x={point.x}
+                        y={shape.height - 15}
+                        textAnchor="middle"
+                        className={point.bucket.bucket_start === currentBucketStart ? 'dashboard-trend-axis-label is-current' : 'dashboard-trend-axis-label'}
+                    >
                         {formatTrendBucketLabel(point.bucket.bucket_start, period)}
                     </text>
                 ))}

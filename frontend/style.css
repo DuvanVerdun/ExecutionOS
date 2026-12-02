@@ -2127,6 +2127,16 @@ button {
     fill: var(--color-reward);
 }
 
+.dashboard-trend-point.is-current {
+    fill: var(--color-surface);
+    stroke: var(--color-reward);
+    stroke-width: 2.5;
+}
+
+.dashboard-trend-axis-label.is-current {
+    fill: var(--color-white);
+}
+
 .dashboard-trend-hover-line {
     stroke: var(--color-reward);
     stroke-width: 1.5;
