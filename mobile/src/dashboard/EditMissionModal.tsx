@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AuthField } from '@/components/AuthField';
 import { Button } from '@/components/Button';
 import { CloseIcon } from '@/components/icons';
@@ -17,7 +17,7 @@ interface EditMissionModalProps {
     onClose: () => void;
 }
 
-/** Draw the window that changes the mission of a saved session. */
+/** Draw the window that changes the mission of a saved session. It sits high on the screen, so the keyboard never covers it. */
 export function EditMissionModal({ sessionId, mission, onClose }: EditMissionModalProps) {
     const t = useT();
     const [value, setValue] = useState(mission);
@@ -57,7 +57,7 @@ export function EditMissionModal({ sessionId, mission, onClose }: EditMissionMod
 
     return (
         <Modal animationType="fade" statusBarTranslucent transparent visible onRequestClose={() => { if (!isSaving) onClose(); }}>
-            <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
+            <View style={styles.overlay}>
                 <View style={styles.card}>
                     <View style={styles.header}>
                         <Text style={styles.title}>{t('session.edit')}</Text>
@@ -77,7 +77,7 @@ export function EditMissionModal({ sessionId, mission, onClose }: EditMissionMod
                     />
                     <Button disabled={isSaving} label={isSaving ? t('common.saving') : t('common.save')} onPress={() => { void handleSave(); }} />
                 </View>
-            </KeyboardAvoidingView>
+            </View>
         </Modal>
     );
 }
@@ -85,8 +85,9 @@ export function EditMissionModal({ sessionId, mission, onClose }: EditMissionMod
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         padding: 16,
+        paddingTop: 96,
         backgroundColor: 'rgba(11, 11, 11, 0.7)'
     },
     card: {
