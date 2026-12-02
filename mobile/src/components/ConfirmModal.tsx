@@ -14,7 +14,14 @@ export function ConfirmModal() {
         <Modal animationType="fade" statusBarTranslucent transparent visible={request !== null} onRequestClose={() => { answerConfirm(false); }}>
             <View style={styles.overlay}>
                 <View accessibilityRole="alert" style={styles.card}>
-                    <Text style={styles.message}>{request?.message}</Text>
+                    <View style={styles.text}>
+                        <Text style={styles.message}>{request?.message}</Text>
+                        {request?.details !== undefined && (
+                            <View style={styles.details}>
+                                {request.details.map(/** Draw one consequence. */ (detail) => <Text key={detail} style={styles.detail}>{detail}</Text>)}
+                            </View>
+                        )}
+                    </View>
                     <View style={styles.actions}>
                         <View style={styles.action}>
                             <Button label={t('common.cancel')} tone="quiet" onPress={() => { answerConfirm(false); }} />
@@ -43,6 +50,21 @@ const styles = StyleSheet.create({
         borderColor: colors.border,
         borderRadius: 24,
         backgroundColor: colors.surfaceSelected
+    },
+    text: {
+        gap: 16
+    },
+    details: {
+        gap: 8,
+        padding: 16,
+        borderRadius: 12,
+        backgroundColor: colors.surface
+    },
+    detail: {
+        color: colors.text,
+        fontFamily: fonts.regular,
+        fontSize: 18,
+        lineHeight: 24
     },
     message: {
         color: colors.white,
