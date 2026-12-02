@@ -360,5 +360,8 @@ export const en = {
     'settings.unblock': 'Unblock',
     'settings.unblockConfirm': 'Unblock {username}?',
     'settings.unblockDetail': 'They will be able to find and follow you again.',
-    'settings.feedbackText': 'Tell us what to improve or what is broken.'
+    'settings.feedbackText': 'Tell us what to improve or what is broken.',
+    'auth.invite.label': 'You were invited to focus together',
+    'auth.invite.title': 'A room is waiting for you.',
+    'auth.invite.text': 'Log in or register to join.'
 } as const;

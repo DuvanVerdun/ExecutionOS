@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useStore } from '@/lib/store';
+import { pendingJoinStore } from '@/rooms/join';
 import { colors, fonts } from '@/theme';
+import { InviteCard } from './InviteCard';
 import { LanguageToggle } from './LanguageToggle';
 
-/** Draw what Login and Register share: the wordmark, the language switch, and a card with a title. */
+/** Draw what Login and Register share: the wordmark, the language switch, a card with a title, and the invitation of a room link when the user came with one. */
 export function AuthScreen({ title, children }: { title: string; children: ReactNode }) {
+    const { token } = useStore(pendingJoinStore);
     return (
         <SafeAreaView style={styles.screen}>
             <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -14,6 +18,7 @@ export function AuthScreen({ title, children }: { title: string; children: React
                         <Text style={styles.wordmark}>ExecutionOS</Text>
                         <LanguageToggle />
                     </View>
+                    {token !== null && <InviteCard />}
                     <View style={styles.card}>
                         <Text style={styles.title}>{title}</Text>
                         {children}

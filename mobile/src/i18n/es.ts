@@ -359,5 +359,8 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'settings.unblock': 'Desbloquear',
     'settings.unblockConfirm': '¿Desbloquear a {username}?',
     'settings.unblockDetail': 'Podrá encontrarte y seguirte de nuevo.',
-    'settings.feedbackText': 'Cuéntanos qué mejorarías o qué falla.'
+    'settings.feedbackText': 'Cuéntanos qué mejorarías o qué falla.',
+    'auth.invite.label': 'Te invitaron a concentrarse juntos',
+    'auth.invite.title': 'Una sala te está esperando.',
+    'auth.invite.text': 'Inicia sesión o regístrate para unirte.'
 };
