@@ -1057,9 +1057,10 @@ button {
 
 .plan-input-section .input:focus ~ .input-placeholder,
 .plan-input-section .input:not(:placeholder-shown) ~ .input-placeholder {
-    top: calc(-15 * var(--plan-size-unit));
-    left: calc(20 * var(--plan-size-unit));
-    padding: 0 calc(4 * var(--plan-size-unit));
+    top: calc(-11 * var(--plan-size-unit));
+    left: calc(18 * var(--plan-size-unit));
+    padding: 0 calc(6 * var(--plan-size-unit));
+    font-size: calc(18 * var(--plan-size-unit));
 }
 
 #plan-target-time-input,
