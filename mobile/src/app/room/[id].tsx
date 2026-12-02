@@ -227,17 +227,13 @@ const styles = StyleSheet.create({
         height: 240
     },
     beat: {
-        alignSelf: 'flex-start',
-        paddingVertical: 6,
-        paddingHorizontal: 12,
-        borderWidth: 1,
-        borderColor: colors.reward,
-        borderRadius: 999
+        alignSelf: 'flex-start'
     },
     beatLabel: {
-        color: colors.reward,
-        fontFamily: fonts.semibold,
-        fontSize: 14
+        color: colors.cta,
+        fontFamily: fonts.regular,
+        fontSize: 15,
+        textDecorationLine: 'underline'
     },
     sectionTitle: {
         color: colors.text,
