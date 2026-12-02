@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { useEffect, type ComponentType } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DashboardIcon, PlanIcon, UserIcon } from '@/components/icons';
 import { useT, type TranslationKey } from '@/i18n/i18n';
 import { takeRestoredScreen } from '@/session/restore';
@@ -23,6 +24,10 @@ function TabIcon({ Icon, isFocused }: TabIconProps) {
     );
 }
 
+/** The height of the pill of a tab, and the space above and below it in the tab bar. */
+const PILL_HEIGHT = 44;
+const BAR_PADDING = 12;
+
 const TABS = [
     { name: 'plan', title: 'nav.plan', Icon: PlanIcon },
     { name: 'dashboard', title: 'nav.dashboard', Icon: DashboardIcon },
@@ -36,6 +41,7 @@ const TABS = [
 export default function TabsLayout() {
     const t = useT();
     const router = useRouter();
+    const insets = useSafeAreaInsets();
 
     useEffect(() => {
         void loadStreak();
@@ -53,7 +59,8 @@ export default function TabsLayout() {
             screenOptions={{
                 headerShown: false,
                 tabBarShowLabel: false,
-                tabBarStyle: styles.bar,
+                tabBarStyle: [styles.bar, { height: PILL_HEIGHT + 2 * BAR_PADDING + insets.bottom }],
+                tabBarItemStyle: styles.item,
                 sceneStyle: { backgroundColor: colors.page }
             }}
         >
@@ -77,11 +84,15 @@ const styles = StyleSheet.create({
         borderTopColor: colors.border,
         backgroundColor: colors.surface
     },
+    item: {
+        justifyContent: 'center',
+        padding: 0
+    },
     pill: {
         alignItems: 'center',
         justifyContent: 'center',
         width: 72,
-        height: 44,
+        height: PILL_HEIGHT,
         borderRadius: 12
     },
     pillFocused: {
