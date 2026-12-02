@@ -63,12 +63,13 @@ function TrendSummary({ bucket, period, metric }: { bucket: TrendBucket; period:
     );
 }
 
-/** Draw axes, gridlines and the trend values. Touching the plot shows a card with the point closest to the finger. The card stays until a touch lands outside the plot and the card. */
+/** Draw axes, gridlines and the trend values. The bucket that holds today is hollow and its label white, because it is still open. Touching the plot shows a card with the point closest to the finger. The card stays until a touch lands outside the plot and the card. */
 export function TrendChart({ buckets, period, metric, selectedStart, onSelect }: TrendChartProps) {
     const t = useT();
     const [width, setWidth] = useState(0);
     const today = formatLocalDate(new Date());
     const currentMonth = `${today.slice(0, 7)}-01`;
+    const currentBucketStart = period === 'week' || period === 'month' ? today : currentMonth;
     const trend = period === 'year'
         ? buckets.filter(/** Retain calendar buckets through the current month. */ (bucket) => bucket.bucket_start <= currentMonth)
         : buckets;
@@ -146,10 +147,12 @@ export function TrendChart({ buckets, period, metric, selectedStart, onSelect }:
                         </>
                     )}
                     {points.map(/** Draw a plotted point. */ (point) => (
-                        <Circle key={point.bucket.bucket_start} cx={point.x} cy={point.y} r={4} fill={colors.reward} />
+                        point.bucket.bucket_start === currentBucketStart
+                            ? <Circle key={point.bucket.bucket_start} cx={point.x} cy={point.y} r={4} fill={colors.surface} stroke={colors.reward} strokeWidth={2.5} />
+                            : <Circle key={point.bucket.bucket_start} cx={point.x} cy={point.y} r={4} fill={colors.reward} />
                     ))}
                     {labeledPoints.map(/** Draw a label at an eligible bucket position. */ (point) => (
-                        <SvgText key={point.bucket.bucket_start} x={point.x} y={HEIGHT - 15} textAnchor="middle" fill={colors.text} fontFamily={fonts.regular} fontSize={12}>
+                        <SvgText key={point.bucket.bucket_start} x={point.x} y={HEIGHT - 15} textAnchor="middle" fill={point.bucket.bucket_start === currentBucketStart ? colors.white : colors.text} fontFamily={fonts.regular} fontSize={12}>
                             {formatTrendBucketLabel(point.bucket.bucket_start, period)}
                         </SvgText>
                     ))}
