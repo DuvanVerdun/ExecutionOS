@@ -23,6 +23,8 @@ to the doc that owns it.
 - Register, sign in, sign out
 - Plan, Focus, Review
 - Dashboard and streak
+- Rooms, check-ins and the room session
+- Profile, following and settings
 - Phone alert at target time, even when locked
 - Same account and backend as the web
 - Spanish and English
@@ -32,7 +34,6 @@ to the doc that owns it.
 
 - iPhone app
 - App stores
-- Rooms, profile and friends in the app
 - Offline mode
 - Old leftovers
 
