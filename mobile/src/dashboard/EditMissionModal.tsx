@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AuthField } from '@/components/AuthField';
 import { Button } from '@/components/Button';
 import { CloseIcon } from '@/components/icons';
@@ -17,7 +17,7 @@ interface EditMissionModalProps {
     onClose: () => void;
 }
 
-/** Draw the window that changes the mission of a saved session. It sits high on the screen, so the keyboard never covers it. */
+/** Draw the window that changes the mission of a saved session. It sits high on the screen, so the keyboard never covers it, and a touch on Save works while the keyboard is open. */
 export function EditMissionModal({ sessionId, mission, onClose }: EditMissionModalProps) {
     const t = useT();
     const [value, setValue] = useState(mission);
@@ -57,7 +57,7 @@ export function EditMissionModal({ sessionId, mission, onClose }: EditMissionMod
 
     return (
         <Modal animationType="fade" statusBarTranslucent transparent visible onRequestClose={() => { if (!isSaving) onClose(); }}>
-            <View style={styles.overlay}>
+            <ScrollView contentContainerStyle={styles.overlayContent} keyboardShouldPersistTaps="handled" style={styles.overlay}>
                 <View style={styles.card}>
                     <View style={styles.header}>
                         <Text style={styles.title}>{t('session.edit')}</Text>
@@ -77,7 +77,7 @@ export function EditMissionModal({ sessionId, mission, onClose }: EditMissionMod
                     />
                     <Button disabled={isSaving} label={isSaving ? t('common.saving') : t('common.save')} onPress={() => { void handleSave(); }} />
                 </View>
-            </View>
+            </ScrollView>
         </Modal>
     );
 }
@@ -85,10 +85,11 @@ export function EditMissionModal({ sessionId, mission, onClose }: EditMissionMod
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
-        justifyContent: 'flex-start',
-        padding: 16,
-        paddingTop: 96,
         backgroundColor: 'rgba(11, 11, 11, 0.7)'
+    },
+    overlayContent: {
+        padding: 16,
+        paddingTop: 96
     },
     card: {
         gap: 24,
