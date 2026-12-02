@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useT } from '@/i18n/i18n';
 import { at } from '@/lib/arrays';
@@ -5,12 +6,13 @@ import { formatSessionDateLabel } from '@/lib/dates';
 import { formatDurationCompact } from '@/lib/durations';
 import { colors, fonts } from '@/theme';
 import type { DailySummary, HistorySession } from '@/types/session';
+import { refreshDashboard, setSessionMission } from './dashboard';
 import { SessionMenu } from './SessionMenu';
 
 /** The sessions of one local day, and the summary of that day when it has more than one session. */
-export interface DayGroup {
+export interface DayGroup<S extends { id: number; date: string } = HistorySession> {
     dateKey: string;
-    sessions: HistorySession[];
+    sessions: S[];
     summary: DailySummary | undefined;
 }
 
@@ -29,26 +31,33 @@ function DailySummarySection({ summary }: { summary: DailySummary }) {
     );
 }
 
-/** Draw a session's mission, then its target, focused time and completion. */
-function SessionRow({ session }: { session: HistorySession }) {
+/** Draw the target, the focused time and the completion of a session. */
+export function SessionMetrics({ session }: { session: Pick<HistorySession, 'target_time_seconds' | 'actual_time_seconds' | 'percentage_completed'> }) {
     const t = useT();
     return (
-        <View style={styles.block}>
-            <View style={styles.missionRow}>
-                <Text style={styles.mission}>{session.mission}</Text>
-                <SessionMenu session={session} />
-            </View>
-            <View style={styles.metrics}>
-                <Text style={styles.metric}>{t('session.target', { time: formatDurationCompact(session.target_time_seconds) })}</Text>
-                <Text style={styles.metric}>{t('session.focused', { time: formatDurationCompact(session.actual_time_seconds) })}</Text>
-                <Text style={styles.metric}>{t('session.completion', { percentage: Math.floor(session.percentage_completed) })}</Text>
-            </View>
+        <View style={styles.metrics}>
+            <Text style={styles.metric}>{t('session.target', { time: formatDurationCompact(session.target_time_seconds) })}</Text>
+            <Text style={styles.metric}>{t('session.focused', { time: formatDurationCompact(session.actual_time_seconds) })}</Text>
+            <Text style={styles.metric}>{t('session.completion', { percentage: Math.floor(session.percentage_completed) })}</Text>
         </View>
     );
 }
 
-/** Draw the card of one local day: its date, its summary and its sessions. */
-export function DayCard({ group }: { group: DayGroup }) {
+/** Draw a session of the Dashboard: its mission and menu, then its metrics. */
+export function SessionRow({ session }: { session: HistorySession }) {
+    return (
+        <View style={styles.block}>
+            <View style={styles.missionRow}>
+                <Text style={styles.mission}>{session.mission}</Text>
+                <SessionMenu mission={session.mission} reload={refreshDashboard} sessionId={session.id} onMissionChanged={setSessionMission} />
+            </View>
+            <SessionMetrics session={session} />
+        </View>
+    );
+}
+
+/** Draw the card of one local day: its date, its summary and its sessions. `renderSession` draws each session. */
+export function DayCard<S extends { id: number; date: string }>({ group, renderSession }: { group: DayGroup<S>; renderSession: (session: S) => ReactNode }) {
     const hasSummary = group.summary !== undefined && group.summary.total_sessions > 1;
     const firstSession = at(group.sessions, 0);
 
@@ -59,7 +68,7 @@ export function DayCard({ group }: { group: DayGroup }) {
             {group.sessions.map(/** Draw a session and its separator. */ (session, index) => (
                 <View key={session.id} style={styles.session}>
                     {(index > 0 || hasSummary) && <View style={styles.divider} />}
-                    <SessionRow session={session} />
+                    {renderSession(session)}
                 </View>
             ))}
         </View>

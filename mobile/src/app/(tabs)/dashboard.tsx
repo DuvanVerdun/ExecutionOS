@@ -8,7 +8,7 @@ import { ArrowUpIcon } from '@/components/icons';
 import { OptionMenu } from '@/components/OptionMenu';
 import { changeDashboardMetric, dashboardStore, loadDashboard, loadMoreSessions, retryPagination } from '@/dashboard/dashboard';
 import { PeriodControls } from '@/dashboard/PeriodControls';
-import { DayCard, type DayGroup } from '@/dashboard/SessionHistory';
+import { DayCard, SessionRow, type DayGroup } from '@/dashboard/SessionHistory';
 import { SummaryCards } from '@/dashboard/SummaryCards';
 import { TrendChart } from '@/dashboard/TrendChart';
 import { useT, type PlainTranslationKey } from '@/i18n/i18n';
@@ -108,7 +108,7 @@ export default function DashboardScreen() {
                     </View>
                 }
                 ListHeaderComponent={header}
-                renderItem={({ item }) => <DayCard group={item} />}
+                renderItem={({ item }) => <DayCard group={item} renderSession={(session) => <SessionRow session={session} />} />}
                 scrollEventThrottle={100}
                 onEndReached={() => { void loadMoreSessions(); }}
                 onEndReachedThreshold={0.5}
