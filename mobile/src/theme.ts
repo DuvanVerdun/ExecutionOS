@@ -11,9 +11,10 @@ export const colors = {
     white: '#ffffff'
 } as const;
 
-/** The font of every text, in the three weights the app uses. */
+/** The font of every text, in the four weights the app uses. */
 export const fonts = {
     regular: 'Outfit_400Regular',
+    medium: 'Outfit_500Medium',
     semibold: 'Outfit_600SemiBold',
     bold: 'Outfit_700Bold'
 } as const;
