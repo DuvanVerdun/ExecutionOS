@@ -15,6 +15,12 @@ export interface ActiveSession {
     pausedTimeSeconds: number;
 }
 
+/** The part of a session that the Focus and Review screens draw. Room sessions use it too. */
+export type DisplaySession = Pick<
+    ActiveSession,
+    'currentMission' | 'targetTimeSeconds' | 'actualTimeSeconds' | 'completionStatus' | 'percentageCompleted'
+>;
+
 /** A finished session, exactly as it is sent to the server and kept in the queue. */
 export interface SessionSubmission {
     submissionId: string;

@@ -54,3 +54,16 @@ export function formatAverageSessionTime(totalSeconds: number | null): string {
     if (totalSeconds < 60) return `${totalSeconds}s`;
     return formatDurationHoursMinutes(totalSeconds);
 }
+
+/** Format seconds as a HH:MM input value, rounded up to the next whole minute. */
+export function formatSecondsAsHHMM(totalSeconds: number): string {
+    const totalMinutes = Math.min(Math.ceil(totalSeconds / 60), 99 * 60 + 59);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}
+
+/** Format seconds as m:ss for a countdown. */
+export function formatCountdown(totalSeconds: number): string {
+    return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`;
+}

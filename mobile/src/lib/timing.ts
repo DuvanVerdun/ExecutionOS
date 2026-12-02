@@ -14,3 +14,8 @@ const NEXT_SECOND_MARGIN_MS = 5;
 export function millisecondsUntilNextSecond(exactSeconds: number): number {
     return (1 - (exactSeconds - Math.floor(exactSeconds))) * 1000 + NEXT_SECOND_MARGIN_MS;
 }
+
+/** Wait for some milliseconds. */
+export function delay(milliseconds: number): Promise<void> {
+    return new Promise<void>(/** Resolve when the time is up. */ (resolve) => setTimeout(resolve, milliseconds));
+}
