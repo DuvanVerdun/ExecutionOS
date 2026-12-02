@@ -10,9 +10,21 @@ interface TimeInputProps {
     isInvalid: boolean;
 }
 
-/** Turn the digits that were typed into a HH:MM time. Each digit comes in from the right, like on a kitchen timer. */
-function toTimeInput(text: string): string {
-    const digits = text.replace(/\D/g, '').slice(-4).padStart(4, '0');
+/**
+ * Return the time after the keys changed the hidden field. A digit that was added comes in from the right, like on a kitchen timer,
+ * and a key that was removed takes the last digit out. The phone can place the new digit anywhere in the field, so the digit is found by comparing.
+ */
+function changeTime(time: string, text: string): string {
+    const previous = time.replace(':', '');
+    let digits = previous;
+    if (text.length < previous.length) {
+        digits = `0${previous.slice(0, 3)}`;
+    } else if (text.length > previous.length) {
+        let start = 0;
+        while (start < previous.length && text[start] === previous[start]) start++;
+        const added = text.slice(start, start + text.length - previous.length).replace(/\D/g, '');
+        digits = (previous + added).slice(-4).padStart(4, '0');
+    }
     return `${digits.slice(0, 2)}:${digits.slice(2)}`;
 }
 
@@ -39,7 +51,7 @@ export function TimeInput({ label, value, onChange, isInvalid }: TimeInputProps)
                 style={styles.keys}
                 value={value.replace(':', '')}
                 onBlur={() => { setIsFocused(false); }}
-                onChangeText={(text) => { onChange(toTimeInput(text)); }}
+                onChangeText={(text) => { onChange(changeTime(value, text)); }}
                 onFocus={() => { setIsFocused(true); }}
             />
         </Pressable>
