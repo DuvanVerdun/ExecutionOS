@@ -1339,6 +1339,8 @@ button {
     font-size: clamp(18px, calc(4vh - 8px), 30px);
     font-weight: 600;
     line-height: 1.3;
+    color: var(--color-white);
+    text-wrap: balance;
     max-width: 100%;
     overflow-wrap: anywhere;
 }
@@ -1363,10 +1365,12 @@ button {
     border-radius: 16px;
 }
 
-.review-progress-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+/* The label sits at the top of each tile, so both labels share a line, and the value is centered in the space below. */
+.review-progress-container,
+.review-time-container {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
     align-items: center;
     gap: 16px;
 }
@@ -1417,16 +1421,12 @@ button {
 
 .review-time-container {
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     text-align: center;
 }
 
 .review-time-label {
     font-size: clamp(16px, 2.3vh, 22px);
     line-height: 1.4;
-    margin-bottom: 4px;
 }
 
 #review-actual-time-display {
@@ -1470,7 +1470,19 @@ button {
     filter: brightness(1.1);
 }
 
-/* The button that moves the session forward glows: Continue until the goal is reached, then Finish. */
+/* The button that moves the session forward is filled and glows: Continue until the goal is reached, then Finish. The other one is an outline. */
+#review-continue-btn.cta-button {
+    border-color: var(--color-cta);
+    background-color: var(--color-cta);
+    color: var(--color-white);
+}
+
+#review-finish-btn:not(.is-glowing) {
+    border: 1px solid var(--color-reward);
+    background-color: var(--color-surface);
+    color: var(--color-reward);
+}
+
 #review-continue-btn.cta-button:not(:disabled) {
     box-shadow: 0 0 12px rgb(237 53 53 / 35%);
 }
