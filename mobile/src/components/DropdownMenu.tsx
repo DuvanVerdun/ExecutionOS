@@ -1,7 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View, type HostInstance } from 'react-native';
+import { Modal, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, View, type HostInstance } from 'react-native';
 import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { colors, fonts } from '@/theme';
+
+/** The space between the button and its menu. */
+const MENU_GAP = 8;
 
 /** Where the menu hangs: under the button, and lined up with its right side. */
 interface MenuPosition {
@@ -25,10 +28,10 @@ export function DropdownMenu({ label, icon, children }: DropdownMenuProps) {
     const buttonRef = useRef<HostInstance>(null);
     const [position, setPosition] = useState<MenuPosition | null>(null);
 
-    /** Open the menu under the button. */
+    /** Open the menu under the button. The measure leaves out the status bar, and the window of the menu starts above it, so the bar is added back. */
     function openMenu(): void {
         buttonRef.current?.measureInWindow((x, y, width, height) => {
-            setPosition({ top: y + height + 8, right: windowWidth - (x + width) });
+            setPosition({ top: y + height + MENU_GAP + (StatusBar.currentHeight ?? 0), right: windowWidth - (x + width) });
         });
     }
 
