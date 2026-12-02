@@ -715,13 +715,17 @@ button {
 }
 
 .header-nav-btn {
-    padding: 0;
+    /* The padding is paid back by the negative margin, so the pill of the current screen does not move the others. */
+    padding: 0.35em 0.9em;
+    margin: -0.35em -0.9em;
     border: none;
+    border-radius: 999px;
     background: none;
     color: var(--color-text);
     font-family: inherit;
     font-size: clamp(14px, 1.25vw, 30px);
     cursor: pointer;
+    transition: background-color .2s ease;
 }
 
 .header-nav-btn:hover {
@@ -729,6 +733,7 @@ button {
 }
 
 .header-nav-btn[aria-current='page'] {
+    background-color: var(--color-surface-selected);
     color: var(--color-white);
     cursor: default;
 }
@@ -6351,6 +6356,8 @@ button.following-row:hover,
         position: relative;
         display: grid;
         place-items: center;
+        padding: 0;
+        margin: 0;
         border-radius: 12px;
     }
 
