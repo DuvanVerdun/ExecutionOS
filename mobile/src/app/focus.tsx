@@ -20,9 +20,9 @@ export default function FocusScreen() {
     const router = useRouter();
     const { width, height } = useWindowDimensions();
     const { currentMission, targetTimeSeconds, actualTimeSeconds, percentageCompleted, isTimerRunning } = useStore(sessionStore).active;
-    const [isStopping, setIsStopping] = useState(false);
+    const [runningWhenStopped, setRunningWhenStopped] = useState<boolean | null>(null);
     const ringSize = Math.min(width - 32, height * 0.7, 480);
-    const showsRunning = isTimerRunning || isStopping;
+    const showsRunning = runningWhenStopped ?? isTimerRunning;
     useBlockBackButton();
 
     useEffect(() => {
@@ -34,7 +34,7 @@ export default function FocusScreen() {
 
     /** Stop the session and open Review. The pause button stays as it was until the screen leaves. */
     function handleStop(): void {
-        setIsStopping(true);
+        setRunningWhenStopped(isTimerRunning);
         stopSession();
         router.replace('/review');
     }
