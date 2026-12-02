@@ -3,6 +3,7 @@ export const colors = {
     page: '#0b0b0b',
     surface: '#141414',
     surfaceSelected: '#1c1c1c',
+    menuSelected: '#0e0e0e',
     border: '#333333',
     reward: '#10c9bc',
     cta: '#ed3535',

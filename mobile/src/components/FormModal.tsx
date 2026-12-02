@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: colors.border,
         borderRadius: 24,
-        backgroundColor: colors.surface
+        backgroundColor: colors.surfaceSelected
     },
     header: {
         flexDirection: 'row',
@@ -76,6 +76,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: colors.border,
         borderRadius: 20,
-        backgroundColor: colors.surfaceSelected
+        backgroundColor: colors.surface
     }
 });

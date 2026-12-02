@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.page
     },
     itemSelected: {
-        backgroundColor: colors.surfaceSelected
+        backgroundColor: colors.menuSelected
     },
     itemLabel: {
         color: colors.text,
