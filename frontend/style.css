@@ -892,6 +892,10 @@ button {
     background-color: var(--color-border);
 }
 
+.streak-calendar-day.is-future {
+    opacity: 0.4;
+}
+
 .streak-calendar .streak-calendar-day-neutral:hover,
 .streak-calendar .streak-calendar-day-rest:hover {
     background-color: var(--color-surface-selected);
