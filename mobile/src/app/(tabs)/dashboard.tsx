@@ -41,6 +41,7 @@ export default function DashboardScreen() {
     const listRef = useRef<FlatList<DayGroup>>(null);
     const [statsHeight, setStatsHeight] = useState(0);
     const [isPastStats, setIsPastStats] = useState(false);
+    const [selectedTrendStart, setSelectedTrendStart] = useState<string | null>(null);
     const groups: DayGroup[] = [...groupSessionsByLocalDate(sessions).entries()].map(/** Join the sessions of a day with the summary of that day. */ ([dateKey, daySessions]) => ({
         dateKey,
         sessions: daySessions,
@@ -79,7 +80,7 @@ export default function DashboardScreen() {
                             <Text style={styles.title}>{t('dashboard.chartTitle')}</Text>
                             <OptionMenu label="dashboard.chooseMetric" options={METRICS} selected={metric} onSelect={changeDashboardMetric} />
                         </View>
-                        <TrendChart buckets={data.trend} period={period} metric={metric} />
+                        <TrendChart buckets={data.trend} metric={metric} period={period} selectedStart={selectedTrendStart} onSelect={setSelectedTrendStart} />
                     </View>
                     <Text style={styles.title}>{t('dashboard.sessionHistory')}</Text>
                 </>
@@ -88,7 +89,7 @@ export default function DashboardScreen() {
     );
 
     return (
-        <SafeAreaView edges={['top']} style={styles.screen}>
+        <SafeAreaView edges={['top']} style={styles.screen} onTouchStart={() => { setSelectedTrendStart(null); }}>
             <AppHeader />
             <FlatList
                 ref={listRef}

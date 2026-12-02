@@ -34,6 +34,9 @@ interface TrendChartProps {
     buckets: TrendBucket[];
     period: DashboardPeriod;
     metric: DashboardMetric;
+    /** The start of the bucket whose card is open. Null when no card is open. */
+    selectedStart: string | null;
+    onSelect: (start: string | null) => void;
 }
 
 /** Draw what the card of a chart point says: its date, and what the selected metric holds there. */
@@ -60,11 +63,10 @@ function TrendSummary({ bucket, period, metric }: { bucket: TrendBucket; period:
     );
 }
 
-/** Draw axes, gridlines and the trend values. Touching the plot shows a card with the point closest to the finger. */
-export function TrendChart({ buckets, period, metric }: TrendChartProps) {
+/** Draw axes, gridlines and the trend values. Touching the plot shows a card with the point closest to the finger. The card stays until a touch lands outside the plot and the card. */
+export function TrendChart({ buckets, period, metric, selectedStart, onSelect }: TrendChartProps) {
     const t = useT();
     const [width, setWidth] = useState(0);
-    const [selectedStart, setSelectedStart] = useState<string | null>(null);
     const today = formatLocalDate(new Date());
     const currentMonth = `${today.slice(0, 7)}-01`;
     const trend = period === 'year'
@@ -93,12 +95,13 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
     const curvePath = createTrendCurvePath(points);
     const selected = points.find(/** Find the point that was touched. */ (point) => point.bucket.bucket_start === selectedStart) ?? null;
 
-    /** Pick the point closest to the finger while it is over the plot, and none otherwise. */
+    /** Pick the point closest to the finger while it is over the plot, and none otherwise. The screen does not see this touch, so it does not close the card. */
     function handleTouch(event: GestureResponderEvent): void {
+        event.stopPropagation();
         const x = event.nativeEvent.locationX / scale;
         const y = event.nativeEvent.locationY / scale;
         const isOverPlot = x >= LEFT && x <= LEFT + PLOT_WIDTH && y >= TOP && y <= TOP + PLOT_HEIGHT;
-        setSelectedStart(isOverPlot ? getNearestPoint(points, x)?.bucket.bucket_start ?? null : null);
+        onSelect(isOverPlot ? getNearestPoint(points, x)?.bucket.bucket_start ?? null : null);
     }
 
     return (
@@ -154,12 +157,12 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
             )}
             {selected && (
                 <View
-                    pointerEvents="none"
                     style={[styles.tip, {
                         width: TOOLTIP_WIDTH,
                         left: Math.min(Math.max(selected.x * scale - TOOLTIP_WIDTH / 2, 0), width - TOOLTIP_WIDTH),
                         top: Math.max(selected.y * scale - 72, 0)
                     }]}
+                    onTouchStart={(event) => { event.stopPropagation(); }}
                 >
                     <TrendSummary bucket={selected.bucket} period={period} metric={metric} />
                 </View>
