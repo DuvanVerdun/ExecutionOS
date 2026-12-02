@@ -158,7 +158,11 @@ These boundaries may change if real user evidence creates a reason to change the
 
 ## Platform
 
-Desktop only. Design canvas: 1440×1024, for Figma prototypes. The built app is responsive, see `docs/architecture.md`.
+The web app works on desktop and on phones. Design canvas: 1440×1024, for Figma prototypes. Up to 950 px wide it has a
+phone layout, with the navigation at the bottom. See `docs/architecture.md`.
+
+The Android app has everything the web app has except the Landing. It uses the same account, and it is installed from an
+APK file, not from a store. There is no iPhone app.
 
 Languages: Spanish (the default) and English, chosen in Settings.
 
@@ -215,6 +219,14 @@ Rules a user can observe:
 - The username can change once every 30 days, and the form says when it can change again.
 - Changing the password signs you out of your other devices.
 - You can unblock a user from the list of blocked users.
+
+## Android App
+
+- The same account, rooms, following, and data as the web. Sign in on either one. Signed out, the app opens Login: it has no Landing.
+- At the target time of a running session, the phone shows an alert, even when it is locked. The same goes for the check-in of a room session.
+- A room session ends on its own if the app sends nothing for 3 minutes, for example when the phone sleeps. It is saved as in "Rooms".
+- A room link opens the app when the user picks it. A link can also be pasted in Join.
+- A running personal session that was open when the app closed comes back paused.
 
 ## Streak and Calendar
 

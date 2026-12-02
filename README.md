@@ -1,8 +1,10 @@
 # ExecutionOS
 
-ExecutionOS is a deep-work consistency tracker built to help people execute on their plans and make consistency visible.
+ExecutionOS is a Deep Work consistency tracker built to help people execute on their plans and make consistency visible.
 
 **Live app:** https://executionos-mvp.netlify.app/
+
+**Android app:** an APK for direct install, built from `mobile/`.
 
 ## Why I built it
 
@@ -31,24 +33,28 @@ Each screen has one purpose so the user can focus on execution without unnecessa
 - Profile and friends: follow people, and see their streak, heatmap, and live state
 - Settings: username, password, privacy, blocked users, language, and feedback
 - Landing page, and Spanish (default) and English
+- Phone layout on the web, and an Android app with everything but the Landing, and phone alerts at the target time and at each check-in
 
 ## Stack
 
 **Frontend:** React, TypeScript (strict), Vite, CSS  
+**Mobile:** React Native, Expo, TypeScript (strict)  
 **Backend:** Flask  
 **Database:** Turso / SQLite  
 **ORM:** SQLAlchemy  
 **Authentication:** JWT access + refresh tokens  
 **Quality:** pytest and strict pyright, Vitest and Testing Library, strict TypeScript and ESLint, run by GitHub Actions on every push  
-**Deployment:** Netlify + Render
+**Deployment:** Netlify + Render, and EAS Build for the Android APK
 
 ## Architecture
 
-Frontend → Flask API → Turso / SQLite
+Frontend and Android app → Flask API → Turso / SQLite
 
-The frontend is deployed separately from the backend and database.
+The frontend is deployed separately from the backend and database. The Android app uses the same API.
 
 The frontend is React and TypeScript in `frontend/src/`, a folder per feature.
+
+The Android app is React Native in `mobile/src/`, with the same folders per feature.
 
 The backend is one Python package with a folder per feature (`auth`, `sessions`, `dashboard`, `rooms`, `social`, `account`).
 
@@ -82,6 +88,9 @@ A streak screen, a progress ring in the tab icon, redesigned modals, and Days Wo
 
 **v0.7 — Profile & Friends**  
 A profile with your consistency, following people and seeing them work, blocking, and a settings panel.
+
+**v0.8 — Mobile**  
+A phone layout for the web app, and an Android app with the same account and every screen but the Landing.
 
 ## About the project
 

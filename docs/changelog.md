@@ -3,6 +3,16 @@
 Each version is a meaningful product step. Small fixes and polish get their
 own commits, not their own entry.
 
+## v0.8 — Mobile (Dec 1, 2026)
+
+- The web app works on phones: one layout up to 950 px wide, with the navigation at the bottom. Desktop stays the same.
+- An Android app, installed from an APK, with the same account and backend. It has every screen of the web app except the Landing.
+- Plan, Focus, Review, Dashboard, streak and calendar, in Spanish and English.
+- Rooms, room sessions with check-ins, Profile, following, search, and Settings.
+- A phone alert at the target time and at each check-in, even when the phone is locked.
+- Room links open the app, and a link can be pasted in Join.
+- The icon and the splash are the teal ring.
+
 ## v0.7 — Profile & Friends (Nov 19, 2026)
 
 - A Profile screen with your streak, a 6-month heatmap, and the stats of the last 30 days.
