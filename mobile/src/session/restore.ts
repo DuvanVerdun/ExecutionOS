@@ -1,5 +1,7 @@
 import { t } from '@/i18n/i18n';
 import { createStore } from '@/lib/store';
+import { fetchRoomSession } from '@/rooms/api';
+import { applyRoomSessionEnvelope, enterRoomSessionFocus, isRoomSessionEnvelope } from '@/rooms/room-session';
 import { showMessage } from '@/message';
 import { reviewStore, sessionStore } from './state';
 import { loadActiveSession } from './storage';
@@ -10,12 +12,26 @@ type RestoredScreen = 'focus' | 'review';
 /** Whether the app looked for saved work after the sign-in, and the screen that the work needs. */
 export const restoreStore = createStore<{ status: 'idle' | 'checking' | 'done'; screen: RestoredScreen | null }>({ status: 'idle', screen: null });
 
+/** Bring back the room session that the server holds for the user, and start its timers. Return whether there is one. A server that cannot be reached leaves the work of the phone to be restored. */
+async function restoreRoomSession(): Promise<boolean> {
+    try {
+        const result = await fetchRoomSession();
+        if (result.status !== 200 || !isRoomSessionEnvelope(result) || !applyRoomSessionEnvelope(result)) return false;
+        enterRoomSessionFocus();
+        return true;
+    } catch (error) {
+        console.error('Could not load the room session:', error);
+        return false;
+    }
+}
+
 /**
  * Bring back the work that the app had when it closed. A session that was running comes back paused.
- * Return the screen to open: Review for a session whose save did not finish, Focus for one in progress, or null when there is none.
+ * A room session that the server holds comes first. Return the screen to open: Review for a session whose save did not finish, Focus for one in progress, or null when there is none.
  * Without saved work, the sessions that waited to be sent go out.
  */
 async function restoreSavedWork(): Promise<RestoredScreen | null> {
+    if (await restoreRoomSession()) return 'focus';
     let isRestored = false;
     try {
         isRestored = await loadActiveSession();
