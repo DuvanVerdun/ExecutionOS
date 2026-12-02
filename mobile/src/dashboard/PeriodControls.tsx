@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
-        padding: 4,
+        padding: 3,
         borderWidth: 1,
         borderColor: colors.border,
         borderRadius: 999,
@@ -83,9 +83,9 @@ const styles = StyleSheet.create({
     step: {
         alignItems: 'center',
         justifyContent: 'center',
-        width: 34,
-        height: 34,
-        borderRadius: 17,
+        width: 30,
+        height: 30,
+        borderRadius: 15,
         backgroundColor: colors.surfaceSelected
     },
     stepDisabled: {
@@ -95,6 +95,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 4,
         color: colors.text,
         fontFamily: fonts.regular,
-        fontSize: 15
+        fontSize: 14
     }
 });
