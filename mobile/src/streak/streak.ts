@@ -18,17 +18,32 @@ interface StreakState {
     totalWorkedDays: number | null;
 }
 
-export const streakStore = createStore<StreakState>({
-    anchorDate: formatLocalDate(new Date()),
-    view: 'idle',
-    calendar: { month: '', days: [] },
-    restDaysRemaining: 0,
-    currentStreak: null,
-    totalWorkedDays: null
-});
+/** Return the state of someone whose streak has not loaded yet, on the month of today. */
+function createInitialState(): StreakState {
+    return {
+        anchorDate: formatLocalDate(new Date()),
+        view: 'idle',
+        calendar: { month: '', days: [] },
+        restDaysRemaining: 0,
+        currentStreak: null,
+        totalWorkedDays: null
+    };
+}
+
+export const streakStore = createStore<StreakState>(createInitialState());
 
 /** Grows with every load, so older results can be ignored. */
 let loadGeneration = 0;
+
+/** The months that were loaded, by month as YYYY-MM. A month that comes back shows what it had while its new data loads. */
+const monthCache = new Map<string, Pick<StreakState, 'calendar' | 'restDaysRemaining'>>();
+
+/** Forget the streak and the months that were loaded. Used when the user signs out. */
+export function resetStreak(): void {
+    loadGeneration += 1;
+    monthCache.clear();
+    streakStore.set(createInitialState());
+}
 
 /** Create a neutral placeholder calendar for the month of an anchor date. */
 function createPlaceholderCalendar(anchorDate: string): StreakData['calendar'] {
@@ -45,27 +60,25 @@ function createPlaceholderCalendar(anchorDate: string): StreakData['calendar'] {
     };
 }
 
-/** Fetch and show streak information for the month that is selected. */
+/** Fetch and show streak information for the month that is selected. A month that was loaded before shows at once, and refreshes in place. */
 export async function loadStreak(): Promise<void> {
     const generation = ++loadGeneration;
     const anchorDate = streakStore.get().anchorDate;
-    const placeholder = createPlaceholderCalendar(anchorDate);
-    streakStore.update({ view: 'loading', calendar: placeholder });
+    const month = anchorDate.slice(0, 7);
+    const cached = monthCache.get(month);
+    if (cached) streakStore.update({ view: 'ready', ...cached });
+    else streakStore.update({ view: 'loading', calendar: createPlaceholderCalendar(anchorDate) });
     try {
         const result = await fetchStreak(anchorDate);
         if (generation !== loadGeneration) return;
         if (!result.success) throw new Error(result.error);
-        streakStore.update({
-            view: 'ready',
-            calendar: result.calendar,
-            restDaysRemaining: result.rest_days_remaining_this_week,
-            currentStreak: result.current_streak,
-            totalWorkedDays: result.total_worked_days
-        });
+        const loaded = { calendar: result.calendar, restDaysRemaining: result.rest_days_remaining_this_week };
+        monthCache.set(month, loaded);
+        streakStore.update({ view: 'ready', ...loaded, currentStreak: result.current_streak, totalWorkedDays: result.total_worked_days });
     } catch (error) {
         if (generation !== loadGeneration) return;
         console.error('Streak loading error:', error);
-        streakStore.update({ view: 'failed', calendar: placeholder });
+        if (!cached) streakStore.update({ view: 'failed', calendar: createPlaceholderCalendar(anchorDate) });
     }
 }
 
