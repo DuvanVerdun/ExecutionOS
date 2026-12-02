@@ -1,19 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/AppHeader';
-import { Button } from '@/components/Button';
-import { TimeInput } from '@/components/TimeInput';
-import { useT } from '@/i18n/i18n';
+import { MissionCard } from '@/components/MissionCard';
 import { useStore } from '@/lib/store';
 import { startWork, validateMissionFields, type MissionValidationError } from '@/session/plan';
 import { planDraftStore } from '@/session/state';
-import { colors, fonts } from '@/theme';
+import { colors } from '@/theme';
 
 /** Draw the Plan screen: the mission, the time to focus, and the button that starts the work. */
 export default function PlanScreen() {
-    const t = useT();
     const router = useRouter();
     const { mission, targetTime } = useStore(planDraftStore);
     const [error, setError] = useState<MissionValidationError | null>(null);
@@ -32,32 +29,14 @@ export default function PlanScreen() {
             <AppHeader />
             <KeyboardAvoidingView behavior="padding" style={styles.screen}>
                 <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                    <View style={styles.card}>
-                        <View style={styles.group}>
-                            <Text style={styles.heading}>{t('mission.heading')}</Text>
-                            <TextInput
-                                accessibilityLabel={t('mission.label')}
-                                maxLength={50}
-                                placeholder={t('mission.label')}
-                                placeholderTextColor={colors.text}
-                                style={[styles.input, error?.field === 'mission' && styles.inputInvalid]}
-                                value={mission}
-                                onChangeText={(value) => { planDraftStore.update({ mission: value }); setError(null); }}
-                            />
-                            {error?.field === 'mission' && <Text style={styles.error}>{error.message}</Text>}
-                        </View>
-                        <View style={styles.group}>
-                            <Text style={styles.heading}>{t('mission.timeHeading')}</Text>
-                            <TimeInput
-                                isInvalid={error?.field === 'targetTime'}
-                                label={t('mission.timeLabel')}
-                                value={targetTime}
-                                onChange={(value) => { planDraftStore.update({ targetTime: value }); setError(null); }}
-                            />
-                            {error?.field === 'targetTime' && <Text style={[styles.error, styles.centered]}>{error.message}</Text>}
-                        </View>
-                        <Button label={t('mission.start')} onPress={handleStartWork} />
-                    </View>
+                    <MissionCard
+                        error={error}
+                        mission={mission}
+                        targetTime={targetTime}
+                        onMissionChange={(value) => { planDraftStore.update({ mission: value }); setError(null); }}
+                        onStart={handleStartWork}
+                        onTargetTimeChange={(value) => { planDraftStore.update({ targetTime: value }); setError(null); }}
+                    />
                 </ScrollView>
             </KeyboardAvoidingView>
         </SafeAreaView>
@@ -73,43 +52,5 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         justifyContent: 'center',
         padding: 16
-    },
-    card: {
-        gap: 32,
-        padding: 24,
-        borderRadius: 24,
-        backgroundColor: colors.surface
-    },
-    group: {
-        gap: 16
-    },
-    heading: {
-        color: colors.text,
-        fontFamily: fonts.bold,
-        fontSize: 26,
-        lineHeight: 32,
-        textAlign: 'center'
-    },
-    input: {
-        paddingVertical: 14,
-        paddingHorizontal: 20,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: 12,
-        color: colors.text,
-        fontFamily: fonts.regular,
-        fontSize: 20
-    },
-    inputInvalid: {
-        borderColor: colors.cta
-    },
-    error: {
-        color: colors.cta,
-        fontFamily: fonts.regular,
-        fontSize: 16,
-        lineHeight: 22
-    },
-    centered: {
-        textAlign: 'center'
     }
 });

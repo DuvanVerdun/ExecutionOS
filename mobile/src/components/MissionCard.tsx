@@ -1,0 +1,89 @@
+import type { ReactNode } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { useT } from '@/i18n/i18n';
+import type { MissionValidationError } from '@/session/plan';
+import { colors, fonts } from '@/theme';
+import { Button } from './Button';
+import { TimeInput } from './TimeInput';
+
+interface MissionCardProps {
+    mission: string;
+    targetTime: string;
+    error: MissionValidationError | null;
+    onMissionChange: (value: string) => void;
+    onTargetTimeChange: (value: string) => void;
+    onStart: () => void;
+    startDisabled?: boolean;
+    /** Anything that goes under the Start Work button. */
+    children?: ReactNode;
+}
+
+/** Draw the mission card: what to work on, for how long, and the button that starts the work. The Plan and the Room screens use it. */
+export function MissionCard({ mission, targetTime, error, onMissionChange, onTargetTimeChange, onStart, startDisabled = false, children }: MissionCardProps) {
+    const t = useT();
+    return (
+        <View style={styles.card}>
+            <View style={styles.group}>
+                <Text style={styles.heading}>{t('mission.heading')}</Text>
+                <TextInput
+                    accessibilityLabel={t('mission.label')}
+                    maxLength={50}
+                    placeholder={t('mission.label')}
+                    placeholderTextColor={colors.text}
+                    style={[styles.input, error?.field === 'mission' && styles.inputInvalid]}
+                    value={mission}
+                    onChangeText={onMissionChange}
+                />
+                {error?.field === 'mission' && <Text style={styles.error}>{error.message}</Text>}
+            </View>
+            <View style={styles.group}>
+                <Text style={styles.heading}>{t('mission.timeHeading')}</Text>
+                <TimeInput isInvalid={error?.field === 'targetTime'} label={t('mission.timeLabel')} value={targetTime} onChange={onTargetTimeChange} />
+                {error?.field === 'targetTime' && <Text style={[styles.error, styles.centered]}>{error.message}</Text>}
+            </View>
+            <Button disabled={startDisabled} label={t('mission.start')} onPress={onStart} />
+            {children}
+        </View>
+    );
+}
+
+const styles = StyleSheet.create({
+    card: {
+        gap: 32,
+        padding: 24,
+        borderRadius: 24,
+        backgroundColor: colors.surface
+    },
+    group: {
+        gap: 16
+    },
+    heading: {
+        color: colors.text,
+        fontFamily: fonts.bold,
+        fontSize: 26,
+        lineHeight: 32,
+        textAlign: 'center'
+    },
+    input: {
+        paddingVertical: 14,
+        paddingHorizontal: 20,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 12,
+        color: colors.text,
+        fontFamily: fonts.regular,
+        fontSize: 20
+    },
+    inputInvalid: {
+        borderColor: colors.cta
+    },
+    error: {
+        color: colors.cta,
+        fontFamily: fonts.regular,
+        fontSize: 16,
+        lineHeight: 22
+    },
+    centered: {
+        textAlign: 'center'
+    }
+});
