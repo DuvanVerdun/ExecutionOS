@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
 import { DropdownMenu, MenuItem } from '@/components/DropdownMenu';
 import { MoreIcon } from '@/components/icons';
+import { confirmAction } from '@/confirm';
 import { useT } from '@/i18n/i18n';
 import { errorStatus } from '@/lib/errors';
 import { showMessage } from '@/message';
@@ -16,8 +16,9 @@ export function SessionMenu({ session }: { session: HistorySession }) {
     const t = useT();
     const [isEditing, setIsEditing] = useState(false);
 
-    /** Delete the session, then refresh the Dashboard. */
+    /** Ask before deleting. Then delete the session, and refresh the Dashboard. */
     async function handleDelete(): Promise<void> {
+        if (!await confirmAction({ message: t('session.deleteConfirm'), confirmLabel: t('session.delete') })) return;
         try {
             const result = await deleteSession(session.id);
             if (!result.success) throw new Error('Deletion failed');
@@ -29,21 +30,13 @@ export function SessionMenu({ session }: { session: HistorySession }) {
         }
     }
 
-    /** Ask before deleting. */
-    function confirmDelete(): void {
-        Alert.alert(t('session.deleteConfirm'), undefined, [
-            { text: t('common.cancel'), style: 'cancel' },
-            { text: t('session.delete'), style: 'destructive', onPress: () => { void handleDelete(); } }
-        ]);
-    }
-
     return (
         <>
             <DropdownMenu icon={<MoreIcon color={colors.text} />} label="session.openMenu">
                 {(close) => (
                     <>
                         <MenuItem label={t('session.edit')} onPress={() => { close(); setIsEditing(true); }} />
-                        <MenuItem label={t('session.delete')} tone="danger" onPress={() => { close(); confirmDelete(); }} />
+                        <MenuItem label={t('session.delete')} tone="danger" onPress={() => { close(); void handleDelete(); }} />
                     </>
                 )}
             </DropdownMenu>

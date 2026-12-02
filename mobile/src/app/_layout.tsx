@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { restoreSession } from '@/auth/session';
 import { authStore } from '@/auth/state';
+import { ConfirmModal } from '@/components/ConfirmModal';
 import { FloatingMessage } from '@/components/FloatingMessage';
 import { Unreachable } from '@/components/Unreachable';
 import { loadLanguage } from '@/i18n/i18n';
@@ -59,6 +60,7 @@ export default function RootLayout() {
                 </Stack>
             )}
             <FloatingMessage />
+            <ConfirmModal />
         </>
     );
 }

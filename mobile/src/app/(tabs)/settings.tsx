@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { signOut } from '@/auth/session';
 import { authStore } from '@/auth/state';
 import { Button } from '@/components/Button';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { confirmAction } from '@/confirm';
 import { useT } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
 import { colors, fonts } from '@/theme';
@@ -15,18 +16,11 @@ export default function SettingsScreen() {
     const { username } = useStore(authStore);
     const [error, setError] = useState('');
 
-    /** Sign out, and say so when the server could not end the session. */
+    /** Ask before signing out. Then sign out, and say so when the server could not end the session. */
     async function handleLogout(): Promise<void> {
+        if (!await confirmAction({ message: t('auth.logoutConfirm'), confirmLabel: t('header.logout') })) return;
         setError('');
         if (!await signOut()) setError(t('auth.logoutFailed'));
-    }
-
-    /** Ask before signing out. */
-    function confirmLogout(): void {
-        Alert.alert(t('auth.logoutConfirm'), undefined, [
-            { text: t('common.cancel'), style: 'cancel' },
-            { text: t('header.logout'), style: 'destructive', onPress: () => { void handleLogout(); } }
-        ]);
     }
 
     return (
@@ -40,7 +34,7 @@ export default function SettingsScreen() {
                 <Text style={styles.label}>{t('settings.language')}</Text>
                 <LanguageToggle />
             </View>
-            <Button label={t('header.logout')} tone="outline" onPress={confirmLogout} />
+            <Button label={t('header.logout')} tone="outline" onPress={() => { void handleLogout(); }} />
             {error !== '' && <Text style={styles.error}>{error}</Text>}
         </SafeAreaView>
     );
