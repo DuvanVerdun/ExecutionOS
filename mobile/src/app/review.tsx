@@ -27,7 +27,7 @@ interface SavingView {
     roomName: string;
 }
 
-/** Draw the card that reviews the session: its mission, the time worked, and the Continue and Finish buttons. */
+/** Draw the card that reviews the session: its mission, the time worked, and the Continue and Finish buttons. The button that moves the session forward is filled: Continue until the target is reached, then Finish. */
 function ReviewCard({ session, onContinue, onFinish, isContinueDisabled, isFinishDisabled }: {
     session: DisplaySession;
     onContinue: () => void;
@@ -54,27 +54,31 @@ function ReviewCard({ session, onContinue, onFinish, isContinueDisabled, isFinis
             <View style={styles.tiles}>
                 <View style={styles.tile}>
                     <Text style={styles.tileLabel}>{session.completionStatus === 'completed' ? t('review.completed') : t('review.partial')}</Text>
-                    <ProgressRing
-                        size={RING_SIZE}
-                        thickness={RING_SIZE * 0.1}
-                        percentage={session.percentageCompleted}
-                        beforeTargetColor={colors.cta}
-                        afterTargetColor={colors.reward}
-                    >
-                        <Text style={styles.percentage}>{`${session.percentageCompleted}%`}</Text>
-                    </ProgressRing>
+                    <View style={styles.tileValue}>
+                        <ProgressRing
+                            size={RING_SIZE}
+                            thickness={RING_SIZE * 0.1}
+                            percentage={session.percentageCompleted}
+                            beforeTargetColor={colors.cta}
+                            afterTargetColor={colors.reward}
+                        >
+                            <Text style={styles.percentage}>{`${session.percentageCompleted}%`}</Text>
+                        </ProgressRing>
+                    </View>
                 </View>
                 <View style={styles.tile}>
                     <Text style={styles.tileLabel}>{t('review.focused')}</Text>
-                    <Text style={styles.focusedTime}>{formatDurationHoursMinutesSeconds(session.actualTimeSeconds)}</Text>
+                    <View style={styles.tileValue}>
+                        <Text style={styles.focusedTime}>{formatDurationHoursMinutesSeconds(session.actualTimeSeconds)}</Text>
+                    </View>
                 </View>
             </View>
             <View style={styles.buttons}>
                 <View style={styles.button}>
-                    <Button disabled={isContinueDisabled} label={t('review.continue')} tone={isTargetReached ? 'quiet' : 'outline'} onPress={onContinue} />
+                    <Button disabled={isContinueDisabled} label={t('review.continue')} tone={isTargetReached ? 'quiet' : 'cta'} onPress={onContinue} />
                 </View>
                 <View style={styles.button}>
-                    <Button disabled={isFinishDisabled} label={finishTexts[finishLabel]} tone="reward" onPress={onFinish} />
+                    <Button disabled={isFinishDisabled} label={finishTexts[finishLabel]} tone={isTargetReached ? 'reward' : 'rewardOutline'} onPress={onFinish} />
                 </View>
             </View>
             {saveMessage !== '' && <Text style={styles.saveMessage}>{saveMessage}</Text>}
@@ -185,7 +189,7 @@ const styles = StyleSheet.create({
         gap: 8
     },
     mission: {
-        color: colors.text,
+        color: colors.white,
         fontFamily: fonts.semibold,
         fontSize: 24,
         lineHeight: 30,
@@ -204,12 +208,16 @@ const styles = StyleSheet.create({
     tile: {
         flex: 1,
         alignItems: 'center',
-        justifyContent: 'center',
         gap: 12,
         minHeight: 140,
         padding: 12,
         borderRadius: 16,
         backgroundColor: colors.surfaceSelected
+    },
+    tileValue: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center'
     },
     tileLabel: {
         color: colors.text,

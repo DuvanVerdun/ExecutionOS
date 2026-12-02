@@ -32,7 +32,7 @@ export function FeedbackSection() {
                 onChangeText={setFeedbackDraft}
             />
             <SettingsStatus isSuccess={messageIsSuccess} text={message} />
-            <Button disabled={isSending} label={isSending ? t('feedback.sending') : t('feedback.send')} onPress={() => { void sendFeedback(); }} />
+            <Button disabled={isSending} tone={isSending ? 'quiet' : 'cta'} label={isSending ? t('feedback.sending') : t('feedback.send')} onPress={() => { void sendFeedback(); }} />
         </SettingsForm>
     );
 }

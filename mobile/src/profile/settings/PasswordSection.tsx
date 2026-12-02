@@ -67,7 +67,7 @@ export function PasswordSection() {
                 value={confirmation} onChangeText={(value) => { edit(setConfirmation, value); }}
             />
             <SettingsStatus isSuccess={isSaved} text={isSaved ? t('settings.passwordChanged') : errorOf('form')} />
-            <Button disabled={isSaving} label={isSaving ? t('common.saving') : t('settings.changePassword')} onPress={() => { void handleSubmit(); }} />
+            <Button disabled={isSaving} tone={isSaving ? 'quiet' : 'cta'} label={isSaving ? t('common.saving') : t('settings.changePassword')} onPress={() => { void handleSubmit(); }} />
         </SettingsForm>
     );
 }

@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { SessionMetrics } from '@/dashboard/SessionHistory';
+import { StyleSheet, Text } from 'react-native';
+import { SessionLine } from '@/dashboard/SessionHistory';
 import { SessionMenu } from '@/dashboard/SessionMenu';
 import { useT } from '@/i18n/i18n';
 import { colors, fonts } from '@/theme';
@@ -11,54 +11,31 @@ function reloadRoom(): Promise<void> {
     return loadRoom({ silent: true, reloadHistory: true });
 }
 
-/** Draw a session of the room history: its author, its mission and its menu when it is the user's, then its metrics. */
+/** Draw a session of the room history: its mission, who worked it and its times, and the menu when the session is the user's own. */
 export function RoomSessionRow({ session }: { session: RoomHistorySession }) {
     const t = useT();
     return (
-        <View style={styles.block}>
-            <View style={styles.missionRow}>
-                <View style={styles.info}>
-                    <Text style={styles.user}>
-                        {session.username}
-                        {session.is_former_member && <Text style={styles.former}>{` ${t('rooms.formerMember')}`}</Text>}
-                    </Text>
-                    <Text style={styles.mission}>{session.mission_hidden ? t('rooms.missionHidden') : session.mission}</Text>
-                </View>
-                {session.is_mine && (
-                    <SessionMenu mission={session.mission ?? ''} reload={reloadRoom} sessionId={session.id} onMissionChanged={setRoomSessionMission} />
-                )}
-            </View>
-            <SessionMetrics session={session} />
-        </View>
+        <SessionLine
+            mission={session.mission_hidden ? t('rooms.missionHidden') : session.mission ?? ''}
+            isMissionMuted={session.mission_hidden}
+            session={session}
+            author={(
+                <>
+                    <Text style={styles.user}>{session.username}</Text>
+                    {session.is_former_member && ` ${t('rooms.formerMember')}`}
+                    {' · '}
+                </>
+            )}
+            menu={session.is_mine && (
+                <SessionMenu mission={session.mission ?? ''} reload={reloadRoom} sessionId={session.id} onMissionChanged={setRoomSessionMission} />
+            )}
+        />
     );
 }
 
 const styles = StyleSheet.create({
-    block: {
-        gap: 12
-    },
-    missionRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 12
-    },
-    info: {
-        flex: 1,
-        gap: 4
-    },
     user: {
         color: colors.white,
-        fontFamily: fonts.semibold,
-        fontSize: 16
-    },
-    former: {
-        color: colors.text,
-        fontFamily: fonts.regular
-    },
-    mission: {
-        color: colors.text,
-        fontFamily: fonts.regular,
-        fontSize: 18,
-        lineHeight: 24
+        fontFamily: fonts.semibold
     }
 });

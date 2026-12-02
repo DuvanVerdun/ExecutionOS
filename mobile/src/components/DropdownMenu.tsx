@@ -17,12 +17,14 @@ interface DropdownMenuProps {
     label: PlainTranslationKey;
     /** What the round button shows. */
     icon: ReactNode;
+    /** A value to show before the icon. With it, the button is a pill instead of a circle. */
+    text?: string;
     /** The items of the menu. It gives the function that closes the menu, for the items to call. */
     children: (close: () => void) => ReactNode;
 }
 
-/** Draw a round button that opens a list under it, like the menus of the web. */
-export function DropdownMenu({ label, icon, children }: DropdownMenuProps) {
+/** Draw a round button, or a pill with a value, that opens a list under it, like the menus of the web. */
+export function DropdownMenu({ label, icon, text, children }: DropdownMenuProps) {
     const t = useT();
     const { width: windowWidth } = useWindowDimensions();
     const buttonRef = useRef<HostInstance>(null);
@@ -44,12 +46,13 @@ export function DropdownMenu({ label, icon, children }: DropdownMenuProps) {
         <>
             <Pressable
                 ref={buttonRef}
-                accessibilityLabel={t(label)}
+                accessibilityLabel={text === undefined ? t(label) : `${t(label)}: ${text}`}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: position !== null }}
-                style={styles.button}
+                style={[styles.button, text !== undefined && styles.pill]}
                 onPress={openMenu}
             >
+                {text !== undefined && <Text style={styles.value}>{text}</Text>}
                 {icon}
             </Pressable>
             <Modal animationType="fade" statusBarTranslucent transparent visible={position !== null} onRequestClose={closeMenu}>
@@ -96,6 +99,20 @@ const styles = StyleSheet.create({
         borderColor: colors.border,
         borderRadius: 22,
         backgroundColor: colors.surface
+    },
+    pill: {
+        flexDirection: 'row',
+        gap: 4,
+        width: 'auto',
+        height: 40,
+        paddingLeft: 14,
+        paddingRight: 10,
+        borderRadius: 999
+    },
+    value: {
+        color: colors.white,
+        fontFamily: fonts.regular,
+        fontSize: 14
     },
     menu: {
         position: 'absolute',

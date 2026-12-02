@@ -15,7 +15,7 @@ export function ConfirmModal() {
             <View style={styles.overlay}>
                 <View accessibilityRole="alert" style={styles.card}>
                     <View style={styles.text}>
-                        <Text style={styles.message}>{request?.message}</Text>
+                        <Text style={styles.message} textBreakStrategy="balanced">{request?.message}</Text>
                         {request?.details !== undefined && (
                             <View style={styles.details}>
                                 {request.details.map(/** Draw one consequence. */ (detail) => <Text key={detail} style={styles.detail}>{detail}</Text>)}

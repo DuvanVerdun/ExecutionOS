@@ -28,7 +28,7 @@ export function FormModal({ title, closeLabel, isBusy = false, onClose, children
                 <Pressable accessibilityLabel={closeLabel} style={StyleSheet.absoluteFill} onPress={close} />
                 <View style={styles.card}>
                     <View style={styles.header}>
-                        <Text style={styles.title}>{title}</Text>
+                        <Text style={styles.title} textBreakStrategy="balanced">{title}</Text>
                         <Pressable accessibilityLabel={closeLabel} accessibilityRole="button" disabled={isBusy} style={styles.close} onPress={onClose}>
                             <CloseIcon color={colors.text} />
                         </Pressable>

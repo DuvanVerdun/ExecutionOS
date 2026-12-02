@@ -1,4 +1,4 @@
-import { Outfit_400Regular, Outfit_600SemiBold, Outfit_700Bold, useFonts } from '@expo-google-fonts/outfit';
+import { Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold, useFonts } from '@expo-google-fonts/outfit';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -26,7 +26,7 @@ void SplashScreen.preventAutoHideAsync();
 
 /** The first thing the app does: load the fonts and the language, restore the sign-in and the saved work, and show the screens of the user who is signed in or out. */
 export default function RootLayout() {
-    const [areFontsLoaded] = useFonts({ Outfit_400Regular, Outfit_600SemiBold, Outfit_700Bold });
+    const [areFontsLoaded] = useFonts({ Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold });
     const [isLanguageLoaded, setIsLanguageLoaded] = useState(false);
     const { status } = useStore(authStore);
     const { status: savedWorkStatus } = useStore(restoreStore);

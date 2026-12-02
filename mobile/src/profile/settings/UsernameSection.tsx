@@ -45,7 +45,7 @@ export function UsernameSection({ account }: { account: Account }) {
                 onChangeText={(next) => { setValue(next.slice(0, USERNAME_MAX_LENGTH + 1)); setMessage(null); }}
             />
             {message?.isSuccess === true && <SettingsStatus isSuccess text={message.text} />}
-            <Button disabled={isSaving || isLocked} label={isSaving ? t('common.saving') : t('common.save')} onPress={() => { void handleSubmit(); }} />
+            <Button disabled={isSaving || isLocked} tone={isSaving || isLocked ? 'quiet' : 'cta'} label={isSaving ? t('common.saving') : t('common.save')} onPress={() => { void handleSubmit(); }} />
         </SettingsForm>
     );
 }

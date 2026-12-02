@@ -2,7 +2,7 @@ import type { PlainTranslationKey } from '@/i18n/i18n';
 import { useT } from '@/i18n/i18n';
 import { colors } from '@/theme';
 import { DropdownMenu, MenuItem } from './DropdownMenu';
-import { FilterIcon } from './icons';
+import { ChevronDownIcon } from './icons';
 
 interface OptionMenuProps<Value extends string> {
     /** The name of the menu, for screen readers. */
@@ -12,12 +12,13 @@ interface OptionMenuProps<Value extends string> {
     onSelect: (value: Value) => void;
 }
 
-/** Draw a round filter button that opens a list of options under it, with the selected one marked. */
+/** Draw a filter button that shows the selected option and opens a list of options under it, with the selected one marked. */
 export function OptionMenu<Value extends string>({ label, options, selected, onSelect }: OptionMenuProps<Value>) {
     const t = useT();
+    const selectedLabel = t(options.find((option) => option.value === selected)?.label ?? label);
 
     return (
-        <DropdownMenu icon={<FilterIcon color={colors.text} />} label={label}>
+        <DropdownMenu icon={<ChevronDownIcon color={colors.text} />} label={label} text={selectedLabel}>
             {(close) => options.map(/** Draw the item of one option. The selected one is marked. */ (option) => (
                 <MenuItem
                     key={option.value}

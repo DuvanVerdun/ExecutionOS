@@ -6,7 +6,7 @@ import { Button } from '@/components/Button';
 import { Pulse } from '@/components/Pulse';
 import { useT, type TranslationKey } from '@/i18n/i18n';
 import { at } from '@/lib/arrays';
-import { formatMonthAndYear, formatShortDate, parseLocalDate } from '@/lib/dates';
+import { formatLocalDate, formatMonthAndYear, formatShortDate, parseLocalDate } from '@/lib/dates';
 import { formatDurationHoursMinutes } from '@/lib/durations';
 import { useStore } from '@/lib/store';
 import { colors, fonts } from '@/theme';
@@ -108,6 +108,7 @@ function CalendarBody() {
 
     const firstDay = parseLocalDate(at(calendar.days, 0).date);
     const emptyCellsBeforeFirstDay = (firstDay.getDay() + 6) % 7;
+    const today = formatLocalDate(new Date());
 
     return (
         <>
@@ -122,7 +123,7 @@ function CalendarBody() {
                     </View>
                 ))}
                 {Array.from({ length: emptyCellsBeforeFirstDay }, /** Draw an empty cell before the first day. */ (_, index) => <View key={`empty-${index}`} style={styles.cell} />)}
-                {calendar.days.map(/** Draw a day with its work, rest, today, or neutral state. */ (day) => {
+                {calendar.days.map(/** Draw a day with its work, rest, today, or neutral state, dimmed when it has not come yet. */ (day) => {
                     const visualState = getVisualState(day);
                     return (
                         <View
@@ -132,7 +133,7 @@ function CalendarBody() {
                         >
                             {isLoading ? <Pulse style={[styles.day, styles.dayLoading]} /> : (
                                 <Pressable
-                                    style={({ pressed }) => [styles.day, dayStyles[visualState], (pressed || selected?.day.date === day.date) && highlightedDayStyles[visualState]]}
+                                    style={({ pressed }) => [styles.day, dayStyles[visualState], (pressed || selected?.day.date === day.date) && highlightedDayStyles[visualState], day.date > today && styles.dayFuture]}
                                     onPress={() => { toggleSummary(day); }}
                                 >
                                     <Text style={[styles.dayNumber, visualState === 'work' && styles.dayNumberWork]}>
@@ -260,6 +261,9 @@ const styles = StyleSheet.create({
     },
     dayLoading: {
         backgroundColor: colors.surfaceSelected
+    },
+    dayFuture: {
+        opacity: 0.4
     },
     dayNumber: {
         color: colors.white,

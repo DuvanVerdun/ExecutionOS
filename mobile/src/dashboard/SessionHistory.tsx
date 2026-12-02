@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { ProgressRing } from '@/components/ProgressRing';
 import { useT } from '@/i18n/i18n';
 import { at } from '@/lib/arrays';
 import { formatSessionDateLabel } from '@/lib/dates';
@@ -9,6 +10,12 @@ import type { DailySummary, HistorySession } from '@/types/session';
 import { refreshDashboard, setSessionMission } from './dashboard';
 import { SessionMenu } from './SessionMenu';
 
+/** The size of the completion ring of a session. */
+const RING_SIZE = 24;
+
+/** The width of the round menu button, kept by rows without a menu so the rings line up. */
+const MENU_BUTTON_SIZE = 44;
+
 /** The sessions of one local day, and the summary of that day when it has more than one session. */
 export interface DayGroup<S extends { id: number; date: string } = HistorySession> {
     dateKey: string;
@@ -16,58 +23,85 @@ export interface DayGroup<S extends { id: number; date: string } = HistorySessio
     summary: DailySummary | undefined;
 }
 
-/** Draw the aggregated metrics of a day of sessions. */
-function DailySummarySection({ summary }: { summary: DailySummary }) {
+/** Return the summary of a day of sessions as one line of short facts. */
+function DailySummaryLine({ summary }: { summary: DailySummary }) {
+    const t = useT();
+    const facts = [
+        t('dashboard.dailySessions', { count: summary.total_sessions }),
+        t('session.focused', { time: formatDurationCompact(summary.total_time_seconds) }),
+        t('dashboard.dailyCompletion', { percentage: Math.round(summary.average_completion_percentage) })
+    ];
+    return <Text style={styles.summary}>{facts.join(' · ')}</Text>;
+}
+
+/** Draw how much of its target a session reached: the percentage and a ring that turns teal once the target is reached. */
+function SessionCompletion({ percentage }: { percentage: number }) {
+    const t = useT();
+    const shown = Math.floor(percentage);
+    return (
+        <View accessibilityLabel={t('session.completion', { percentage: shown })} accessible style={styles.completion}>
+            <Text style={styles.percentage}>{`${shown}%`}</Text>
+            <ProgressRing size={RING_SIZE} thickness={3} percentage={percentage} beforeTargetColor={colors.text} afterTargetColor={colors.reward} />
+        </View>
+    );
+}
+
+interface SessionLineProps {
+    mission: string;
+    /** Draw the mission in grey, for a text that stands in for it, such as a hidden mission. */
+    isMissionMuted?: boolean;
+    /** What goes before the times, such as who worked the session. */
+    author?: ReactNode;
+    session: Pick<HistorySession, 'target_time_seconds' | 'actual_time_seconds' | 'percentage_completed'>;
+    /** The menu of the session, when the user may change it. Its slot keeps its width without one, so the rings line up. */
+    menu?: ReactNode;
+}
+
+/** Draw a session on two lines, the mission and then its times, with its completion and its menu at the end. */
+export function SessionLine({ mission, isMissionMuted = false, author, session, menu }: SessionLineProps) {
     const t = useT();
     return (
-        <View style={styles.block}>
-            <Text style={styles.summaryTitle}>{t('dashboard.dailySummary')}</Text>
-            <View style={styles.metrics}>
-                <Text style={styles.metric}>{t('dashboard.dailySessions', { count: summary.total_sessions })}</Text>
-                <Text style={styles.metric}>{t('session.focused', { time: formatDurationCompact(summary.total_time_seconds) })}</Text>
-                <Text style={styles.metric}>{t('dashboard.dailyCompletion', { percentage: Math.round(summary.average_completion_percentage) })}</Text>
+        <View style={styles.row}>
+            <View style={styles.info}>
+                <Text style={[styles.mission, isMissionMuted && styles.missionMuted]}>{mission}</Text>
+                <Text style={styles.times}>
+                    {author}
+                    {t('session.focused', { time: formatDurationCompact(session.actual_time_seconds) })}
+                    {' · '}
+                    {t('session.target', { time: formatDurationCompact(session.target_time_seconds) })}
+                </Text>
             </View>
+            <SessionCompletion percentage={session.percentage_completed} />
+            <View style={styles.menuSlot}>{menu}</View>
         </View>
     );
 }
 
-/** Draw the target, the focused time and the completion of a session. */
-export function SessionMetrics({ session }: { session: Pick<HistorySession, 'target_time_seconds' | 'actual_time_seconds' | 'percentage_completed'> }) {
-    const t = useT();
-    return (
-        <View style={styles.metrics}>
-            <Text style={styles.metric}>{t('session.target', { time: formatDurationCompact(session.target_time_seconds) })}</Text>
-            <Text style={styles.metric}>{t('session.focused', { time: formatDurationCompact(session.actual_time_seconds) })}</Text>
-            <Text style={styles.metric}>{t('session.completion', { percentage: Math.floor(session.percentage_completed) })}</Text>
-        </View>
-    );
-}
-
-/** Draw a session of the Dashboard: its mission and menu, then its metrics. */
+/** Draw a session of the Dashboard with its menu. */
 export function SessionRow({ session }: { session: HistorySession }) {
     return (
-        <View style={styles.block}>
-            <View style={styles.missionRow}>
-                <Text style={styles.mission}>{session.mission}</Text>
-                <SessionMenu mission={session.mission} reload={refreshDashboard} sessionId={session.id} onMissionChanged={setSessionMission} />
-            </View>
-            <SessionMetrics session={session} />
-        </View>
+        <SessionLine
+            mission={session.mission}
+            session={session}
+            menu={<SessionMenu mission={session.mission} reload={refreshDashboard} sessionId={session.id} onMissionChanged={setSessionMission} />}
+        />
     );
 }
 
-/** Draw the card of one local day: its date, its summary and its sessions. `renderSession` draws each session. */
+/** Draw the card of one local day: its date and its summary at the top, then its sessions. `renderSession` draws each session. */
 export function DayCard<S extends { id: number; date: string }>({ group, renderSession }: { group: DayGroup<S>; renderSession: (session: S) => ReactNode }) {
     const hasSummary = group.summary !== undefined && group.summary.total_sessions > 1;
     const firstSession = at(group.sessions, 0);
 
     return (
         <View style={styles.card}>
-            <Text style={styles.date}>{formatSessionDateLabel(firstSession)}</Text>
-            {hasSummary && group.summary !== undefined && <DailySummarySection summary={group.summary} />}
-            {group.sessions.map(/** Draw a session and its separator. */ (session, index) => (
-                <View key={session.id} style={styles.session}>
-                    {(index > 0 || hasSummary) && <View style={styles.divider} />}
+            <View style={styles.header}>
+                <Text style={styles.date}>{formatSessionDateLabel(firstSession)}</Text>
+                {hasSummary && group.summary !== undefined && <DailySummaryLine summary={group.summary} />}
+            </View>
+            {group.sessions.map(/** Draw a session and the line above it. */ (session) => (
+                <View key={session.id}>
+                    <View style={styles.divider} />
                     {renderSession(session)}
                 </View>
             ))}
@@ -77,64 +111,68 @@ export function DayCard<S extends { id: number; date: string }>({ group, renderS
 
 const styles = StyleSheet.create({
     card: {
-        gap: 16,
-        marginTop: 24,
-        padding: 16,
-        paddingTop: 40,
+        marginTop: 16,
+        paddingVertical: 20,
+        paddingHorizontal: 16,
         borderRadius: 24,
         backgroundColor: colors.surface
     },
+    header: {
+        gap: 4,
+        paddingBottom: 14
+    },
     date: {
-        position: 'absolute',
-        top: -18,
-        left: 16,
-        maxWidth: '90%',
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 999,
-        backgroundColor: colors.surfaceSelected,
         color: colors.white,
+        fontFamily: fonts.semibold,
+        fontSize: 15
+    },
+    summary: {
+        color: colors.text,
         fontFamily: fonts.regular,
-        fontSize: 15,
-        overflow: 'hidden'
-    },
-    session: {
-        gap: 16
-    },
-    block: {
-        gap: 12
+        fontSize: 14,
+        lineHeight: 19
     },
     divider: {
         height: 1,
         backgroundColor: colors.border
     },
-    summaryTitle: {
-        color: colors.text,
-        fontFamily: fonts.regular,
-        fontSize: 16
-    },
-    missionRow: {
+    row: {
         flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 12
+        alignItems: 'center',
+        gap: 10,
+        paddingTop: 14
+    },
+    info: {
+        flex: 1,
+        gap: 4
     },
     mission: {
-        flex: 1,
-        color: colors.text,
-        fontFamily: fonts.regular,
-        fontSize: 18,
-        lineHeight: 24
-    },
-    metrics: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        gap: 8
-    },
-    metric: {
-        flex: 1,
         color: colors.white,
+        fontFamily: fonts.medium,
+        fontSize: 16,
+        lineHeight: 21
+    },
+    missionMuted: {
+        color: colors.text
+    },
+    times: {
+        color: colors.text,
         fontFamily: fonts.regular,
         fontSize: 14,
         lineHeight: 19
+    },
+    completion: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8
+    },
+    percentage: {
+        color: colors.white,
+        fontFamily: fonts.semibold,
+        fontSize: 15,
+        fontVariant: ['tabular-nums']
+    },
+    menuSlot: {
+        width: MENU_BUTTON_SIZE
     }
 });
