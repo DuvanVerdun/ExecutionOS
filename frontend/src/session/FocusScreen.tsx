@@ -37,7 +37,7 @@ export function FocusScreen() {
 
                 <div className="focus-display-container">
                     <p id="focus-mission-display">{session.currentMission}</p>
-                    <p id="focus-target-time-display">{formatDuration(session.targetTimeSeconds)}</p>
+                    <p id="focus-target-time-display">{t('review.target', { time: formatDuration(session.targetTimeSeconds) })}</p>
                 </div>
 
                 <p id="focus-current-time-display">{formatDuration(session.actualTimeSeconds)}</p>

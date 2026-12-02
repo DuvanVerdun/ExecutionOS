@@ -1194,8 +1194,11 @@ button {
 
 #focus-mission-display {
     font-size: clamp(20px, 2.8vh, 28px);
+    font-weight: 600;
     line-height: 1.3;
+    color: var(--color-white);
     text-align: center;
+    text-wrap: balance;
     max-width: 100%;
     overflow-wrap: anywhere;
 }
