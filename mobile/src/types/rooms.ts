@@ -131,10 +131,8 @@ export function isRoomMenuAction(value: string | undefined): value is RoomMenuAc
 /** The part of a room that its menu reads and changes. */
 export type RoomMenuRoom = Pick<RoomCard, 'id' | 'is_owner' | 'show_missions'>;
 
-/** What each screen tells the room menu: how to mark an action as running, and what to do after a room is removed. */
+/** What each screen tells the room menu: how to show the show-missions setting, and what to do after a room is removed. */
 export interface RoomMenuHooks {
-    isBusy(): boolean;
-    setBusy(action: RoomMenuAction | null): void;
     /** Update the show-missions setting of a room in the screen state. */
     setShowMissions(roomId: number, value: boolean): void;
     onRemoved(): Promise<void>;

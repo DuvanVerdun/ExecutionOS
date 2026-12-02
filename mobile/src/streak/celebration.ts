@@ -13,6 +13,8 @@ export interface StreakCelebration {
 interface ShownCelebration extends StreakCelebration {
     /** The words on the button, picked when the celebration is set so they do not change while it is shown. */
     pledge: Pledge;
+    /** Takes the user on, when they give their word. */
+    onContinue: () => void;
 }
 
 /** The celebration that the streak screen shows. Null when there is none. */
@@ -36,12 +38,15 @@ export async function loadStreakCelebration(): Promise<StreakCelebration | null>
     }
 }
 
-/** Set the celebration that the streak screen shows. */
-export function showStreakCelebration(celebration: StreakCelebration): void {
-    streakCelebrationStore.set({ celebration: { ...celebration, pledge: pickPledge(celebration.to) } });
+/** Set the celebration that the streak screen shows. `onContinue` runs when the user leaves it. */
+export function showStreakCelebration(celebration: StreakCelebration, onContinue: () => void): void {
+    streakCelebrationStore.set({ celebration: { ...celebration, pledge: pickPledge(celebration.to), onContinue } });
 }
 
-/** Forget the celebration, when the user leaves the streak screen. */
-export function clearStreakCelebration(): void {
+/** Leave the streak screen: forget the celebration, and take the user on. */
+export function continueFromStreakCelebration(): void {
+    const { celebration } = streakCelebrationStore.get();
+    if (celebration === null) return;
     streakCelebrationStore.set({ celebration: null });
+    celebration.onContinue();
 }

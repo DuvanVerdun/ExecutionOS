@@ -81,6 +81,7 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'startup.restoreFailed': 'No se pudo restaurar el trabajo guardado en este teléfono.',
     'notification.targetReached': 'Llegaste a tu tiempo meta.',
     'notification.channel': 'Tiempo meta',
+    'notification.checkinChannel': 'Verificaciones de presencia',
     'common.loadingMore': 'Cargando más...',
     'common.moreSessionsFailed': 'No se pudieron cargar más sesiones.',
     'header.openStreak': 'Abrir calendario de constancia',

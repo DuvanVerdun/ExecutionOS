@@ -82,6 +82,7 @@ export const en = {
     'startup.restoreFailed': 'Couldn’t restore the saved work on this phone.',
     'notification.targetReached': 'You reached your target time.',
     'notification.channel': 'Target time',
+    'notification.checkinChannel': 'Check-ins',
     'common.loadingMore': 'Loading more...',
     'common.moreSessionsFailed': "Couldn't load more sessions.",
     'header.openStreak': 'Open consistency calendar',

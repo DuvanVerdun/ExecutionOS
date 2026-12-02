@@ -3,7 +3,7 @@ import { Tabs, type BottomTabBarButtonProps } from 'expo-router/tabs';
 import { useEffect, type ComponentType } from 'react';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DashboardIcon, PlanIcon, UserIcon } from '@/components/icons';
+import { DashboardIcon, PlanIcon, RoomsIcon, UserIcon } from '@/components/icons';
 import { useT, type TranslationKey } from '@/i18n/i18n';
 import { takeRestoredScreen } from '@/session/restore';
 import { syncOfflineWork } from '@/session/sync';
@@ -51,6 +51,7 @@ const ITEM_HEIGHT = PILL_HEIGHT + 2 * BAR_PADDING;
 const TABS = [
     { name: 'plan', title: 'nav.plan', Icon: PlanIcon },
     { name: 'dashboard', title: 'nav.dashboard', Icon: DashboardIcon },
+    { name: 'rooms', title: 'nav.rooms', Icon: RoomsIcon },
     { name: 'settings', title: 'settings.title', Icon: UserIcon }
 ] as const satisfies readonly { name: string; title: TranslationKey; Icon: ComponentType<{ color: string }> }[];
 

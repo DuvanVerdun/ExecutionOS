@@ -1,4 +1,5 @@
 import { createStore } from '@/lib/store';
+import type { RankingEntry, RoomSummary } from '@/types/rooms';
 import type { ActiveSession, SessionSubmission } from '@/types/session';
 
 interface SessionState {
@@ -49,6 +50,10 @@ interface ReviewState {
     saveMessage: string;
     /** The state of the Finish button. */
     finishLabel: FinishLabel;
+    /** The totals of the room, when the session being reviewed is a room session. Null until they are known. */
+    roomSummary: RoomSummary | null;
+    /** The ranking of the room, and when it came from the server. Without that time, the running sessions are not counted on. */
+    roomRanking: { entries: RankingEntry[]; receivedAt: number | undefined } | null;
 }
 
-export const reviewStore = createStore<ReviewState>({ saveMessage: '', finishLabel: 'Finish' });
+export const reviewStore = createStore<ReviewState>({ saveMessage: '', finishLabel: 'Finish', roomSummary: null, roomRanking: null });

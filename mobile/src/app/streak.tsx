@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,8 +5,7 @@ import { Button } from '@/components/Button';
 import { useBlockBackButton } from '@/hooks/useBlockBackButton';
 import { useT } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
-import { showFinishMessage } from '@/session/review';
-import { clearStreakCelebration, streakCelebrationStore } from '@/streak/celebration';
+import { continueFromStreakCelebration, streakCelebrationStore } from '@/streak/celebration';
 import { colors, fonts } from '@/theme';
 
 /** How long the old number stays before it changes to the new one. */
@@ -55,19 +53,11 @@ function Flame() {
 /** Draw the screen that celebrates the first session of the day: the streak growing next to the flame, and a promise to come back. */
 export default function StreakScreen() {
     const t = useT();
-    const router = useRouter();
     const { celebration } = useStore(streakCelebrationStore);
     useBlockBackButton();
     if (celebration === null) return null;
     const { from, to, pledge } = celebration;
     const nextDay = to + 1;
-
-    /** Leave the celebration, open the Dashboard, and tell that the session was saved. */
-    function handleContinue(): void {
-        clearStreakCelebration();
-        router.dismissTo('/dashboard');
-        showFinishMessage('saved');
-    }
 
     return (
         <SafeAreaView style={styles.screen}>
@@ -81,7 +71,7 @@ export default function StreakScreen() {
                 <Text style={styles.messageLine}>{t('streak.celebration.comeBack', { nextDay })}</Text>
             </View>
             <View style={styles.button}>
-                <Button label={pledge.say(nextDay)} onPress={handleContinue} />
+                <Button label={pledge.say(nextDay)} onPress={continueFromStreakCelebration} />
             </View>
         </SafeAreaView>
     );

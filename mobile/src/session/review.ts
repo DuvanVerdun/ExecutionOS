@@ -1,4 +1,5 @@
 import { randomUUID } from 'expo-crypto';
+import { router } from 'expo-router';
 import { authStore } from '@/auth/state';
 import { resetDashboardData } from '@/dashboard/dashboard';
 import { t } from '@/i18n/i18n';
@@ -105,7 +106,12 @@ export async function handleFinishWork(): Promise<FinishOutcome> {
         await resetApp();
         resetDashboardData();
         void loadStreak();
-        if (celebration) showStreakCelebration(celebration);
+        if (celebration) {
+            showStreakCelebration(celebration, () => {
+                router.dismissTo('/dashboard');
+                showFinishMessage('saved');
+            });
+        }
         outcome = saved ? 'saved' : 'queued';
     } catch (error) {
         console.error('Could not finish session:', error);

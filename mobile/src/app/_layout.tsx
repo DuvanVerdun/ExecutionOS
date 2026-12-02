@@ -11,6 +11,10 @@ import { Unreachable } from '@/components/Unreachable';
 import { resetDashboardData } from '@/dashboard/dashboard';
 import { loadLanguage } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
+import { CheckinModal } from '@/rooms/CheckinModal';
+import { resetRoomData } from '@/rooms/room';
+import { resetRoomSessionClient } from '@/rooms/room-session';
+import { resetRoomsData } from '@/rooms/rooms';
 import { checkSavedWork, resetSavedWorkCheck, restoreStore } from '@/session/restore';
 import { configureNotifications } from '@/session/notification';
 import { resetStreak } from '@/streak/streak';
@@ -43,6 +47,9 @@ export default function RootLayout() {
         if (status === 'signedOut') {
             resetDashboardData();
             resetStreak();
+            resetRoomSessionClient();
+            resetRoomsData();
+            resetRoomData();
         }
     }, [status]);
 
@@ -59,6 +66,7 @@ export default function RootLayout() {
                 <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}>
                     <Stack.Protected guard={status === 'signedIn'}>
                         <Stack.Screen name="(tabs)" />
+                        <Stack.Screen name="room/[id]" />
                         <Stack.Screen name="focus" options={{ gestureEnabled: false, animation: 'fade' }} />
                         <Stack.Screen name="review" options={{ gestureEnabled: false, animation: 'fade' }} />
                         <Stack.Screen name="streak" options={{ gestureEnabled: false, animation: 'fade' }} />
@@ -70,6 +78,7 @@ export default function RootLayout() {
             )}
             <FloatingMessage />
             <ConfirmModal />
+            <CheckinModal />
         </>
     );
 }

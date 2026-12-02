@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProgressRing } from '@/components/ProgressRing';
@@ -8,21 +8,34 @@ import { useBlockBackButton } from '@/hooks/useBlockBackButton';
 import { useT } from '@/i18n/i18n';
 import { formatDurationHoursMinutesSeconds } from '@/lib/durations';
 import { useStore } from '@/lib/store';
+import { handleRoomContinue, handleRoomFinish } from '@/rooms/room-session';
+import { roomSessionStore } from '@/rooms/room-session-state';
+import { RoomRanking } from '@/rooms/RoomRanking';
+import { RoomSummaryCards } from '@/rooms/RoomSummaryCards';
 import { streakCelebrationStore } from '@/streak/celebration';
 import { handleContinueWork, handleFinishWork, showFinishMessage } from '@/session/review';
 import { reviewStore, sessionStore, type FinishLabel } from '@/session/state';
-import type { ActiveSession } from '@/types/session';
+import type { DisplaySession } from '@/types/session';
 import { colors, fonts } from '@/theme';
 
 const RING_SIZE = 72;
 
-/** Draw the Review screen: what the session came to, and the buttons that continue it or finish it. */
-export default function ReviewScreen() {
+/** What the Review screen shows of a session that is being saved, kept while the saved work is cleared. */
+interface SavingView {
+    session: DisplaySession;
+    isRoom: boolean;
+    roomName: string;
+}
+
+/** Draw the card that reviews the session: its mission, the time worked, and the Continue and Finish buttons. */
+function ReviewCard({ session, onContinue, onFinish, isContinueDisabled, isFinishDisabled }: {
+    session: DisplaySession;
+    onContinue: () => void;
+    onFinish: () => void;
+    isContinueDisabled: boolean;
+    isFinishDisabled: boolean;
+}) {
     const t = useT();
-    const router = useRouter();
-    const { active: currentActive, isFinishing, pendingSubmission } = useStore(sessionStore);
-    const [savingActive, setSavingActive] = useState<ActiveSession | null>(null);
-    const active = savingActive ?? currentActive;
     const { saveMessage, finishLabel } = useStore(reviewStore);
     const finishTexts: Record<FinishLabel, string> = {
         'Finish': t('review.finish'),
@@ -30,21 +43,82 @@ export default function ReviewScreen() {
         'Retrying…': t('review.retrying'),
         'Try again': t('review.tryAgain')
     };
-    const isTargetReached = active.percentageCompleted >= 100;
+    const isTargetReached = session.percentageCompleted >= 100;
+
+    return (
+        <View style={styles.card}>
+            <View style={styles.header}>
+                <Text style={styles.mission}>{session.currentMission}</Text>
+                <Text style={styles.target}>{t('review.target', { time: formatDurationHoursMinutesSeconds(session.targetTimeSeconds) })}</Text>
+            </View>
+            <View style={styles.tiles}>
+                <View style={styles.tile}>
+                    <Text style={styles.tileLabel}>{session.completionStatus === 'completed' ? t('review.completed') : t('review.partial')}</Text>
+                    <ProgressRing
+                        size={RING_SIZE}
+                        thickness={RING_SIZE * 0.1}
+                        percentage={session.percentageCompleted}
+                        beforeTargetColor={colors.cta}
+                        afterTargetColor={colors.reward}
+                    >
+                        <Text style={styles.percentage}>{`${session.percentageCompleted}%`}</Text>
+                    </ProgressRing>
+                </View>
+                <View style={styles.tile}>
+                    <Text style={styles.tileLabel}>{t('review.focused')}</Text>
+                    <Text style={styles.focusedTime}>{formatDurationHoursMinutesSeconds(session.actualTimeSeconds)}</Text>
+                </View>
+            </View>
+            <View style={styles.buttons}>
+                <View style={styles.button}>
+                    <Button disabled={isContinueDisabled} label={t('review.continue')} tone={isTargetReached ? 'quiet' : 'outline'} onPress={onContinue} />
+                </View>
+                <View style={styles.button}>
+                    <Button disabled={isFinishDisabled} label={finishTexts[finishLabel]} tone="reward" onPress={onFinish} />
+                </View>
+            </View>
+            {saveMessage !== '' && <Text style={styles.saveMessage}>{saveMessage}</Text>}
+        </View>
+    );
+}
+
+/** Draw the Review screen: what the session came to, and the buttons that continue it or finish it. A room session also shows the room. */
+export default function ReviewScreen() {
+    const router = useRouter();
+    const { active: personal, isFinishing, pendingSubmission } = useStore(sessionStore);
+    const room = useStore(roomSessionStore);
+    const { roomSummary, roomRanking } = useStore(reviewStore);
+    const [saving, setSaving] = useState<SavingView | null>(null);
+    const session = saving?.session ?? (room.active ? room.display : personal);
+    const roomName = saving?.roomName ?? room.roomName;
+    const isRoomReview = saving?.isRoom ?? room.active;
     useBlockBackButton();
+
+    useEffect(() => {
+        if (room.active && !room.isPaused) router.replace('/focus');
+    }, [room.active, room.isPaused, router]);
 
     /** Put the work back on the timer and open Focus. */
     function handleContinue(): void {
+        if (room.active) {
+            void handleRoomContinue();
+            return;
+        }
         if (!handleContinueWork()) return;
         router.replace('/focus');
     }
 
     /** Save the session. Then celebrate the streak if it grew, and otherwise open the Dashboard. The card keeps the numbers of the session while the saved work is cleared. */
     async function handleFinish(): Promise<void> {
-        setSavingActive(currentActive);
+        setSaving({ session, isRoom: room.active, roomName });
+        if (room.active) {
+            await handleRoomFinish();
+            setSaving(null);
+            return;
+        }
         const outcome = await handleFinishWork();
         if (outcome === 'failed') {
-            setSavingActive(null);
+            setSaving(null);
             return;
         }
         if (streakCelebrationStore.get().celebration !== null) {
@@ -55,47 +129,27 @@ export default function ReviewScreen() {
         showFinishMessage(outcome);
     }
 
+    const card = (
+        <ReviewCard
+            isContinueDisabled={isFinishing || pendingSubmission !== null || room.isBusy}
+            isFinishDisabled={isFinishing || room.isBusy}
+            session={session}
+            onContinue={handleContinue}
+            onFinish={() => { void handleFinish(); }}
+        />
+    );
+
     return (
         <SafeAreaView style={styles.screen}>
             <ScrollView contentContainerStyle={styles.content}>
-                <View style={styles.card}>
-                    <View style={styles.header}>
-                        <Text style={styles.mission}>{active.currentMission}</Text>
-                        <Text style={styles.target}>{t('review.target', { time: formatDurationHoursMinutesSeconds(active.targetTimeSeconds) })}</Text>
+                {isRoomReview ? (
+                    <View style={styles.room}>
+                        <Text style={styles.roomName}>{roomName}</Text>
+                        <RoomSummaryCards summary={roomSummary} />
+                        {card}
+                        <RoomRanking ranking={roomRanking?.entries ?? []} receivedAt={roomRanking?.receivedAt} />
                     </View>
-                    <View style={styles.tiles}>
-                        <View style={styles.tile}>
-                            <Text style={styles.tileLabel}>{active.completionStatus === 'completed' ? t('review.completed') : t('review.partial')}</Text>
-                            <ProgressRing
-                                size={RING_SIZE}
-                                thickness={RING_SIZE * 0.1}
-                                percentage={active.percentageCompleted}
-                                beforeTargetColor={colors.cta}
-                                afterTargetColor={colors.reward}
-                            >
-                                <Text style={styles.percentage}>{`${active.percentageCompleted}%`}</Text>
-                            </ProgressRing>
-                        </View>
-                        <View style={styles.tile}>
-                            <Text style={styles.tileLabel}>{t('review.focused')}</Text>
-                            <Text style={styles.focusedTime}>{formatDurationHoursMinutesSeconds(active.actualTimeSeconds)}</Text>
-                        </View>
-                    </View>
-                    <View style={styles.buttons}>
-                        <View style={styles.button}>
-                            <Button
-                                disabled={isFinishing || pendingSubmission !== null}
-                                label={t('review.continue')}
-                                tone={isTargetReached ? 'quiet' : 'outline'}
-                                onPress={handleContinue}
-                            />
-                        </View>
-                        <View style={styles.button}>
-                            <Button disabled={isFinishing} label={finishTexts[finishLabel]} tone="reward" onPress={() => { void handleFinish(); }} />
-                        </View>
-                    </View>
-                    {saveMessage !== '' && <Text style={styles.saveMessage}>{saveMessage}</Text>}
-                </View>
+                ) : card}
             </ScrollView>
         </SafeAreaView>
     );
@@ -110,6 +164,15 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         justifyContent: 'center',
         padding: 16
+    },
+    room: {
+        gap: 16
+    },
+    roomName: {
+        color: colors.white,
+        fontFamily: fonts.bold,
+        fontSize: 24,
+        textAlign: 'center'
     },
     card: {
         gap: 24,
