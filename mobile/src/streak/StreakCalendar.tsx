@@ -131,7 +131,10 @@ function CalendarBody() {
                             onLayout={(event) => { dayLayouts.current.set(day.date, event.nativeEvent.layout); }}
                         >
                             {isLoading ? <Pulse style={[styles.day, styles.dayLoading]} /> : (
-                                <Pressable style={[styles.day, dayStyles[visualState]]} onPress={() => { toggleSummary(day); }}>
+                                <Pressable
+                                    style={({ pressed }) => [styles.day, dayStyles[visualState], (pressed || selected?.day.date === day.date) && highlightedDayStyles[visualState]]}
+                                    onPress={() => { toggleSummary(day); }}
+                                >
                                     <Text style={[styles.dayNumber, visualState === 'work' && styles.dayNumberWork]}>
                                         {parseLocalDate(day.date).getDate()}
                                     </Text>
@@ -199,6 +202,14 @@ const dayStyles = StyleSheet.create({
     rest: { borderWidth: 2, borderColor: colors.reward },
     today: { backgroundColor: colors.border },
     neutral: {}
+});
+
+/** How a day looks while it is touched or its summary is open. The work and today colors are 15% brighter, like on the web. */
+const highlightedDayStyles = StyleSheet.create({
+    work: { backgroundColor: '#12e7d8' },
+    rest: { backgroundColor: colors.surfaceSelected },
+    today: { backgroundColor: '#3b3b3b' },
+    neutral: { backgroundColor: colors.surfaceSelected }
 });
 
 const styles = StyleSheet.create({
