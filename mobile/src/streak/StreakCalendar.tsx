@@ -37,13 +37,18 @@ interface SelectedDay {
     y: number;
 }
 
-/** The width of the box that holds a summary. The summary is centered in it, and the box stays inside the grid. */
-const SUMMARY_BOX_WIDTH = 240;
+/** The width and height of the circle of a day. */
+const DAY_SIZE = 40;
 
-/** Draw what the summary of a day says: its date, and what it holds. It hangs above the day, like the one of the web. */
+/**
+ * Draw what the summary of a day says: its date, and what it holds. It hangs above the day, like the one of the web.
+ * It is centered on the day, but its sides never go past the circles of the first and last columns of the grid.
+ */
 function DaySummary({ selected, gridWidth, gridHeight }: { selected: SelectedDay; gridWidth: number; gridHeight: number }) {
     const { day, x, y } = selected;
     const t = useT();
+    const [width, setWidth] = useState(0);
+    const edge = (gridWidth / 7 - DAY_SIZE) / 2;
     let detail: string;
     if (day.state === 'work') {
         const sessions = day.total_sessions === 1 ? t('streak.sessionsOne') : t('streak.sessionsOther', { count: day.total_sessions });
@@ -60,15 +65,15 @@ function DaySummary({ selected, gridWidth, gridHeight }: { selected: SelectedDay
     return (
         <View
             pointerEvents="none"
-            style={[styles.summaryBox, {
-                left: Math.min(Math.max(x - SUMMARY_BOX_WIDTH / 2, 0), gridWidth - SUMMARY_BOX_WIDTH),
-                bottom: gridHeight - y + 6
+            style={[styles.summary, {
+                left: width === 0 ? 0 : Math.min(Math.max(x - width / 2, edge), gridWidth - edge - width),
+                bottom: gridHeight - y + 6,
+                opacity: width === 0 ? 0 : 1
             }]}
+            onLayout={(event) => { setWidth(event.nativeEvent.layout.width); }}
         >
-            <View style={styles.summary}>
-                <Text style={styles.summaryDate}>{formatShortDate(parseLocalDate(day.date))}</Text>
-                <Text style={styles.summaryDetail}>{detail}</Text>
-            </View>
+            <Text style={styles.summaryDate}>{formatShortDate(parseLocalDate(day.date))}</Text>
+            <Text style={styles.summaryDetail}>{detail}</Text>
         </View>
     );
 }
@@ -135,7 +140,7 @@ function CalendarBody() {
                         </View>
                     );
                 })}
-                {selected !== null && !isLoading && <DaySummary selected={selected} gridWidth={gridSize.width} gridHeight={gridSize.height} />}
+                {selected !== null && !isLoading && <DaySummary key={selected.day.date} selected={selected} gridWidth={gridSize.width} gridHeight={gridSize.height} />}
             </View>
             {isLoading ? <Pulse style={styles.loadingFooter} /> : (
                 <>
@@ -238,9 +243,9 @@ const styles = StyleSheet.create({
     day: {
         alignItems: 'center',
         justifyContent: 'center',
-        width: 40,
-        height: 40,
-        borderRadius: 20
+        width: DAY_SIZE,
+        height: DAY_SIZE,
+        borderRadius: DAY_SIZE / 2
     },
     dayLoading: {
         backgroundColor: colors.surfaceSelected
@@ -253,12 +258,8 @@ const styles = StyleSheet.create({
     dayNumberWork: {
         color: colors.page
     },
-    summaryBox: {
-        position: 'absolute',
-        alignItems: 'center',
-        width: SUMMARY_BOX_WIDTH
-    },
     summary: {
+        position: 'absolute',
         alignItems: 'center',
         padding: 12,
         borderWidth: 1,
