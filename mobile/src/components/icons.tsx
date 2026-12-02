@@ -89,11 +89,11 @@ export function StopIcon({ color }: IconProps) {
     );
 }
 
-/** The three lines of a filter button. */
-export function FilterIcon({ color }: IconProps) {
+/** The arrow that points down, after the value of a button that opens a list. */
+export function ChevronDownIcon({ color }: IconProps) {
     return (
-        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round">
-            <Path d="M4 7h16M7 12h10M10 17h4" />
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M6 9l6 6 6-6" />
         </Svg>
     );
 }
