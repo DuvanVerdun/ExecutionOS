@@ -2197,12 +2197,20 @@ button {
     color: var(--color-text);
 }
 
+/* A skeleton has the color of the card that replaces it, so nothing flashes when the data lands. Inside a card it is one step lighter. */
 .dashboard-skeleton {
     position: relative;
     overflow: hidden;
     border-radius: 24px;
-    background-color: var(--color-border);
+    background-color: var(--color-surface);
     animation: dashboard-skeleton-brightness 1.8s ease-in-out infinite;
+}
+
+.following-skeleton-row,
+.settings-skeleton > .dashboard-skeleton,
+.settings-skeleton-row,
+.streak-calendar-loading-footer {
+    background-color: var(--color-surface-selected);
 }
 
 .dashboard-skeleton-summary {
