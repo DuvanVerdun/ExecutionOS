@@ -50,6 +50,12 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#0b0b0b"
+    "backgroundColor": "#0b0b0b",
+    "extra": {
+      "eas": {
+        "projectId": "3cba9925-dbf3-42dc-a16e-0cf5ca07c431"
+      }
+    },
+    "owner": "duvanverdun"
   }
 }
