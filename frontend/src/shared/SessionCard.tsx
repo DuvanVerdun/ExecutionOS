@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../i18n/i18n';
 import { formatDurationHoursMinutes } from '../lib/durations';
@@ -7,17 +7,62 @@ import type { ScreenName } from '../types/screens';
 import type { HistorySession } from '../types/session';
 import { confirmAction } from './confirm';
 import { EditMissionModal } from './EditMissionModal';
+import { ProgressRing } from './ProgressRing';
 
-/** Draw a session's target, focused time, and completion metrics. */
-export function SessionTimeSection({ session }: {
+/** Draw the header of a day of sessions: its date, and the summary of the day when it has one. */
+export function SessionDayHeader({ label, summary }: { label: string; summary?: readonly string[] | undefined }) {
+    return (
+        <div className="dashboard-session-day-header">
+            <p className="dashboard-session-date">{label}</p>
+            {summary && <p className="dashboard-daily-summary">{summary.join(' · ')}</p>}
+        </div>
+    );
+}
+
+/** Draw how much of its target a session reached: the percentage and a ring that turns teal once the target is reached. */
+function SessionCompletion({ percentage }: { percentage: number }) {
+    const t = useT();
+    const shown = Math.floor(percentage);
+    return (
+        <div className="dashboard-session-completion" role="img" aria-label={t('session.completion', { percentage: shown })}>
+            <span className="dashboard-session-percentage" aria-hidden="true">{`${shown}%`}</span>
+            <ProgressRing
+                className="dashboard-session-ring"
+                percentage={percentage}
+                beforeTargetColor="var(--color-text)"
+                afterTargetColor="var(--color-reward)"
+            />
+        </div>
+    );
+}
+
+interface SessionRowProps {
+    mission: string;
+    /** Draw the mission in grey, for a text that stands in for it, such as a hidden mission. */
+    isMissionMuted?: boolean;
+    /** What goes before the times, such as who worked the session. */
+    author?: ReactNode;
     session: Pick<HistorySession, 'target_time_seconds' | 'actual_time_seconds' | 'percentage_completed'>;
-}) {
+    /** The menu of the session, when the user may change it. Its slot keeps its width without one, so the rings line up. */
+    menu?: ReactNode;
+}
+
+/** Draw a session on two lines, the mission and then its times, with its completion and its menu at the end. */
+export function SessionRow({ mission, isMissionMuted = false, author, session, menu }: SessionRowProps) {
     const t = useT();
     return (
-        <div className="dashboard-session-time-and-percentage-container">
-            <p className="dashboard-session-target-time">{t('session.target', { time: formatDurationHoursMinutes(session.target_time_seconds) })}</p>
-            <p className="dashboard-session-actual-time">{t('session.focused', { time: formatDurationHoursMinutes(session.actual_time_seconds) })}</p>
-            <p className="dashboard-session-percentage">{t('session.completion', { percentage: Math.floor(session.percentage_completed) })}</p>
+        <div className="dashboard-session-row">
+            <div className="dashboard-session-info">
+                <p className={isMissionMuted ? 'dashboard-session-mission is-muted' : 'dashboard-session-mission'}>{mission}</p>
+                <p className="dashboard-session-times">
+                    {author}
+                    {t('session.focused', { time: formatDurationHoursMinutes(session.actual_time_seconds) })}
+                    {' · '}
+                    {t('session.target', { time: formatDurationHoursMinutes(session.target_time_seconds) })}
+                </p>
+            </div>
+            <SessionCompletion percentage={session.percentage_completed} />
+            <div className="dashboard-session-menu-slot">{menu}</div>
         </div>
     );
 }
