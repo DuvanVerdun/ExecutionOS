@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProgressRing } from '@/components/ProgressRing';
@@ -10,6 +11,7 @@ import { useStore } from '@/lib/store';
 import { streakCelebrationStore } from '@/streak/celebration';
 import { handleContinueWork, handleFinishWork, showFinishMessage } from '@/session/review';
 import { reviewStore, sessionStore, type FinishLabel } from '@/session/state';
+import type { ActiveSession } from '@/types/session';
 import { colors, fonts } from '@/theme';
 
 const RING_SIZE = 72;
@@ -18,7 +20,9 @@ const RING_SIZE = 72;
 export default function ReviewScreen() {
     const t = useT();
     const router = useRouter();
-    const { active, isFinishing, pendingSubmission } = useStore(sessionStore);
+    const { active: currentActive, isFinishing, pendingSubmission } = useStore(sessionStore);
+    const [savingActive, setSavingActive] = useState<ActiveSession | null>(null);
+    const active = savingActive ?? currentActive;
     const { saveMessage, finishLabel } = useStore(reviewStore);
     const finishTexts: Record<FinishLabel, string> = {
         'Finish': t('review.finish'),
@@ -35,10 +39,14 @@ export default function ReviewScreen() {
         router.replace('/focus');
     }
 
-    /** Save the session. Then celebrate the streak if it grew, and otherwise open the Dashboard. */
+    /** Save the session. Then celebrate the streak if it grew, and otherwise open the Dashboard. The card keeps the numbers of the session while the saved work is cleared. */
     async function handleFinish(): Promise<void> {
+        setSavingActive(currentActive);
         const outcome = await handleFinishWork();
-        if (outcome === 'failed') return;
+        if (outcome === 'failed') {
+            setSavingActive(null);
+            return;
+        }
         if (streakCelebrationStore.get().celebration !== null) {
             router.replace('/streak');
             return;
