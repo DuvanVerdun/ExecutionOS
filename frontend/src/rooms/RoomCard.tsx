@@ -8,11 +8,12 @@ import { runRoomMenuAction } from './menu';
 import { useStore } from '../lib/store';
 import { roomsStore } from './state';
 
-/** Draw a room card with its menu button and its menu. */
+/** Draw a room card: its name, members and who is working now, its menu button and its menu, and the user's total time. */
 export function RoomCard({ room, onRename }: { room: RoomCardData; onRename: () => void }) {
     const t = useT();
     const { openMenuRoomId, busyAction } = useStore(roomsStore);
     const isOpen = openMenuRoomId === room.id;
+    const isWorking = room.working_now_count > 0;
 
     return (
         <article
@@ -24,9 +25,13 @@ export function RoomCard({ room, onRename }: { room: RoomCardData; onRename: () 
             }}
         >
             <div className="room-card-header">
-                <div>
+                <div className="room-card-identity">
                     <p className="room-card-name">{room.name}</p>
                     <p className="room-card-members">{room.members_count === 1 ? t('rooms.membersOne') : t('rooms.membersOther', { count: room.members_count })}</p>
+                    <p className={isWorking ? 'room-card-status is-active' : 'room-card-status'}>
+                        <span className={isWorking ? 'room-card-status-dot is-active' : 'room-card-status-dot'}></span>
+                        <span>{t('rooms.workingNow', { count: room.working_now_count })}</span>
+                    </p>
                 </div>
                 <div className="room-menu-wrapper">
                     <button
@@ -56,10 +61,6 @@ export function RoomCard({ room, onRename }: { room: RoomCardData; onRename: () 
                 <p className="room-card-total">{formatDurationHoursMinutes(room.my_total_time_seconds)}</p>
                 <p className="room-card-total-label">{t('rooms.yourTotal')}</p>
             </div>
-            <p className="room-card-status">
-                <span className={room.working_now_count > 0 ? 'room-card-status-dot is-active' : 'room-card-status-dot'}></span>
-                <span>{t('rooms.workingNow', { count: room.working_now_count })}</span>
-            </p>
         </article>
     );
 }
