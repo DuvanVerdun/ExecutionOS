@@ -1,13 +1,11 @@
 from __future__ import annotations
+
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
 import pytest
 from flask import Flask
-from sqlalchemy import select
-
-from executionos.extensions import db
 from helpers import (
     Account,
     body,
@@ -18,6 +16,9 @@ from helpers import (
     make_account,
     start_room_session,
 )
+from sqlalchemy import select
+
+from executionos.extensions import db
 from executionos.models import ActiveRoomSession
 
 

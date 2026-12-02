@@ -1,11 +1,11 @@
 from __future__ import annotations
+
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
 import pytest
 from flask import Flask
-
 from helpers import (
     SESSION_DAY,
     all_pages,

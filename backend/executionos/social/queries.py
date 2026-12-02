@@ -21,7 +21,6 @@ from executionos.social.rules import (
 from executionos.social.service import ACCEPTED, PENDING, find_available_user
 from executionos.timeutils import as_utc_aware, local_day_start_as_utc_naive, utc_iso
 
-
 HEATMAP_WEEKS = 26
 STATS_DAYS = 30
 SEARCH_MIN_LENGTH = 2

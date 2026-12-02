@@ -6,7 +6,6 @@ from flask import request  # type: ignore[attr-defined]
 
 from executionos.timeutils import Period
 
-
 MISSION_MAX_LENGTH = 200
 USERNAME_MAX_LENGTH = 50
 

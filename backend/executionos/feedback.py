@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 from typing import Any, cast
 
-from flask import Blueprint, current_app, jsonify, request  # type: ignore[attr-defined]
-from flask_jwt_extended import get_jwt, get_jwt_identity, jwt_required  # type: ignore[reportUnknownVariableType]
+from flask import Blueprint, jsonify, request  # type: ignore[attr-defined]
+from flask_jwt_extended import get_jwt_identity, jwt_required  # type: ignore[reportUnknownVariableType]
 from werkzeug.exceptions import HTTPException
 
 from executionos.errors import error_response, server_error
@@ -28,9 +28,9 @@ def feedback() -> tuple[Any, int]:
 
         if not isinstance(raw_message, str):
             return error_response("Message is not a string", 400)
-        
+
         message = raw_message.strip()
-        
+
         if not message:
             return error_response("Message is empty", 400)
 

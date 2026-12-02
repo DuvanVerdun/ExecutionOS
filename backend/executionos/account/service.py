@@ -18,7 +18,6 @@ from executionos.params import parse_username
 from executionos.social.service import ACCEPTED, PENDING
 from executionos.timeutils import as_utc_aware, utc_iso
 
-
 USERNAME_CHANGE_INTERVAL = timedelta(days=30)
 
 _NEW_PASSWORD_PATTERN = re.compile(
@@ -74,7 +73,7 @@ def change_username_for_user(user_id: int, raw_username: object) -> dict[str, An
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            raise UsernameTakenError()
+            raise UsernameTakenError() from None
 
     return get_account_for_user(user_id)
 

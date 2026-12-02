@@ -9,7 +9,6 @@ from executionos.extensions import db
 from executionos.models import Block, Follow, User
 from executionos.social.errors import UserNotAvailableError
 
-
 ACCEPTED = "accepted"
 PENDING = "pending"
 

@@ -1,3 +1,8 @@
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
 from executionos.rooms.rules import (
     RunningSessionFacts,
     actual_time_seconds,
@@ -9,9 +14,6 @@ from executionos.rooms.rules import (
     current_worked_seconds,
     overdue_reason,
 )
-from datetime import datetime, timedelta, UTC
-import pytest
-from dataclasses import replace
 
 START = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
 

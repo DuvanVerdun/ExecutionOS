@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Literal
 
-
 HEARTBEAT_TIMEOUT_SECONDS = 180
 PAUSED_TIMEOUT_SECONDS = 3600
 CHECKIN_INTERVAL_SECONDS = 3600

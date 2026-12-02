@@ -27,7 +27,18 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     CORS(app, supports_credentials=True, origins=["https://executionos-mvp.netlify.app", "http://localhost:5500"])
     jwt.init_app(app)
 
-    for blueprint in (account_bp, admin_bp, auth_bp, sessions_bp, dashboard_bp, rooms_bp, feedback_bp, social_bp, integrations_bp):
+    blueprints = (
+        account_bp,
+        admin_bp,
+        auth_bp,
+        sessions_bp,
+        dashboard_bp,
+        rooms_bp,
+        feedback_bp,
+        social_bp,
+        integrations_bp,
+    )
+    for blueprint in blueprints:
         app.register_blueprint(blueprint)
 
     return app

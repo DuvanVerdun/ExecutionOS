@@ -10,7 +10,6 @@ from executionos.models import Presence
 from executionos.params import parse_mission
 from executionos.social.rules import ReportedState
 
-
 MAX_REPORTED_SECONDS = 100 * 3600
 
 

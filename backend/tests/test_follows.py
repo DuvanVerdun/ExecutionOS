@@ -1,13 +1,14 @@
 from __future__ import annotations
+
 from typing import Any
 
 import pytest
 from flask import Flask
+from helpers import Account, body, call, make_account, request_without_token
 from sqlalchemy import select, update
 
 from executionos.extensions import db
 from executionos.models import Block, Follow, User
-from helpers import Account, body, call, make_account, request_without_token
 
 AUTH_ROUTES = [
     pytest.param("PUT", "/api/users/lucia/follow", id="follow"),

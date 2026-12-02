@@ -1,13 +1,14 @@
 from __future__ import annotations
+
 from typing import Any
 
 import pytest
 from flask import Flask
+from helpers import body, call, make_account, request_without_token
 from sqlalchemy import select
 
 from executionos.extensions import db
 from executionos.models import Presence
-from helpers import body, call, make_account, request_without_token
 
 REPORT = {"state": "working", "mission": "write tests", "workedSeconds": 600, "targetSeconds": 3600}
 

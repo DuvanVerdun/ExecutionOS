@@ -1,7 +1,7 @@
 from typing import Any
 
-from flask import Blueprint, current_app, jsonify, request  # type: ignore[attr-defined]
-from flask_jwt_extended import get_jwt, get_jwt_identity, jwt_required  # type: ignore[reportUnknownVariableType]
+from flask import Blueprint, jsonify, request  # type: ignore[attr-defined]
+from flask_jwt_extended import get_jwt_identity, jwt_required  # type: ignore[reportUnknownVariableType]
 
 from executionos.params import parse_timezone, read_cursor, read_json_object, read_optional_json_object
 from executionos.rooms.errors import room_error_response

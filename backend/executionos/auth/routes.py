@@ -1,6 +1,6 @@
 from typing import Any, cast
 
-from flask import Blueprint, current_app, jsonify, request  # type: ignore[attr-defined]
+from flask import Blueprint, jsonify, request  # type: ignore[attr-defined]
 from flask_jwt_extended import get_jwt, get_jwt_identity, jwt_required  # type: ignore[reportUnknownVariableType]
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
@@ -32,7 +32,7 @@ def register() -> tuple[Any, int]:
             return error_response("email is not a string", 400)
         if not isinstance(password, str):
             return error_response("password is not a string", 400)
-                    
+
 
         normalized_username = username.strip().lower()
         normalized_email = email.strip().lower()
@@ -79,7 +79,7 @@ def login() -> tuple[Any, int]:
             return error_response("username or email is not a string", 400)
         if not isinstance(data["password"], str):
             return error_response("password is not a string", 400)
-        
+
         normalized_username_or_email = data["usernameOrEmail"].strip().lower()
         if "@" in normalized_username_or_email:
             user = db.session.execute(select(User).filter_by(email=normalized_username_or_email)).scalar_one_or_none()

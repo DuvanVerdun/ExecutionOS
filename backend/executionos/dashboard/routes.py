@@ -1,7 +1,7 @@
 from typing import Any
 
-from flask import Blueprint, current_app, jsonify, request  # type: ignore[attr-defined]
-from flask_jwt_extended import get_jwt, get_jwt_identity, jwt_required  # type: ignore[reportUnknownVariableType]
+from flask import Blueprint, jsonify, request  # type: ignore[attr-defined]
+from flask_jwt_extended import get_jwt_identity, jwt_required  # type: ignore[reportUnknownVariableType]
 
 from executionos.dashboard.service import get_dashboard_data
 from executionos.dashboard.streak import get_streak_data

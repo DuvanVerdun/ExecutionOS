@@ -1,5 +1,6 @@
 """Shared helpers for the API tests. Every weak third-party type is hidden here, once."""
 from __future__ import annotations
+
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, cast
