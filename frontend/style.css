@@ -2749,6 +2749,7 @@ button {
 
 .modal-title {
     min-width: 0;
+    text-wrap: balance;
     font-size: calc(32 * var(--modal-size-unit));
     line-height: 1.25;
     font-weight: bold;
@@ -2905,6 +2906,7 @@ button {
 }
 
 .modal-message {
+    text-wrap: balance;
     font-size: calc(28 * var(--modal-size-unit));
     line-height: 1.3;
     font-weight: bold;
