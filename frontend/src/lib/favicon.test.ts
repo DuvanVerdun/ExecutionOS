@@ -48,12 +48,13 @@ describe('the progress ring of the tab icon', () => {
         expect(svgOf(50)).toContain('rotate(-90 16 16)');
     });
 
-    it('turns the white parts dark in a browser with a light theme, and only those', () => {
+    it('draws the ring on a dark circle, so its white parts stay white in any theme', () => {
         const svg = svgOf(150, true);
-        expect(svg).toContain('@media (prefers-color-scheme:light){.ink-stroke{stroke:#0b0b0b}.ink-fill{fill:#0b0b0b}}');
-        expect(svg.match(/class="ink-stroke"/g)).toHaveLength(1);
-        expect(svg.match(/class="ink-fill"/g)).toHaveLength(2);
-        expect(svg.match(/<circle/g)).toHaveLength(2);
+        expect(svg).toContain('<circle cx="16" cy="16" r="16" fill="#0b0b0b"/>');
+        expect(svg).not.toContain('prefers-color-scheme');
+        expect(svg.match(/stroke="#ffffff"/g)).toHaveLength(1);
+        expect(svg.match(/fill="#ffffff"/g)).toHaveLength(2);
+        expect(svg.match(/<circle/g)).toHaveLength(3);
     });
 
     it('draws no attribute twice, which would make the icon fail to load', () => {
