@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Tabs } from 'expo-router/tabs';
+import { Tabs, type BottomTabBarButtonProps } from 'expo-router/tabs';
 import { useEffect, type ComponentType } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DashboardIcon, PlanIcon, UserIcon } from '@/components/icons';
 import { useT, type TranslationKey } from '@/i18n/i18n';
@@ -24,7 +24,23 @@ function TabIcon({ Icon, isFocused }: TabIconProps) {
     );
 }
 
-/** The size of the pill of a tab. The icon box of the tab bar takes the same size, so the pill is not left to the box's own size. */
+/** Draw the touch area of a tab. The tab bar of the library puts the icon at the top of it, so the pill is centered here instead. */
+function TabButton({ children, onPress, onLongPress, accessibilityLabel, accessibilityState }: BottomTabBarButtonProps) {
+    return (
+        <Pressable
+            accessibilityLabel={accessibilityLabel}
+            accessibilityRole="tab"
+            accessibilityState={accessibilityState}
+            style={styles.tab}
+            onLongPress={onLongPress}
+            onPress={onPress}
+        >
+            {children}
+        </Pressable>
+    );
+}
+
+/** The size of the pill of a tab. The icon box of the tab bar takes the same size. */
 const PILL_WIDTH = 72;
 const PILL_HEIGHT = 44;
 
@@ -64,7 +80,7 @@ export default function TabsLayout() {
                 headerShown: false,
                 tabBarShowLabel: false,
                 tabBarStyle: [styles.bar, { height: ITEM_HEIGHT + insets.bottom }],
-                tabBarItemStyle: styles.item,
+                tabBarButton: TabButton,
                 tabBarIconStyle: styles.icon,
                 sceneStyle: { backgroundColor: colors.page }
             }}
@@ -89,10 +105,10 @@ const styles = StyleSheet.create({
         borderTopColor: colors.border,
         backgroundColor: colors.surface
     },
-    item: {
-        height: ITEM_HEIGHT,
-        justifyContent: 'center',
-        padding: 0
+    tab: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center'
     },
     icon: {
         width: PILL_WIDTH,
