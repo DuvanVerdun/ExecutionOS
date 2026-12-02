@@ -12,6 +12,8 @@ import { resetDashboardData } from '@/dashboard/dashboard';
 import { loadLanguage } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
 import { CheckinModal } from '@/rooms/CheckinModal';
+import { resetProfileData } from '@/profile/profile';
+import { startPresenceReporting, stopPresenceReporting } from '@/profile/presence';
 import { resetRoomData } from '@/rooms/room';
 import { resetRoomSessionClient } from '@/rooms/room-session';
 import { resetRoomsData } from '@/rooms/rooms';
@@ -50,7 +52,14 @@ export default function RootLayout() {
             resetRoomSessionClient();
             resetRoomsData();
             resetRoomData();
+            resetProfileData();
         }
+    }, [status]);
+
+    useEffect(() => {
+        if (status !== 'signedIn') return undefined;
+        startPresenceReporting();
+        return stopPresenceReporting;
     }, [status]);
 
     useEffect(() => {

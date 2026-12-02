@@ -52,7 +52,7 @@ const TABS = [
     { name: 'plan', title: 'nav.plan', Icon: PlanIcon },
     { name: 'dashboard', title: 'nav.dashboard', Icon: DashboardIcon },
     { name: 'rooms', title: 'nav.rooms', Icon: RoomsIcon },
-    { name: 'settings', title: 'settings.title', Icon: UserIcon }
+    { name: 'profile', title: 'header.openProfile', Icon: UserIcon }
 ] as const satisfies readonly { name: string; title: TranslationKey; Icon: ComponentType<{ color: string }> }[];
 
 /**
