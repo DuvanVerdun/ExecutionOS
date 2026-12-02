@@ -59,10 +59,10 @@ interface LoadedPeriod {
 /** The periods that were loaded, by period and first date. A period that comes back shows what it had while its new data loads. */
 const periodCache = new Map<string, LoadedPeriod>();
 
-/** Give the selected period its first date, today's, when it has none. */
+/** Give the selected period its first date, today's, when it has none. The server asks for a date also for all time, and then ignores it. */
 function initializeAnchorDate(): void {
     const { period, anchorDates } = dashboardStore.get();
-    if (period === 'all_time' || anchorDates[period]) return;
+    if (anchorDates[period]) return;
     dashboardStore.update({
         anchorDates: { ...anchorDates, [period]: normalizePeriodAnchor(period, formatLocalDate(new Date())) }
     });
