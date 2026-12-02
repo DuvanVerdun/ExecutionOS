@@ -5,8 +5,8 @@ interface ButtonProps {
     label: string;
     onPress: () => void;
     disabled?: boolean;
-    /** `cta` is the red button of the main action, `reward` the teal one that finishes work, `light` the white one, `outline` the red outline, and `quiet` the gray one. */
-    tone?: 'cta' | 'reward' | 'light' | 'outline' | 'quiet';
+    /** `cta` is the red button of the main action, `reward` the teal one that finishes work, `rewardOutline` its outline, `light` the white one, `outline` the red outline, and `quiet` the gray one. */
+    tone?: 'cta' | 'reward' | 'rewardOutline' | 'light' | 'outline' | 'quiet';
 }
 
 /** Draw a button. Its label stays on one line, and gets smaller when the button is too narrow for it. */
@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
 const buttonStyles = StyleSheet.create({
     cta: { backgroundColor: colors.cta },
     reward: { backgroundColor: colors.reward },
+    rewardOutline: { borderWidth: 1, borderColor: colors.reward },
     light: { backgroundColor: colors.white },
     outline: { borderWidth: 1, borderColor: colors.cta },
     quiet: { borderWidth: 1, borderColor: colors.border }
@@ -50,6 +51,7 @@ const buttonStyles = StyleSheet.create({
 const labelStyles = StyleSheet.create({
     cta: { color: colors.white },
     reward: { color: colors.page },
+    rewardOutline: { color: colors.reward },
     light: { color: colors.page },
     outline: { color: colors.cta },
     quiet: { color: colors.text }
