@@ -24,8 +24,11 @@ function TabIcon({ Icon, isFocused }: TabIconProps) {
     );
 }
 
-/** The height of the pill of a tab, and the space above and below it in the tab bar. */
+/** The size of the pill of a tab. The icon box of the tab bar takes the same size, so the pill is not left to the box's own size. */
+const PILL_WIDTH = 72;
 const PILL_HEIGHT = 44;
+
+/** The space above and below the pills in the tab bar. */
 const BAR_PADDING = 12;
 
 const TABS = [
@@ -61,6 +64,7 @@ export default function TabsLayout() {
                 tabBarShowLabel: false,
                 tabBarStyle: [styles.bar, { height: PILL_HEIGHT + 2 * BAR_PADDING + insets.bottom }],
                 tabBarItemStyle: styles.item,
+                tabBarIconStyle: styles.icon,
                 sceneStyle: { backgroundColor: colors.page }
             }}
         >
@@ -88,10 +92,14 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         padding: 0
     },
+    icon: {
+        width: PILL_WIDTH,
+        height: PILL_HEIGHT
+    },
     pill: {
         alignItems: 'center',
         justifyContent: 'center',
-        width: 72,
+        width: PILL_WIDTH,
         height: PILL_HEIGHT,
         borderRadius: 12
     },
