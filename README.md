@@ -1,99 +1,42 @@
 # ExecutionOS
 
-ExecutionOS is a Deep Work consistency tracker built to help people execute on their plans and make consistency visible.
+A deep work consistency tracker for web and Android: **Plan → Focus → Review → Dashboard → Repeat.**
 
-**Live app:** https://executionos-mvp.netlify.app/
+I built it to solve my own problem, following plans I had already made. I designed, built, tested, and deployed it alone, end to end.
 
-**Android app:** an APK for direct install, built from `mobile/`.
+**[Web app](https://executionos-mvp.netlify.app/)** · **[Android app (APK)](https://drive.google.com/file/d/1rgllTbfCE0WINdLTngh_g_x61Eg2Elqc/view?usp=sharing)** · Source: [`mobile/`](mobile/)
 
-## Why I built it
+<img src="docs/images/dashboard.png" alt="ExecutionOS dashboard on desktop" width="100%">
 
-I built ExecutionOS to solve my own problem: consistently executing on plans I had already defined.
+<img src="docs/images/mobile.webp" alt="ExecutionOS focus timer and consistency calendar on Android" width="480">
 
-The product follows a simple flow:
+## What it does
 
-**Plan → Focus → Review → Dashboard**
-
-Each screen has one purpose so the user can focus on execution without unnecessary noise.
-
-## Features
-
-- Define a mission and target focus time
-- Focus timer based on Timestamps with pause & resume
-- Review sessions
-- Weekly statistics and session history
-- User accounts and persistent sessions
-- Automatic access-token refresh
-- Offline session queue and retry
-- Session deletion
-- Dashboard with trends, streaks, and a consistency calendar
-- A streak screen on the first session of the day, and a tab icon that shows your progress
-- Edit session missions and rename rooms
-- Co-DeepWork Rooms: work together through a link, with a ranking and hourly check-ins
-- Profile and friends: follow people, and see their streak, heatmap, and live state
-- Settings: username, password, privacy, blocked users, language, and feedback
-- Landing page, and Spanish (default) and English
-- Phone layout on the web, and an Android app with everything but the Landing, and phone alerts at the target time and at each check-in
+- A focus timer based on timestamps, so it stays correct when the tab sleeps or the app closes.
+- Session reviews, trends, streaks, and a consistency calendar.
+- Co-DeepWork Rooms to work with others through a link, and following friends to see their streaks.
+- Web (desktop and phone layout) and Android, in Spanish and English.
 
 ## Stack
 
-**Frontend:** React, TypeScript (strict), Vite, CSS  
-**Mobile:** React Native, Expo, TypeScript (strict)  
-**Backend:** Flask  
-**Database:** Turso / SQLite  
-**ORM:** SQLAlchemy  
-**Authentication:** JWT access + refresh tokens  
-**Quality:** pytest and strict pyright, Vitest and Testing Library, strict TypeScript and ESLint, run by GitHub Actions on every push  
-**Deployment:** Netlify + Render, and EAS Build for the Android APK
+| | |
+|---|---|
+| Web | React, TypeScript (strict), Vite |
+| Android | React Native, Expo, TypeScript (strict) |
+| Backend | Flask, SQLAlchemy 2.0, Turso / SQLite |
+| Deploy | Netlify, Render, EAS Build |
 
-## Architecture
+## Quality
 
-Frontend and Android app → Flask API → Turso / SQLite
+- Backend: pytest and strict pyright.
+- Web: Vitest, strict TypeScript, ESLint.
+- GitHub Actions runs all of it on every push.
+- The Android app has strict TypeScript and ESLint, but no tests yet, and CI does not run it.
 
-The frontend is deployed separately from the backend and database. The Android app uses the same API.
+## How I work
 
-The frontend is React and TypeScript in `frontend/src/`, a folder per feature.
+I use AI (Claude Code) as leverage, not as a replacement for judgment. The rules it follows are in [`AGENTS.md`](AGENTS.md), and I own the product and shipping decisions.
 
-The Android app is React Native in `mobile/src/`, with the same folders per feature.
+## Docs
 
-The backend is one Python package with a folder per feature (`auth`, `sessions`, `dashboard`, `rooms`, `social`, `account`).
-
-Both structures are explained in `docs/architecture.md`.
-
-## Version history
-
-**v0.1 — Core MVP**  
-Plan → Focus → Review.
-
-**v0.2 — Persistence & Dashboard**  
-Added backend persistence and visibility of sessions & statistics.
-
-**v0.3 — Account System**  
-Accounts, user sessions, deletion, and completed core UI.
-
-**v0.4 — Polished UI & UX**  
-Redesigned and polished the core experience.
-
-**v0.5 — Visual Dashboard & Streaks**  
-Trend charts, streaks, a consistency calendar, and a full UI redesign.
-
-**v0.6 — Co-DeepWork Rooms**  
-Shared rooms where small groups do deep work together, with server-held sessions and check-ins.
-
-**v0.6.1 — Rebuild, Spanish & Landing**  
-A React and TypeScript rewrite with tests, a landing page, and Spanish.
-
-**v0.6.2 — Polish Details**  
-A streak screen, a progress ring in the tab icon, redesigned modals, and Days Worked on the Dashboard.
-
-**v0.7 — Profile & Friends**  
-A profile with your consistency, following people and seeing them work, blocking, and a settings panel.
-
-**v0.8 — Mobile**  
-A phone layout for the web app, and an Android app with the same account and every screen but the Landing.
-
-## About the project
-
-I designed, built, debugged, and deployed ExecutionOS end to end.
-
-I used the project to learn product engineering by learning concepts when the product required them and immediately applying them to a real system.
+[Product](docs/product.md) · [Architecture](docs/architecture.md) · [Engineering standards](docs/engineering-standards.md) · [Changelog](docs/changelog.md)
