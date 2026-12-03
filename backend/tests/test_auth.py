@@ -27,7 +27,7 @@ from executionos.models import User
 PUBLIC_ENDPOINTS = {"auth.register", "auth.login", "static"}
 
 # Routes guarded by the admin key instead of a login. They answer 404 without it (see test_admin.py).
-ADMIN_KEY_ENDPOINTS = {"admin.add_session_for_user"}
+ADMIN_KEY_ENDPOINTS = {"admin.add_session_for_user", "admin.reset_user_password"}
 
 
 def test_register_creates_account_and_normalizes_names(client: FlaskClient[Response]):

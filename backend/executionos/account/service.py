@@ -1,4 +1,6 @@
 import re
+import secrets
+import string
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
@@ -23,6 +25,10 @@ USERNAME_CHANGE_INTERVAL = timedelta(days=30)
 _NEW_PASSWORD_PATTERN = re.compile(
     r"(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':\"\\|,.<>/?~`]).{12,}"
 )
+
+
+_TEMPORARY_PASSWORD_LENGTH = 20
+_TEMPORARY_PASSWORD_SYMBOLS = "@#%^&*-_=+"
 
 
 def _get_user(user_id: int) -> User:
@@ -116,3 +122,26 @@ def change_password_for_user(user_id: int, raw_current_password: object, raw_new
     db.session.commit()
 
     return user
+
+
+def generate_temporary_password() -> str:
+    """A random password that follows the password rules, with at least one character of each kind."""
+    kinds = (string.ascii_lowercase, string.ascii_uppercase, string.digits, _TEMPORARY_PASSWORD_SYMBOLS)
+    alphabet = "".join(kinds)
+    characters = [secrets.choice(kind) for kind in kinds]
+    characters += [secrets.choice(alphabet) for _ in range(_TEMPORARY_PASSWORD_LENGTH - len(characters))]
+    secrets.SystemRandom().shuffle(characters)
+
+    return "".join(characters)
+
+
+def reset_password_for_user(user_id: int) -> str:
+    """Replace the password with a random temporary one and end every session. Returns the temporary password."""
+    user = _get_user(user_id)
+    password = generate_temporary_password()
+
+    user.password_hash = cast(str, generate_password_hash(password))
+    user.token_version += 1
+    db.session.commit()
+
+    return password

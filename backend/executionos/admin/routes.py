@@ -9,6 +9,7 @@ from flask import Blueprint, current_app, jsonify, request  # type: ignore[attr-
 from sqlalchemy import select
 from werkzeug.wrappers import Response
 
+from executionos.account.service import reset_password_for_user
 from executionos.errors import error_response, server_error
 from executionos.extensions import db
 from executionos.models import User
@@ -43,12 +44,19 @@ def _is_in_the_future(raw_date: object) -> bool:
     return as_utc_aware(datetime.fromisoformat(raw_date.replace("Z", "+00:00"))) > datetime.now(UTC)
 
 
+def _find_user(data: dict[str, Any]) -> User | None:
+    username = parse_username(data.get("username"))
+    return db.session.execute(select(User).filter_by(username=username)).scalar_one_or_none()
+
+
 def admin_key_required(view: Callable[[], tuple[Any, int]]) -> Callable[[], tuple[Any, int]]:
-    """Protect an admin route. Every failure answers a plain 404, so the route does not reveal that it exists."""
+    """Protect an admin route. Without the key every failure answers a plain 404, so the route does not reveal that it exists."""
     @wraps(view)
     def guarded() -> tuple[Any, int]:
         if not _has_valid_admin_key():
             return error_response("Not found", 404)
+        if (request.content_length or 0) > MAX_BODY_BYTES:
+            return error_response("Invalid request data", 413)
         return view()
 
     return guarded
@@ -66,13 +74,8 @@ def forbid_caching(response: Response) -> Response:
 def add_session_for_user() -> tuple[Any, int]:
     """Add a finished session to a user's history, for when they missed a check-in. Needs the admin key, not their password."""
     try:
-        if (request.content_length or 0) > MAX_BODY_BYTES:
-            return error_response("Invalid request data", 413)
-
         data = read_json_object()
-        username = parse_username(data.get("username"))
-
-        user = db.session.execute(select(User).filter_by(username=username)).scalar_one_or_none()
+        user = _find_user(data)
         if user is None:
             return error_response("User not found", 404)
 
@@ -89,3 +92,22 @@ def add_session_for_user() -> tuple[Any, int]:
         return error_response("Invalid session data", 400)
     except Exception:
         return server_error("Could not add session")
+
+
+@admin_bp.route("/api/admin/reset-password", methods=["POST"])
+@admin_key_required
+def reset_user_password() -> tuple[Any, int]:
+    """Give a user who forgot their password a random temporary one, and sign them out everywhere. Needs the admin key."""
+    try:
+        user = _find_user(read_json_object())
+        if user is None:
+            return error_response("User not found", 404)
+
+        temporary_password = reset_password_for_user(user.id)
+
+        current_app.logger.warning("Admin reset the password of user %s", user.id)
+        return jsonify({"success": True, "temporary_password": temporary_password}), 200  # type: ignore
+    except ValueError:
+        return error_response("Invalid request data", 400)
+    except Exception:
+        return server_error("Could not reset password")
