@@ -127,7 +127,7 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
                         </g>
                     );
                 })}
-                {labeledPoints.map(/** Draw a vertical gridline at a labeled bucket position. */ (point) => (
+                {points.map(/** Draw a vertical gridline at every bucket position, labeled or not. */ (point) => (
                     <line key={point.bucket.bucket_start} x1={point.x} x2={point.x} y1={shape.top} y2={shape.top + plotHeight} className="dashboard-trend-gridline" />
                 ))}
                 {hoveredPoint && (
