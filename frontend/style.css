@@ -2120,7 +2120,7 @@ button {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 700 / 260;
+    aspect-ratio: 860 / 260;
 }
 
 .dashboard-trend-line {
@@ -2228,12 +2228,73 @@ button {
 }
 
 .dashboard-skeleton-chart {
-    aspect-ratio: 700 / 260;
+    aspect-ratio: 860 / 260;
     min-height: 260px;
 }
 
 .dashboard-skeleton-session {
     height: 156px;
+}
+
+/* On desktop the stats and the chart share one screen. The chart takes the height the rest of the screen leaves, so the card ends as far from the bottom as the header starts from the top. */
+@media (min-width: 951px) {
+    .dashboard-screen {
+        --dashboard-offset: clamp(16px, 1.666667vw, 40px);
+        --dashboard-summary-padding: 16px;
+        --dashboard-summary-gap: 6px;
+        --dashboard-summary-value-size: clamp(26px, 2.2vw, 34px);
+        --dashboard-summary-label-size: clamp(14px, 1.1vw, 18px);
+        --dashboard-summary-height: calc(2 * var(--dashboard-summary-padding) + var(--dashboard-summary-value-size) * 1.15 + var(--dashboard-summary-gap) + var(--dashboard-summary-label-size) * 1.25);
+        --dashboard-filter-height: clamp(36px, 2.5vw, 48px);
+        --dashboard-trend-chrome: calc(2 * 16px + var(--dashboard-filter-height) + 12px);
+        --dashboard-above-chart: calc(2 * var(--dashboard-offset) + clamp(48px, 4.166667vw, 96px) + var(--dashboard-offset) + var(--dashboard-filter-height) + 2 * 16px + var(--dashboard-summary-height) + var(--dashboard-trend-chrome));
+        --dashboard-chart-height: max(220px, calc(100vh - var(--dashboard-above-chart)));
+    }
+
+    .dashboard-screen .dashboard-content {
+        --dashboard-block-gap: 16px;
+    }
+
+    .dashboard-screen .dashboard-weekly-stats-container {
+        gap: 12px;
+    }
+
+    .dashboard-screen .dashboard-summary-card {
+        gap: var(--dashboard-summary-gap);
+        padding: var(--dashboard-summary-padding);
+        border-radius: 12px;
+    }
+
+    .dashboard-screen .dashboard-summary-value {
+        font-size: var(--dashboard-summary-value-size);
+    }
+
+    .dashboard-screen .dashboard-summary-label {
+        font-size: var(--dashboard-summary-label-size);
+    }
+
+    .dashboard-screen .dashboard-trend-section {
+        margin-bottom: 32px;
+        padding: 16px 24px;
+        gap: 12px;
+        border-radius: 20px;
+    }
+
+    .dashboard-screen .dashboard-trend-plot {
+        align-self: center;
+        width: min(100%, calc(var(--dashboard-chart-height) * 860 / 260));
+    }
+
+    .dashboard-screen .dashboard-loading {
+        gap: 16px;
+        --skeleton-summary-row-height: var(--dashboard-summary-height);
+    }
+
+    .dashboard-screen .dashboard-skeleton-chart {
+        aspect-ratio: auto;
+        min-height: 0;
+        height: calc(var(--dashboard-chart-height) + var(--dashboard-trend-chrome));
+    }
 }
 
 @keyframes dashboard-skeleton-brightness {

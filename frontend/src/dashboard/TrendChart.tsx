@@ -31,7 +31,7 @@ interface ChartShape {
 }
 
 /** The shape on wide windows. A year has room for a label under each of its months. */
-const WIDE_SHAPE: ChartShape = { width: 700, height: 260, left: 68, right: 20, top: 25, bottom: 45, maxLabels: 8, maxYearLabels: 12 };
+const WIDE_SHAPE: ChartShape = { width: 860, height: 260, left: 68, right: 20, top: 25, bottom: 45, maxLabels: 8, maxYearLabels: 12 };
 
 /** The shape on mobile: narrower, so its labels stay readable and its line has room. */
 const MOBILE_SHAPE: ChartShape = { width: 360, height: 260, left: 72, right: 18, top: 16, bottom: 40, maxLabels: 7, maxYearLabels: 6 };
