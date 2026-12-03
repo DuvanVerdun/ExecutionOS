@@ -8,7 +8,7 @@ I built it to solve my own problem, following plans I had already made. I design
 
 <img src="docs/images/dashboard.png" alt="ExecutionOS dashboard on desktop" width="100%">
 
-<img src="docs/images/mobile.webp" alt="ExecutionOS focus timer and consistency calendar on Android" width="480">
+<img src="docs/images/mobile.webp" alt="ExecutionOS plan, focus timer and consistency calendar on Android" width="720">
 
 ## What it does
 
