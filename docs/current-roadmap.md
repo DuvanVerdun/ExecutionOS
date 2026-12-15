@@ -7,9 +7,9 @@
 - It shipped Dec 1, 2026, see `docs/changelog.md`.
 - Technical design is in `docs/architecture.md`, and behavior in `docs/product.md`.
 
-## Next
+## In Progress: v0.8.1
 
-The next version is not defined yet.
+- **Edit the mission on Review**, on the web and Android, in personal and room sessions. The mission is edited in place, and the times never change.
 
 While a version is in progress, its plans live in this file. At ship, each one moves
 to the doc that owns it.
