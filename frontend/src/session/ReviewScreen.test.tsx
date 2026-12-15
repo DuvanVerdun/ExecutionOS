@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { roomSessionStore } from '../rooms/room-session-state';
 import type { RankingEntry, RoomSummary } from '../types/rooms';
 import { ReviewScreen } from './ReviewScreen';
+import { sessionStore } from './state';
 import { reviewStore } from './ui-state';
 
 const SUMMARY: RoomSummary = { total_time_seconds: 960, total_sessions: 16, members_count: 3, average_session_time_seconds: 60 };
@@ -103,5 +104,12 @@ describe('Review in a personal session', () => {
         expect(find('.wordmark')).toHaveTextContent('ExecutionOS');
         expect(find('.review-body .review-container #review-finish-btn')).toBeInstanceOf(HTMLButtonElement);
         expect(document.querySelector('.room-summary-container, #room-ranking, .room-topbar')).toBeNull();
+    });
+
+    it('locks the mission and Continue while a submission waits for the server', () => {
+        sessionStore.update({ pendingSubmission: { submissionId: 'p', date: 'd', mission: 'm', targetTimeSeconds: 1, actualTimeSeconds: 1 } });
+        render(<ReviewScreen />);
+        expect(find('#review-mission-input')).toBeDisabled();
+        expect(find('#review-continue-btn')).toBeDisabled();
     });
 });

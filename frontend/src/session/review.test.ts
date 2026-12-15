@@ -5,9 +5,9 @@ import { screenStore } from '../shared/navigation';
 import { formatLocalDate } from '../lib/dates';
 import { continueFromStreakCelebration, streakCelebrationStore } from '../streak/celebration';
 import { fakeBackendByPath, jsonBodyOf, pathOf, requestedPaths, type FakeAnswer } from '../test/network';
-import { handleContinueWork, handleFinishWork } from './review';
+import { handleContinueWork, handleFinishWork, handleMissionChange } from './review';
 import { planDraftStore, sessionStore, updateActiveSession } from './state';
-import { sessionQueue } from './storage';
+import { loadActiveSession, sessionQueue } from './storage';
 import { focusStore, reviewStore } from './ui-state';
 
 /** Answer `save-session` with the given answer and every other request with an empty success. */
@@ -172,5 +172,24 @@ describe('continuing work from Review', () => {
         sessionStore.update({ pendingSubmission: { submissionId: 'p', date: 'd', mission: 'm', targetTimeSeconds: 1, actualTimeSeconds: 1 } });
         handleContinueWork();
         expect(screenStore.get().screen).toBe('review');
+    });
+});
+
+describe('changing the mission on Review', () => {
+    it('keeps the new mission, also after a reload', () => {
+        updateActiveSession({ startTimestamp: new Date().toISOString(), pauseStartTimestamp: new Date().toISOString() });
+        reviewStore.update({ saveMessage: 'old message' });
+        handleMissionChange('  Read  ');
+        expect(sessionStore.get().active.currentMission).toBe('Read');
+        expect(reviewStore.get().saveMessage).toBe('');
+        updateActiveSession({ currentMission: '' });
+        loadActiveSession();
+        expect(sessionStore.get().active).toMatchObject({ currentMission: 'Read', actualTimeSeconds: 300 });
+    });
+
+    it('keeps the old mission and says why when the new one is empty', () => {
+        handleMissionChange('   ');
+        expect(sessionStore.get().active.currentMission).toBe('Write');
+        expect(reviewStore.get().saveMessage).toBe('Enter your mission.');
     });
 });

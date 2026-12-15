@@ -19,6 +19,7 @@ import {
     fetchRoomSession,
     fetchRoomSnapshot,
     fetchRoomSummary,
+    patchRoomSessionMission,
     postFinishRoomSession,
     postRoomSessionEvent,
     postStartRoomSession
@@ -623,6 +624,18 @@ export async function handleRoomStop(): Promise<void> {
     void loadReviewRoomRanking();
     if (pause === null) return;
     await settleRoomSessionOutcome(await pause, t('rooms.errorStop'));
+}
+
+/** Change the mission of the reviewed session: show it at once, send it, and load the ranking again, because the user's own row shows it. */
+export async function handleRoomMissionChange(mission: string): Promise<void> {
+    if (mission === roomSessionStore.get().display.currentMission) return;
+    patchRoomDisplay({ currentMission: mission });
+    const change = enqueueRoomSessionRequest(
+        /** Send the new mission. */
+        () => patchRoomSessionMission(mission)
+    );
+    void loadReviewRoomRanking();
+    await settleRoomSessionOutcome(await change, t('session.editFailed'));
 }
 
 /** Resume reviewed work: return to Focus at once and resume on the server. */

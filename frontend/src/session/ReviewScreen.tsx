@@ -6,7 +6,8 @@ import { RoomRanking } from '../rooms/RoomRanking';
 import { RoomSummaryCards } from '../rooms/RoomSummaryCards';
 import { ProgressRing } from '../shared/ProgressRing';
 import { Screen } from '../shared/Screen';
-import { handleContinueWork, handleFinishWork } from './review';
+import { handleContinueWork, handleFinishWork, handleMissionChange } from './review';
+import { ReviewMission } from './ReviewMission';
 import { sessionStore } from './state';
 import { reviewStore, type FinishLabel } from './ui-state';
 
@@ -17,6 +18,8 @@ function ReviewCard({ className }: { className: string }) {
     const room = useStore(roomSessionStore);
     const { saveMessage, finishLabel } = useStore(reviewStore);
     const session = room.active ? room.display : personal;
+    const isSaving = isFinishing || room.isBusy;
+    const isLocked = isSaving || pendingSubmission !== null;
     const status = session.completionStatus === 'completed' ? t('review.completed') : t('review.partial');
     const finishTexts: Record<FinishLabel, string> = {
         'Finish': t('review.finish'),
@@ -28,7 +31,7 @@ function ReviewCard({ className }: { className: string }) {
     return (
         <div className={className}>
             <div className="review-display-container">
-                <p id="review-mission-display">{session.currentMission}</p>
+                <ReviewMission mission={session.currentMission} disabled={isLocked} onChange={handleMissionChange} />
                 <p id="review-target-time-display">{t('review.target', { time: formatDurationHoursMinutesSeconds(session.targetTimeSeconds) })}</p>
             </div>
             <div className="review-summary">
@@ -54,7 +57,7 @@ function ReviewCard({ className }: { className: string }) {
                 <button
                     id="review-continue-btn"
                     className={session.percentageCompleted >= 100 ? 'normal-button' : 'cta-button'}
-                    disabled={isFinishing || pendingSubmission !== null || room.isBusy}
+                    disabled={isLocked}
                     onClick={handleContinueWork}
                 >
                     {t('review.continue')}
@@ -62,7 +65,7 @@ function ReviewCard({ className }: { className: string }) {
                 <button
                     id="review-finish-btn"
                     className={session.percentageCompleted >= 100 ? 'reward-button is-glowing' : 'reward-button'}
-                    disabled={isFinishing || room.isBusy}
+                    disabled={isSaving}
                     onClick={() => { void handleFinishWork(); }}
                 >
                     {finishTexts[finishLabel]}

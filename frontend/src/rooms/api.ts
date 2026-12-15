@@ -87,6 +87,11 @@ export function postStartRoomSession(roomId: number, mission: string, targetTime
     return roomFetch<RoomSessionResult>('room-session', 'POST', { roomId, mission, targetTimeSeconds }, 'room');
 }
 
+/** Request a new mission for the user's room session. The times of the session never change. */
+export function patchRoomSessionMission(mission: string): Promise<RoomSessionResult> {
+    return roomFetch<RoomSessionResult>('room-session', 'PATCH', { mission }, 'review');
+}
+
 /** Send a room session event: pause, resume, checkin, or heartbeat. Pause and check-in carry the seconds the client counted. */
 export function postRoomSessionEvent(
     event: 'pause' | 'resume' | 'checkin' | 'heartbeat',
