@@ -129,7 +129,7 @@ describe('the username form', () => {
     });
 
     it('saves a new username, and then says when it can change again', async () => {
-        const account: Account = { username: 'new', is_private: false, username_next_change_at: '2026-12-15T12:00:00.000' };
+        const account: Account = { username: 'new', is_private: false, username_next_change_at: '2099-12-15T12:00:00.000' };
         const fake = backend({ 'PATCH account/username': { status: 200, body: { success: true, account } }, 'GET users/new': { status: 500 } });
         showSettings();
         render(<ProfileScreen />);

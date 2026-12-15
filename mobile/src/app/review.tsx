@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Button } from '@/components/Button';
+import { ReviewMission } from '@/components/ReviewMission';
 import { useBlockBackButton } from '@/hooks/useBlockBackButton';
 import { useT } from '@/i18n/i18n';
 import { formatDurationHoursMinutesSeconds } from '@/lib/durations';
@@ -13,7 +14,7 @@ import { roomSessionStore } from '@/rooms/room-session-state';
 import { RoomRanking } from '@/rooms/RoomRanking';
 import { RoomSummaryCards } from '@/rooms/RoomSummaryCards';
 import { streakCelebrationStore } from '@/streak/celebration';
-import { handleContinueWork, handleFinishWork, showFinishMessage } from '@/session/review';
+import { handleContinueWork, handleFinishWork, handleMissionChange, showFinishMessage } from '@/session/review';
 import { reviewStore, sessionStore, type FinishLabel } from '@/session/state';
 import type { DisplaySession } from '@/types/session';
 import { colors, fonts } from '@/theme';
@@ -28,12 +29,13 @@ interface SavingView {
 }
 
 /** Draw the card that reviews the session: its mission, the time worked, and the Continue and Finish buttons. The button that moves the session forward is filled: Continue until the target is reached, then Finish. */
-function ReviewCard({ session, onContinue, onFinish, isContinueDisabled, isFinishDisabled }: {
+function ReviewCard({ session, onContinue, onFinish, isLocked, isSaving }: {
     session: DisplaySession;
     onContinue: () => void;
     onFinish: () => void;
-    isContinueDisabled: boolean;
-    isFinishDisabled: boolean;
+    /** The session cannot change: it is being saved, or a save waits for the server. */
+    isLocked: boolean;
+    isSaving: boolean;
 }) {
     const t = useT();
     const { saveMessage, finishLabel } = useStore(reviewStore);
@@ -48,7 +50,7 @@ function ReviewCard({ session, onContinue, onFinish, isContinueDisabled, isFinis
     return (
         <View style={styles.card}>
             <View style={styles.header}>
-                <Text style={styles.mission}>{session.currentMission}</Text>
+                <ReviewMission isDisabled={isLocked} mission={session.currentMission} onChange={handleMissionChange} />
                 <Text style={styles.target}>{t('review.target', { time: formatDurationHoursMinutesSeconds(session.targetTimeSeconds) })}</Text>
             </View>
             <View style={styles.tiles}>
@@ -75,10 +77,10 @@ function ReviewCard({ session, onContinue, onFinish, isContinueDisabled, isFinis
             </View>
             <View style={styles.buttons}>
                 <View style={styles.button}>
-                    <Button disabled={isContinueDisabled} label={t('review.continue')} tone={isTargetReached ? 'quiet' : 'cta'} onPress={onContinue} />
+                    <Button disabled={isLocked} label={t('review.continue')} tone={isTargetReached ? 'quiet' : 'cta'} onPress={onContinue} />
                 </View>
                 <View style={styles.button}>
-                    <Button disabled={isFinishDisabled} label={finishTexts[finishLabel]} tone={isTargetReached ? 'reward' : 'rewardOutline'} onPress={onFinish} />
+                    <Button disabled={isSaving} label={finishTexts[finishLabel]} tone={isTargetReached ? 'reward' : 'rewardOutline'} onPress={onFinish} />
                 </View>
             </View>
             {saveMessage !== '' && <Text style={styles.saveMessage}>{saveMessage}</Text>}
@@ -95,6 +97,7 @@ export default function ReviewScreen() {
     const [saving, setSaving] = useState<SavingView | null>(null);
     const session = saving?.session ?? (room.active ? room.display : personal);
     const roomName = saving?.roomName ?? room.roomName;
+    const isSaving = isFinishing || room.isBusy;
     const isRoomReview = saving?.isRoom ?? room.active;
     useBlockBackButton();
 
@@ -135,8 +138,8 @@ export default function ReviewScreen() {
 
     const card = (
         <ReviewCard
-            isContinueDisabled={isFinishing || pendingSubmission !== null || room.isBusy}
-            isFinishDisabled={isFinishing || room.isBusy}
+            isLocked={isSaving || pendingSubmission !== null}
+            isSaving={isSaving}
             session={session}
             onContinue={handleContinue}
             onFinish={() => { void handleFinish(); }}
@@ -145,16 +148,18 @@ export default function ReviewScreen() {
 
     return (
         <SafeAreaView style={styles.screen}>
-            <ScrollView contentContainerStyle={styles.content}>
-                {isRoomReview ? (
-                    <View style={styles.room}>
-                        <Text style={styles.roomName}>{roomName}</Text>
-                        <RoomSummaryCards summary={roomSummary} />
-                        {card}
-                        <RoomRanking ranking={roomRanking?.entries ?? []} receivedAt={roomRanking?.receivedAt} />
-                    </View>
-                ) : card}
-            </ScrollView>
+            <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+                <ScrollView contentContainerStyle={styles.content}>
+                    {isRoomReview ? (
+                        <View style={styles.room}>
+                            <Text style={styles.roomName}>{roomName}</Text>
+                            <RoomSummaryCards summary={roomSummary} />
+                            {card}
+                            <RoomRanking ranking={roomRanking?.entries ?? []} receivedAt={roomRanking?.receivedAt} />
+                        </View>
+                    ) : card}
+                </ScrollView>
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 }
@@ -187,13 +192,6 @@ const styles = StyleSheet.create({
     header: {
         alignItems: 'center',
         gap: 8
-    },
-    mission: {
-        color: colors.white,
-        fontFamily: fonts.semibold,
-        fontSize: 24,
-        lineHeight: 30,
-        textAlign: 'center'
     },
     target: {
         color: colors.text,

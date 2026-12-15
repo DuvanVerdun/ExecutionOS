@@ -1332,24 +1332,89 @@ button {
     gap: 8px;
 }
 
-#review-mission-display,
-#review-target-time-display {
-    text-align: center;
+/* The side columns keep the mission centered. A long mission takes their space, and wraps when only the pencil is left. */
+.review-mission {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) minmax(min-content, 1fr);
+    align-items: center;
     width: 100%;
-    color: var(--color-text);
-}
-
-#review-mission-display {
     font-size: clamp(18px, calc(4vh - 8px), 30px);
     font-weight: 600;
     line-height: 1.3;
     color: var(--color-white);
+}
+
+/* A text box does not grow with its text. This one fills a cell that has the size of a hidden copy of the text. */
+.review-mission-field {
+    display: grid;
+    grid-column: 2;
+}
+
+.review-mission-field::after {
+    content: attr(data-mission) ' ';
+    visibility: hidden;
+}
+
+.review-mission-field::after,
+#review-mission-input {
+    box-sizing: border-box;
+    grid-area: 1 / 1;
+    padding: .15em .5em;
+    border: 1px solid transparent;
+    border-radius: .4em;
+    font: inherit;
+    text-align: center;
     text-wrap: balance;
-    max-width: 100%;
+    white-space-collapse: preserve;
     overflow-wrap: anywhere;
 }
 
+#review-mission-input {
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    outline: none;
+    background: none;
+    color: inherit;
+    resize: none;
+    transition: border-color .1s ease-in;
+}
+
+.review-mission:has(:hover) #review-mission-input:enabled:not(:focus) {
+    border-color: var(--color-border);
+}
+
+#review-mission-input:focus {
+    border-color: var(--color-text);
+}
+
+.review-mission-pencil {
+    display: flex;
+    justify-self: start;
+    padding: .25em;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.review-mission-pencil svg {
+    width: .7em;
+    height: .7em;
+}
+
+#review-mission-input:disabled,
+.review-mission:has(:disabled) .review-mission-pencil {
+    cursor: not-allowed;
+}
+
+.review-mission:has(:disabled) .review-mission-pencil {
+    opacity: .5;
+}
+
 #review-target-time-display {
+    text-align: center;
+    width: 100%;
+    color: var(--color-text);
     font-size: clamp(18px, 2.8vh, 26px);
     line-height: 1.3;
 }
@@ -3423,7 +3488,7 @@ body[data-screen="room"] .floating-message {
 }
 
 /* The review card is the Plan card of the Room screen. These are the sizes of the review, written in the unit of that card. */
-.room-review-card #review-mission-display {
+.room-review-card .review-mission {
     font-size: calc(30 * var(--rooms-size-unit));
 }
 

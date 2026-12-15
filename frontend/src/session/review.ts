@@ -3,14 +3,15 @@ import { loadDashboard, resetDashboardData } from '../dashboard/dashboard';
 import { t } from '../i18n/i18n';
 import { errorStatus } from '../lib/errors';
 import { waitForMinimumFeedback } from '../lib/timing';
-import { handleRoomContinue, handleRoomFinish } from '../rooms/room-session';
+import { handleRoomContinue, handleRoomFinish, handleRoomMissionChange } from '../rooms/room-session';
 import { roomSessionStore } from '../rooms/room-session-state';
 import { setFloatingMessage } from '../shared/floating-message';
 import { navigateTo } from '../shared/navigation';
 import { loadStreakCelebration, showStreakCelebration } from '../streak/celebration';
 import type { ScreenName } from '../types/screens';
 import { postSession } from './api';
-import { planDraftStore, sessionStore } from './state';
+import { getMissionError } from './plan';
+import { planDraftStore, sessionStore, updateActiveSession } from './state';
 import { clearActiveSession, saveActiveSession, sessionQueue } from './storage';
 import { resetSessionState, resumeSession } from './timer';
 import { focusStore, reviewStore } from './ui-state';
@@ -27,6 +28,24 @@ export function handleContinueWork(): void {
     navigateTo('focus', 'review');
     focusStore.set({ pauseLabel: 'Pause' });
     resumeSession();
+}
+
+/** Change the mission of the reviewed session. An invalid mission changes nothing, and the problem shows under the buttons. */
+export function handleMissionChange(value: string): void {
+    const problem = getMissionError(value);
+    reviewStore.update({ saveMessage: problem });
+    if (problem) return;
+    const mission = value.trim();
+    if (roomSessionStore.get().active) {
+        void handleRoomMissionChange(mission);
+        return;
+    }
+    updateActiveSession({ currentMission: mission });
+    try {
+        saveActiveSession(sessionStore.get().active);
+    } catch (error) {
+        console.error('Could not persist the active session:', error);
+    }
 }
 
 /** Clear completed work state and reset mission controls. */

@@ -6,10 +6,13 @@ import { t } from '@/i18n/i18n';
 import { errorStatus } from '@/lib/errors';
 import { waitForMinimumFeedback } from '@/lib/timing';
 import { showMessage } from '@/message';
+import { handleRoomMissionChange } from '@/rooms/room-session';
+import { roomSessionStore } from '@/rooms/room-session-state';
 import { loadStreakCelebration, showStreakCelebration } from '@/streak/celebration';
 import { loadStreak } from '@/streak/streak';
 import { postSession } from './api';
-import { planDraftStore, reviewStore, sessionStore } from './state';
+import { getMissionError } from './plan';
+import { planDraftStore, reviewStore, sessionStore, updateActiveSession } from './state';
 import { clearActiveSession, saveActiveSession, sessionQueue } from './storage';
 import { resetSessionState, resumeSession } from './timer';
 
@@ -20,6 +23,20 @@ export function handleContinueWork(): boolean {
     reviewStore.update({ saveMessage: '' });
     resumeSession();
     return true;
+}
+
+/** Change the mission of the reviewed session. An invalid mission changes nothing, and the problem shows under the buttons. */
+export function handleMissionChange(value: string): void {
+    const problem = getMissionError(value);
+    reviewStore.update({ saveMessage: problem });
+    if (problem) return;
+    const mission = value.trim();
+    if (roomSessionStore.get().active) {
+        void handleRoomMissionChange(mission);
+        return;
+    }
+    updateActiveSession({ currentMission: mission });
+    void saveActiveSession(sessionStore.get().active);
 }
 
 /** Clear completed work state and reset mission controls. */

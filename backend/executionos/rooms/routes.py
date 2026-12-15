@@ -22,6 +22,7 @@ from executionos.rooms.service import (
     set_show_missions_for_user,
 )
 from executionos.rooms.session_service import (
+    change_room_session_mission_for_user,
     checkin_room_session_for_user,
     finalize_overdue_for_rooms,
     finalize_overdue_for_user_rooms,
@@ -219,6 +220,17 @@ def start_room_session() -> tuple[Any, int]:
             data.get("targetTimeSeconds"),
         )
         return jsonify(envelope), 201  # type: ignore
+    except Exception as error:
+        return room_error_response(error)
+
+@rooms_bp.route("/api/room-session", methods=["PATCH"])
+@jwt_required()
+def change_room_session_mission() -> tuple[Any, int]:
+    """Change the mission of the user's room session."""
+    user_id = int(get_jwt_identity())
+    try:
+        data = read_json_object()
+        return jsonify(change_room_session_mission_for_user(user_id, data.get("mission"))), 200  # type: ignore
     except Exception as error:
         return room_error_response(error)
 

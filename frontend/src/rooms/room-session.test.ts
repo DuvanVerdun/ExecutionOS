@@ -12,6 +12,7 @@ import {
     handleCheckinConfirm,
     handleRoomContinue,
     handleRoomFinish,
+    handleRoomMissionChange,
     handleRoomPauseResume,
     handleRoomStop,
     handleRoomTabVisible,
@@ -33,7 +34,7 @@ function serverTime(ms: number): string {
  * What the fake server believes about the session. Its own moments are far from this device's clock on purpose,
  * to prove that the device ignores them.
  */
-const server = { state: 'running' as 'running' | 'paused', mark: 1, actualSeconds: 0, acceptCheckin: true, roomLoads: true, firstSessionOfDay: false };
+const server = { state: 'running' as 'running' | 'paused', mark: 1, actualSeconds: 0, mission: 'Write', acceptCheckin: true, roomLoads: true, firstSessionOfDay: false };
 
 /** Make the envelope that every room session route answers with. */
 function envelope(): Omit<RoomSessionEnvelope, 'status'> {
@@ -46,7 +47,7 @@ function envelope(): Omit<RoomSessionEnvelope, 'status'> {
             submission_id: '11111111-1111-4111-8111-111111111111',
             room_id: 3,
             room_name: 'Team',
-            mission: 'Write',
+            mission: server.mission,
             target_time_seconds: 7200,
             started_at: serverTime(NOW - 99_000_000),
             paused_at: server.state === 'paused' ? serverTime(NOW - 98_000_000) : null,
@@ -135,7 +136,7 @@ beforeEach(() => {
     vi.setSystemTime(NOW);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     screenStore.set({ screen: 'room' });
-    Object.assign(server, { state: 'running', mark: 1, actualSeconds: 0, acceptCheckin: true, roomLoads: true, firstSessionOfDay: false });
+    Object.assign(server, { state: 'running', mark: 1, actualSeconds: 0, mission: 'Write', acceptCheckin: true, roomLoads: true, firstSessionOfDay: false });
 });
 
 afterEach(() => {
@@ -356,6 +357,40 @@ describe('stop, continue and finish', () => {
         expect(bodiesOf(fake, 'room-session/finish')).toEqual([{ submissionId: '11111111-1111-4111-8111-111111111111', actualSeconds: 12 }]);
         expect(roomSessionStore.get().active).toBe(false);
         expect(getCurrentScreenName()).toBe('room');
+    });
+
+    it('shows a new mission at once, and sends it before Finish', async () => {
+        const fake = startFakeServer();
+        await startSession();
+        await handleRoomStop();
+        server.mission = 'Read';
+        const change = handleRoomMissionChange('Read');
+        expect(roomSessionStore.get().display.currentMission).toBe('Read');
+        const finish = handleRoomFinish();
+        await vi.advanceTimersByTimeAsync(3000);
+        await Promise.all([change, finish]);
+        const calls = fake.mock.calls.map(/** Read the method and the path of one request. */ ([url, init]) => `${init?.method} ${pathOf(url)}`);
+        expect(calls).toContain('PATCH room-session');
+        expect(calls.indexOf('POST room-session/finish')).toBeGreaterThan(calls.indexOf('PATCH room-session'));
+    });
+
+    it('goes back to the mission of the server when the change is not accepted', async () => {
+        startFakeServer();
+        await startSession();
+        await handleRoomStop();
+        fakeBackendByPath(/** Reject the change, and answer the rest. */ (_, init) => (
+            init?.method === 'PATCH' ? { status: 400, body: { success: false, error: 'Bad' } } : { status: 200, body: envelope() }
+        ));
+        await handleRoomMissionChange('Read');
+        expect(roomSessionStore.get().display.currentMission).toBe('Write');
+        expect(floatingMessageStore.get().message).toBe('Couldn’t save the mission. Try again.');
+    });
+
+    it('sends nothing when the mission is the same', async () => {
+        const fake = startFakeServer();
+        await startSession();
+        await handleRoomMissionChange('Write');
+        expect(fake.mock.calls.some(/** Find a change of the mission. */ ([, init]) => init?.method === 'PATCH')).toBe(false);
     });
 
     it('shows the streak screen after the first session of the day, and opens the room when the user continues', async () => {
