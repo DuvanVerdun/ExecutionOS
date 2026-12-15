@@ -43,6 +43,46 @@ def test_start_pause_finish_saves_the_session_in_both_places(app: Flask):
     assert [session["mission"] for session in in_room] == ["write tests"]
 
 
+def test_a_new_mission_shows_in_the_ranking_and_is_the_one_that_is_saved(app: Flask):
+    ana = make_account(app, "ana")
+    bob = make_account(app, "bob")
+    room = create_room(ana)
+    join_room(bob, room)
+    submission_id = body(start_room_session(ana, room["id"], "old"))["session"]["submission_id"]
+    start_room_session(bob, room["id"], "bob's own")
+    call(ana, "POST", "/api/room-session/pause", {"workedSeconds": 8})
+
+    changed = body(call(ana, "PATCH", "/api/room-session", {"mission": "  new  "}))
+    ranking = body(call(bob, "GET", f"/api/rooms/{room['id']}"))["ranking"]
+    call(ana, "POST", "/api/room-session/finish", {"submissionId": submission_id, "actualSeconds": 8})
+
+    assert changed["session"]["mission"] == "new"
+    assert changed["session"]["state"] == "paused"
+    assert changed["session"]["actual_time_seconds"] == 8
+    assert {member["username"]: member["session"]["mission"] for member in ranking} == {"ana": "new", "bob": "bob's own"}
+    assert [session["mission"] for session in list_sessions(ana)] == ["new"]
+
+
+@pytest.mark.parametrize("mission", ["   ", "x" * 201, None], ids=["empty", "too long", "missing"])
+def test_an_invalid_mission_does_not_change_the_session(app: Flask, mission: str | None):
+    ana = make_account(app, "ana")
+    start_room_session(ana, create_room(ana)["id"], "old")
+
+    result = call(ana, "PATCH", "/api/room-session", {"mission": mission})
+
+    assert result.status_code == 400
+    assert body(call(ana, "GET", "/api/room-session"))["session"]["mission"] == "old"
+
+
+def test_changing_the_mission_without_a_session_reports_that_none_is_running(app: Flask):
+    ana = make_account(app, "ana")
+
+    result = call(ana, "PATCH", "/api/room-session", {"mission": "new"})
+
+    assert result.status_code == 200
+    assert body(result)["active"] is False
+
+
 def test_a_user_can_have_only_one_running_session(app: Flask):
     ana = make_account(app, "ana")
     first_room = create_room(ana, "First")

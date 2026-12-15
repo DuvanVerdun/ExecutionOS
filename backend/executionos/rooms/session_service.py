@@ -401,6 +401,18 @@ def resume_room_session_for_user(user_id: int) -> dict[str, Any]:
     return _respond(user_id, loaded, now, consume_notice=False)
 
 
+def change_room_session_mission_for_user(user_id: int, raw_mission: object) -> dict[str, Any]:
+    """Change the mission of the running or paused session. The times never change."""
+    mission = parse_mission(raw_mission)
+    now, loaded = _begin(user_id)
+
+    if loaded is None:
+        return _respond(user_id, None, now)
+
+    loaded[0].mission = mission
+    return _respond(user_id, loaded, now, consume_notice=False)
+
+
 def checkin_room_session_for_user(user_id: int, raw_worked_seconds: object = None) -> dict[str, Any]:
     reported_seconds = _parse_reported_seconds(raw_worked_seconds)
     now, loaded = _begin(user_id)
