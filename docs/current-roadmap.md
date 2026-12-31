@@ -12,7 +12,6 @@
 
 - Test the web app and the Android app (Expo Go).
 - Merge into `main`, which deploys the web app. Then build the APK and update its link in `README.md`.
-- Before merging, check that no session was recorded after the backup of Dec 31, 2026.
 
 ## Leftovers
 
