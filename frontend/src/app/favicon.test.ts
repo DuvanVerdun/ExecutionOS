@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { roomSessionStore } from '../rooms/room-session-state';
 import { sessionStore, updateActiveSession } from '../session/state';
 import { startFaviconSync } from './favicon';
 
@@ -45,18 +44,6 @@ describe('the icon of the tab', () => {
         expect(hasPauseBars()).toBe(true);
         updateActiveSession({ isTimerRunning: true });
         expect(hasPauseBars()).toBe(false);
-    });
-
-    it('shows the progress of a room session, ahead of a personal one', () => {
-        updateActiveSession({ startTimestamp: new Date().toISOString(), percentageCompleted: 40 });
-        roomSessionStore.update({ active: true, display: { ...roomSessionStore.get().display, percentageCompleted: 25 } });
-        expect(whiteOfIcon()).toBe('25');
-        expect(hasPauseBars()).toBe(false);
-    });
-
-    it('shows the pause icon while a room session is paused', () => {
-        roomSessionStore.update({ active: true, isPaused: true });
-        expect(hasPauseBars()).toBe(true);
     });
 
     it('goes back to the whole teal ring when the session ends', () => {

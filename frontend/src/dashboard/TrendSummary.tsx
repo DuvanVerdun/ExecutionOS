@@ -17,7 +17,7 @@ export function TrendSummary({ bucket, period, metric }: TrendSummaryProps) {
     const focused = t('session.focused', { time: formatDurationHoursMinutes(bucket.total_time_seconds) });
     let detail: string;
     if (bucket.is_rest_day) {
-        detail = t('landing.tip.rest');
+        detail = t('streak.tip.rest');
     } else if (metric === 'time') {
         detail = bucket.total_sessions > 0 ? `${sessions} · ${focused}` : focused;
     } else if (metric === 'completion') {

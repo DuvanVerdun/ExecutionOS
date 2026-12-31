@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProgressRing } from '@/components/ProgressRing';
@@ -9,10 +9,6 @@ import { useBlockBackButton } from '@/hooks/useBlockBackButton';
 import { useT } from '@/i18n/i18n';
 import { formatDurationHoursMinutesSeconds } from '@/lib/durations';
 import { useStore } from '@/lib/store';
-import { handleRoomContinue, handleRoomFinish } from '@/rooms/room-session';
-import { roomSessionStore } from '@/rooms/room-session-state';
-import { RoomRanking } from '@/rooms/RoomRanking';
-import { RoomSummaryCards } from '@/rooms/RoomSummaryCards';
 import { streakCelebrationStore } from '@/streak/celebration';
 import { handleContinueWork, handleFinishWork, handleMissionChange, showFinishMessage } from '@/session/review';
 import { reviewStore, sessionStore, type FinishLabel } from '@/session/state';
@@ -20,13 +16,6 @@ import type { DisplaySession } from '@/types/session';
 import { colors, fonts } from '@/theme';
 
 const RING_SIZE = 72;
-
-/** What the Review screen shows of a session that is being saved, kept while the saved work is cleared. */
-interface SavingView {
-    session: DisplaySession;
-    isRoom: boolean;
-    roomName: string;
-}
 
 /** Draw the card that reviews the session: its mission, the time worked, and the Continue and Finish buttons. The button that moves the session forward is filled: Continue until the target is reached, then Finish. */
 function ReviewCard({ session, onContinue, onFinish, isLocked, isSaving }: {
@@ -88,44 +77,25 @@ function ReviewCard({ session, onContinue, onFinish, isLocked, isSaving }: {
     );
 }
 
-/** Draw the Review screen: what the session came to, and the buttons that continue it or finish it. A room session also shows the room. */
+/** Draw the Review screen: what the session came to, and the buttons that continue it or finish it. */
 export default function ReviewScreen() {
     const router = useRouter();
-    const { active: personal, isFinishing, pendingSubmission } = useStore(sessionStore);
-    const room = useStore(roomSessionStore);
-    const { roomSummary, roomRanking } = useStore(reviewStore);
-    const [saving, setSaving] = useState<SavingView | null>(null);
-    const session = saving?.session ?? (room.active ? room.display : personal);
-    const roomName = saving?.roomName ?? room.roomName;
-    const isSaving = isFinishing || room.isBusy;
-    const isRoomReview = saving?.isRoom ?? room.active;
+    const { active, isFinishing, pendingSubmission } = useStore(sessionStore);
+    const [savingSession, setSavingSession] = useState<DisplaySession | null>(null);
     useBlockBackButton();
-
-    useEffect(() => {
-        if (room.active && !room.isPaused) router.replace('/focus');
-    }, [room.active, room.isPaused, router]);
 
     /** Put the work back on the timer and open Focus. */
     function handleContinue(): void {
-        if (room.active) {
-            void handleRoomContinue();
-            return;
-        }
         if (!handleContinueWork()) return;
         router.replace('/focus');
     }
 
     /** Save the session. Then celebrate the streak if it grew, and otherwise open the Dashboard. The card keeps the numbers of the session while the saved work is cleared. */
     async function handleFinish(): Promise<void> {
-        setSaving({ session, isRoom: room.active, roomName });
-        if (room.active) {
-            await handleRoomFinish();
-            setSaving(null);
-            return;
-        }
+        setSavingSession(active);
         const outcome = await handleFinishWork();
         if (outcome === 'failed') {
-            setSaving(null);
+            setSavingSession(null);
             return;
         }
         if (streakCelebrationStore.get().celebration !== null) {
@@ -136,28 +106,17 @@ export default function ReviewScreen() {
         showFinishMessage(outcome);
     }
 
-    const card = (
-        <ReviewCard
-            isLocked={isSaving || pendingSubmission !== null}
-            isSaving={isSaving}
-            session={session}
-            onContinue={handleContinue}
-            onFinish={() => { void handleFinish(); }}
-        />
-    );
-
     return (
         <SafeAreaView style={styles.screen}>
             <KeyboardAvoidingView behavior="padding" style={styles.screen}>
                 <ScrollView contentContainerStyle={styles.content}>
-                    {isRoomReview ? (
-                        <View style={styles.room}>
-                            <Text style={styles.roomName}>{roomName}</Text>
-                            <RoomSummaryCards summary={roomSummary} />
-                            {card}
-                            <RoomRanking ranking={roomRanking?.entries ?? []} receivedAt={roomRanking?.receivedAt} />
-                        </View>
-                    ) : card}
+                    <ReviewCard
+                        isLocked={isFinishing || pendingSubmission !== null}
+                        isSaving={isFinishing}
+                        session={savingSession ?? active}
+                        onContinue={handleContinue}
+                        onFinish={() => { void handleFinish(); }}
+                    />
                 </ScrollView>
             </KeyboardAvoidingView>
         </SafeAreaView>
@@ -173,15 +132,6 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         justifyContent: 'center',
         padding: 16
-    },
-    room: {
-        gap: 16
-    },
-    roomName: {
-        color: colors.white,
-        fontFamily: fonts.bold,
-        fontSize: 24,
-        textAlign: 'center'
     },
     card: {
         gap: 24,

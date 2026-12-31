@@ -1,18 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { at } from './arrays';
-import { errorStatus, StatusError } from './errors';
+import { errorCode } from './errors';
 
-describe('errorStatus', () => {
-    it('reads the status of a StatusError', () => {
-        expect(errorStatus(new StatusError('nope', 404))).toBe(404);
+describe('errorCode', () => {
+    it('reads the code of a Firebase error', () => {
+        expect(errorCode(Object.assign(new Error('nope'), { code: 'permission-denied' }))).toBe('permission-denied');
     });
 
-    it.each([new Error('plain'), 'text', null, undefined, { status: 500 }])('has no status for %j', (value) => {
-        expect(errorStatus(value)).toBeUndefined();
-    });
-
-    it('keeps the message', () => {
-        expect(new StatusError('Unauthorized', 401).message).toBe('Unauthorized');
+    it.each([new Error('plain'), 'text', null, undefined])('has no code for %j', (value) => {
+        expect(errorCode(value)).toBeUndefined();
     });
 });
 

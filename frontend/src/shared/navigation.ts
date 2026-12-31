@@ -6,23 +6,19 @@ type SwitchHook = (nextScreen: ScreenName, currentScreen: ScreenName) => void;
 
 /** How each screen is laid out when it shows. */
 export const SCREEN_DISPLAY: Record<ScreenName, string> = {
-    loading: 'flex', landing: 'block', register: 'grid', login: 'grid',
-    plan: 'flex', focus: 'flex', review: 'grid', streak: 'flex', dashboard: 'flex', rooms: 'flex', room: 'flex', profile: 'flex'
+    loading: 'flex', register: 'grid', login: 'grid',
+    plan: 'flex', focus: 'flex', review: 'grid', streak: 'flex', dashboard: 'flex'
 };
 
 const ALLOWED_SCREEN_TRANSITIONS: Record<ScreenName, readonly ScreenName[]> = {
     loading: ['register', 'login'],
-    landing: ['loading', 'login', 'register', 'plan', 'dashboard', 'rooms', 'profile'],
-    register: ['loading', 'landing', 'login'],
-    login: ['landing', 'register', 'plan', 'focus', 'review', 'streak', 'dashboard', 'rooms', 'room', 'profile'],
-    plan: ['loading', 'register', 'login', 'dashboard', 'rooms', 'profile'],
-    focus: ['loading', 'login', 'register', 'plan', 'review', 'room'],
+    register: ['loading', 'login'],
+    login: ['loading', 'register', 'plan', 'focus', 'review', 'streak', 'dashboard'],
+    plan: ['loading', 'register', 'login', 'dashboard'],
+    focus: ['loading', 'login', 'register', 'plan', 'review'],
     review: ['loading', 'login', 'register', 'focus'],
     streak: ['review'],
-    dashboard: ['loading', 'register', 'login', 'plan', 'review', 'streak', 'rooms', 'profile'],
-    rooms: ['loading', 'register', 'login', 'plan', 'dashboard', 'room', 'profile'],
-    room: ['loading', 'register', 'login', 'rooms', 'review', 'focus', 'streak'],
-    profile: ['loading', 'login', 'plan', 'dashboard', 'rooms']
+    dashboard: ['loading', 'register', 'login', 'plan', 'review', 'streak']
 };
 
 /** The screen that shows now. */

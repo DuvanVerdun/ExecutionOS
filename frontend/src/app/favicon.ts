@@ -1,5 +1,4 @@
 import { ringFaviconUrl } from '../lib/favicon';
-import { roomSessionStore } from '../rooms/room-session-state';
 import { sessionStore } from '../session/state';
 
 /** How far the user's session is, in percent of its target, and whether it is paused. Review counts as paused. */
@@ -10,8 +9,6 @@ interface Progress {
 
 /** Return the progress of the user's session, or null when they are not in a session. */
 function currentProgress(): Progress | null {
-    const room = roomSessionStore.get();
-    if (room.active) return { percentage: room.display.percentageCompleted, isPaused: room.isPaused };
     const personal = sessionStore.get().active;
     return personal.startTimestamp === '' ? null : { percentage: personal.percentageCompleted, isPaused: !personal.isTimerRunning };
 }
@@ -47,5 +44,4 @@ export function startFaviconSync(): void {
     }
 
     sessionStore.subscribe(update);
-    roomSessionStore.subscribe(update);
 }

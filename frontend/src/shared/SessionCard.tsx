@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { useT } from '../i18n/i18n';
 import { formatDurationHoursMinutes } from '../lib/durations';
 import { deleteSession } from '../session/api';
-import type { ScreenName } from '../types/screens';
 import type { HistorySession } from '../types/session';
 import { confirmAction } from './confirm';
 import { EditMissionModal } from './EditMissionModal';
@@ -68,36 +67,34 @@ export function SessionRow({ mission, isMissionMuted = false, author, session, m
 }
 
 interface SessionMenuProps {
-    sessionId: number;
+    sessionId: string;
     /** The mission that the session has now. */
     mission: string;
-    /** The screen the card is on. Editing and deleting need it, in case the sign-in is lost. */
-    screen: ScreenName;
     isOpen: boolean;
     onToggle: () => void;
-    /** Show the new mission on the card, after the server saved it. */
+    /** Show the new mission on the card, after it is saved. */
     onMissionChanged: (mission: string) => void;
     /** Reload the data that shows the session, after it is deleted. */
     reload: () => Promise<void>;
 }
 
 /** Draw the menu icon of a session and its menu with the Edit Mission and Delete buttons. */
-export function SessionMenu({ sessionId, mission, screen, isOpen, onToggle, onMissionChanged, reload }: SessionMenuProps) {
+export function SessionMenu({ sessionId, mission, isOpen, onToggle, onMissionChanged, reload }: SessionMenuProps) {
     const t = useT();
     const [isEditing, setIsEditing] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [hasFailed, setHasFailed] = useState(false);
 
-    /** Delete the session, then reload the Dashboard or Room data. */
+    /** Delete the session, then reload the Dashboard. */
     async function handleDelete(): Promise<void> {
         if (!await confirmAction({ message: t('session.deleteConfirm'), confirmLabel: t('session.delete') })) return;
         setHasFailed(false);
         setIsDeleting(true);
         try {
-            const result = await deleteSession(String(sessionId), screen);
-            if (!result.success) throw new Error('Deletion failed');
+            await deleteSession(sessionId);
             await reload();
-        } catch {
+        } catch (error) {
+            console.error('Could not delete the session:', error);
             setHasFailed(true);
         } finally {
             setIsDeleting(false);
@@ -136,7 +133,6 @@ export function SessionMenu({ sessionId, mission, screen, isOpen, onToggle, onMi
                 <EditMissionModal
                     sessionId={sessionId}
                     mission={mission}
-                    screen={screen}
                     onSaved={onMissionChanged}
                     onClose={() => { setIsEditing(false); }}
                 />,

@@ -2,24 +2,22 @@
 
 ## Current State
 
-**v0.8 (Mobile) is shipped.**
+**v0.9 is shipped** (Dec 31, 2026). The web app is in production on Firebase.
 
-- It shipped Dec 1, 2026, see `docs/changelog.md`.
-- Technical design is in `docs/architecture.md`, and behavior in `docs/product.md`.
+- What it delivered is in `docs/changelog.md`, the design in `docs/architecture.md`, and behavior in `docs/product.md`.
 
-## In Progress: v0.8.1
+## In Progress
 
-- **Edit the mission on Review**, on the web and Android, in personal and room sessions. The mission is edited in place, and the times never change.
+No version is in progress.
 
 While a version is in progress, its plans live in this file. At ship, each one moves
 to the doc that owns it.
 
 ## Leftovers
 
-- **Landing and Auth** do not mention profiles or friends yet.
-- **Register** checks the password rules only on the page, not on the server.
+- **Android APK:** build it for v0.9 and update its link in `README.md`. The old APK no longer works.
+- **AccPal** no longer receives work time. It needs a way to read it from Firebase.
+- **Mobile tests:** the Android app has none.
 - **iPhone app and app stores:** the Android app is installed from an APK.
-- **Offline mode:** both apps only queue finished sessions.
-- **Mobile checks:** the mobile app has no tests, and GitHub Actions does not run its typecheck and lint.
-- **A sleeping phone ends a room session** after 3 minutes without a heartbeat. Keeping it alive needs a foreground service.
-- **Room links** open the app only when the user picks it. Verified links need `assetlinks.json` on the web host.
+- **Offline mode:** both apps only queue finished sessions, and opening them needs a connection.
+- **README screenshots** show the old header.

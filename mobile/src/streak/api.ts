@@ -1,10 +1,12 @@
-import { apiFetch } from '@/auth/http';
-import { getTimezone } from '@/lib/dates';
-import type { ApiResult } from '@/types/api';
+import { authStore } from '@/auth/state';
+import { formatLocalDate } from '@/lib/dates';
+import { loadSessionRecords } from '@/session/records';
 import type { StreakData } from '@/types/dashboard';
+import { buildStreakData } from './calculate';
 
-/** Request streak and calendar data for a month. */
-export function fetchStreak(anchorDate: string): Promise<ApiResult<StreakData>> {
-    const params = new URLSearchParams({ anchor_date: anchorDate, timezone: getTimezone() });
-    return apiFetch<ApiResult<StreakData>>({ path: `streak?${params.toString()}`, method: 'GET' });
+/** Return the streak and calendar of a month, from the sessions of the signed-in account. */
+export async function fetchStreak(anchorDate: string): Promise<StreakData> {
+    const { userId } = authStore.get();
+    if (userId === null) throw new Error('Nobody is signed in');
+    return buildStreakData(await loadSessionRecords(userId), anchorDate, formatLocalDate(new Date()));
 }

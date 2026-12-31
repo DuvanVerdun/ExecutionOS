@@ -79,8 +79,7 @@ If you notice an unrelated issue, mention it instead of silently fixing it.
 ## Code Comments
 
 The code must be extremely clean. The only comments allowed are doc comments:
-`/** ... */` above functions, components, types, and constants in TypeScript, and
-docstrings in Python. They say what the thing is or does, and why when it is not obvious.
+`/** ... */` above functions, components, types, and constants. They say what the thing is or does, and why when it is not obvious.
 
 Do not leave the comments that AI tends to leave when making changes:
 
@@ -99,26 +98,20 @@ Preserve established ExecutionOS patterns:
 
 - React, TypeScript (strict), and CSS frontend, built with Vite.
 - React Native, Expo and TypeScript (strict) for the Android app, copying the logic of the web frontend.
-- Flask backend using the app-factory architecture.
-- SQLAlchemy 2.0 query style.
-- Prefer `select()` + explicit execution/scalar result patterns.
-- Do not introduce legacy `.query`.
-- Strict Pylance and strict TypeScript typing with zero type errors as the baseline.
-- Use `cast()` (or `as`) only at genuine data or weak typing boundaries.
+- Firebase Authentication and Firestore. No server of our own.
+- Strict TypeScript typing with zero type errors as the baseline.
+- Use `as` only at genuine data or weak typing boundaries.
 - Keep application state separate from DOM state.
 - Timer correctness is timestamp-based, not tick-based.
-- The backend remains authoritative for persisted execution history.
+- Firestore remains authoritative for persisted execution history.
 - The database stores facts rather than duplicated derived conclusions.
 
-Preserve the authentication architecture:
+Preserve the data protection:
 
-- Access token in JavaScript memory.
-- Refresh token in an `httpOnly`, `Secure` cookie.
-- `token_version` for refresh-session invalidation.
-- Enumeration-safe authentication errors.
-- Ownership enforcement for user resources.
-
-Do not redesign authentication unless explicitly requested.
+- The Firestore rules enforce ownership and the shape of every write. Change them with their test.
+- Authentication errors stay enumeration-safe.
+- Service account keys and data backups stay outside the repository. It is public.
+- Never delete or overwrite stored user data unless explicitly asked.
 
 ## Verification
 
@@ -134,13 +127,12 @@ After implementation:
 
 Do not claim untested behavior works.
 
-Before answering that a change is done, run the checks CI runs, in WSL Ubuntu:
+Before answering that a change is done, run the checks CI runs, in WSL Ubuntu, with the Node version of `.nvmrc`
+(`nvm use`):
 
-- Backend: `pyright` and `python -m pytest`.
 - Frontend: `npm run typecheck`, `npm run lint`, `npm test`.
-- Mobile (CI does not run it): `npm run typecheck` and `npm run lint` in `mobile/`.
-
-The backend venv is `backend/venv` (Python 3.13). Activate it first: `source venv/bin/activate`.
+- Mobile: `npm run typecheck` and `npm run lint` in `mobile/`.
+- Firestore rules, when they change: `npm test -- <key>` in `firebase/`, after `npm run deploy`.
 
 If any fails, fix the cause and rerun. Don't answer until all pass.
 

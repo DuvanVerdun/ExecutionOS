@@ -7,18 +7,18 @@ const ACTIVE_SESSION_STORAGE_KEY = 'executionOS_activeSession';
 export const sessionQueue = {
     cap: 15,
     /** Return the account-specific browser queue key. */
-    storageKey(userId: number): string {
+    storageKey(userId: string): string {
         return `executionOS_sessionQueue:${userId}`;
     },
     /** Read the account's queued submissions. Only this app writes the queue, so its items are trusted. */
-    load(userId: number): SessionSubmission[] {
+    load(userId: string): SessionSubmission[] {
         const stored = localStorage.getItem(this.storageKey(userId));
         const items: unknown = stored ? JSON.parse(stored) : [];
         if (!Array.isArray(items)) throw new Error('Invalid saved session queue');
         return items as SessionSubmission[];
     },
     /** Queue a submission under a cross-tab storage lock. */
-    async add(userId: number, item: SessionSubmission): Promise<void> {
+    async add(userId: string, item: SessionSubmission): Promise<void> {
         await navigator.locks.request(this.storageKey(userId), /** Add a submission while holding its account queue lock. */ () => {
             const items = this.load(userId);
             if (items.some(/** Match an already queued submission by its ID. */ (saved) => saved.submissionId === item.submissionId)) return;
@@ -27,7 +27,7 @@ export const sessionQueue = {
         });
     },
     /** Remove a confirmed submission under a cross-tab storage lock. */
-    async remove(userId: number, submissionId: string): Promise<void> {
+    async remove(userId: string, submissionId: string): Promise<void> {
         await navigator.locks.request(this.storageKey(userId), /** Remove a submission while holding its account queue lock. */ () => {
             const items = this.load(userId).filter(/** Retain submissions other than the confirmed one. */ (item) => item.submissionId !== submissionId);
             localStorage.setItem(this.storageKey(userId), JSON.stringify(items));

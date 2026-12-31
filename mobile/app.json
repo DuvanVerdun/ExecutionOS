@@ -16,23 +16,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.executionos.app",
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "autoVerify": false,
-          "data": [
-            {
-              "scheme": "https",
-              "host": "executionos-mvp.netlify.app"
-            }
-          ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
-        }
-      ]
+      "package": "com.executionos.app"
     },
     "plugins": [
       "expo-router",
@@ -43,8 +27,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 180
         }
-      ],
-      "expo-secure-store"
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

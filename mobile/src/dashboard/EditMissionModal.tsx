@@ -3,15 +3,14 @@ import { AuthField } from '@/components/AuthField';
 import { Button } from '@/components/Button';
 import { FormModal } from '@/components/FormModal';
 import { useT } from '@/i18n/i18n';
-import { errorStatus } from '@/lib/errors';
 import { patchSessionMission } from '@/session/api';
 import { getMissionError } from '@/session/plan';
 
 interface EditMissionModalProps {
-    sessionId: number;
+    sessionId: string;
     /** The mission that the session has now. */
     mission: string;
-    /** Show the new mission, after the server saved it. */
+    /** Show the new mission, after it is saved. */
     onSaved: (mission: string) => void;
     onClose: () => void;
 }
@@ -38,17 +37,12 @@ export function EditMissionModal({ sessionId, mission, onSaved, onClose }: EditM
         }
         setIsSaving(true);
         try {
-            const result = await patchSessionMission(sessionId, newMission);
-            if (!result.success) {
-                setError(t('session.editFailed'));
-                return;
-            }
-            onSaved(result.mission);
+            await patchSessionMission(sessionId, newMission);
+            onSaved(newMission);
             onClose();
         } catch (caught) {
-            if (errorStatus(caught) === 401) return;
             console.error('Could not change the mission:', caught);
-            setError(t('common.serverUnreachable'));
+            setError(t('session.editFailed'));
         } finally {
             setIsSaving(false);
         }

@@ -13,7 +13,6 @@ describe('navigateTo', () => {
     it.each([
         ['review', 'plan'],
         ['focus', 'dashboard'],
-        ['room', 'plan'],
         ['plan', 'review']
     ] as const)('refuses to go to %s from %s', (next, current) => {
         screenStore.set({ screen: current });
@@ -27,42 +26,15 @@ describe('navigateTo', () => {
         expect(getCurrentScreenName()).toBe('dashboard');
     });
 
-    it.each(['loading', 'login', 'register', 'plan', 'dashboard', 'rooms'] as const)('opens the Landing from %s', (current) => {
-        screenStore.set({ screen: current });
-        navigateTo('landing', current);
-        expect(getCurrentScreenName()).toBe('landing');
-    });
-
-    it.each(['focus', 'review', 'room'] as const)('refuses to open the Landing from %s', (current) => {
-        screenStore.set({ screen: current });
-        navigateTo('landing', current);
-        expect(getCurrentScreenName()).toBe(current);
-    });
-
-    it.each(['register', 'login'] as const)('goes from the Landing to %s', (next) => {
-        screenStore.set({ screen: 'landing' });
-        navigateTo(next, 'landing');
-        expect(getCurrentScreenName()).toBe(next);
-    });
-
-    it.each(['plan', 'focus', 'dashboard'] as const)('refuses to go from the Landing to %s', (next) => {
-        screenStore.set({ screen: 'landing' });
-        navigateTo(next, 'landing');
-        expect(getCurrentScreenName()).toBe('landing');
-    });
-
-    it('shows the streak screen only after Review, and leaves it for the Dashboard or a room', () => {
+    it('shows the streak screen only after Review, and leaves it for the Dashboard', () => {
         screenStore.set({ screen: 'review' });
         navigateTo('streak', 'review');
         expect(getCurrentScreenName()).toBe('streak');
         navigateTo('dashboard', 'streak');
         expect(getCurrentScreenName()).toBe('dashboard');
-        screenStore.set({ screen: 'streak' });
-        navigateTo('room', 'streak');
-        expect(getCurrentScreenName()).toBe('room');
     });
 
-    it.each(['plan', 'focus', 'dashboard', 'rooms', 'room'] as const)('refuses to open the streak screen from %s', (current) => {
+    it.each(['plan', 'focus', 'dashboard'] as const)('refuses to open the streak screen from %s', (current) => {
         screenStore.set({ screen: current });
         navigateTo('streak', current);
         expect(getCurrentScreenName()).toBe(current);

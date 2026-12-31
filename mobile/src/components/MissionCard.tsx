@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useT } from '@/i18n/i18n';
 import type { MissionValidationError } from '@/session/plan';
@@ -13,13 +12,10 @@ interface MissionCardProps {
     onMissionChange: (value: string) => void;
     onTargetTimeChange: (value: string) => void;
     onStart: () => void;
-    startDisabled?: boolean;
-    /** Anything that goes under the Start Work button. */
-    children?: ReactNode;
 }
 
-/** Draw the mission card: what to work on, for how long, and the button that starts the work. The Plan and the Room screens use it. */
-export function MissionCard({ mission, targetTime, error, onMissionChange, onTargetTimeChange, onStart, startDisabled = false, children }: MissionCardProps) {
+/** Draw the mission card: what to work on, for how long, and the button that starts the work. The Plan screen uses it. */
+export function MissionCard({ mission, targetTime, error, onMissionChange, onTargetTimeChange, onStart }: MissionCardProps) {
     const t = useT();
     return (
         <View style={styles.card}>
@@ -41,8 +37,7 @@ export function MissionCard({ mission, targetTime, error, onMissionChange, onTar
                 <TimeInput isInvalid={error?.field === 'targetTime'} label={t('mission.timeLabel')} value={targetTime} onChange={onTargetTimeChange} />
                 {error?.field === 'targetTime' && <Text style={[styles.error, styles.centered]}>{error.message}</Text>}
             </View>
-            <Button disabled={startDisabled} label={t('mission.start')} onPress={onStart} />
-            {children}
+            <Button label={t('mission.start')} onPress={onStart} />
         </View>
     );
 }

@@ -4,13 +4,6 @@ set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
 staged="$(git diff --cached --name-only)"
 
-if grep -q '^backend/.*\.py$' <<<"$staged"; then
-  cd "$root/backend"
-  source venv/bin/activate
-  ruff check .
-  pyright
-fi
-
 if grep -q '^frontend/' <<<"$staged"; then
   cd "$root/frontend"
   npm run typecheck

@@ -19,3 +19,11 @@ export function millisecondsUntilNextSecond(exactSeconds: number): number {
 export function delay(milliseconds: number): Promise<void> {
     return new Promise<void>(/** Resolve when the delay expires. */ (resolve) => setTimeout(resolve, milliseconds));
 }
+
+/** Return what a promise gives, or fail when it takes longer than the given time. The work of the promise goes on. */
+export function withTimeout<T>(work: Promise<T>, milliseconds: number): Promise<T> {
+    return new Promise<T>(/** Settle with the first of the work and the time limit. */ (resolve, reject) => {
+        const timer = setTimeout(() => { reject(new Error('The server did not answer in time')); }, milliseconds);
+        work.then(resolve, reject).finally(() => { clearTimeout(timer); });
+    });
+}

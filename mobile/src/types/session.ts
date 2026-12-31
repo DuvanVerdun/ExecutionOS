@@ -38,13 +38,13 @@ export interface StoredActiveSession {
     startTimestamp: string;
     pauseStartTimestamp: string;
     pausedTimeSeconds: number;
-    userId: number | null;
+    userId: string | null;
     pendingSubmission: SessionSubmission | null;
 }
 
 /** A saved session in a history list. */
 export interface HistorySession {
-    id: number;
+    id: string;
     /** UTC time without a Z. */
     date: string;
     mission: string;
@@ -64,7 +64,7 @@ export interface DailySummary {
 /** Where the next page of the history starts. */
 export interface HistoryCursor {
     date: string;
-    id: number;
+    id: string;
 }
 
 /** One page of the user's own history. */
@@ -72,4 +72,14 @@ export interface HistoryPage {
     sessions: HistorySession[];
     daily_summaries: Record<string, DailySummary>;
     next_cursor: HistoryCursor | null;
+}
+
+
+/** A saved session as the database keeps it. */
+export interface SessionRecord {
+    id: string;
+    date: Date;
+    mission: string;
+    targetTimeSeconds: number;
+    actualTimeSeconds: number;
 }

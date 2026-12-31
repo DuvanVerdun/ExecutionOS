@@ -1,10 +1,5 @@
-import { getLocale, t } from '@/i18n/i18n';
+import { getLocale } from '@/i18n/i18n';
 import type { DashboardPeriod } from '@/types/dashboard';
-
-/** Return the time zone of the phone. */
-export function getTimezone(): string {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
 
 /** Format a local calendar date as YYYY-MM-DD. */
 export function formatLocalDate(date: Date): string {
@@ -135,26 +130,12 @@ export function groupSessionsByLocalDate<S extends { date: string }>(sessions: S
     return groups;
 }
 
-/** Parse a server timestamp, which is UTC without a Z. */
-export function parseServerTime(value: string): number {
-    return Date.parse(`${value}Z`);
-}
-
 /** Return the calendar date a number of days after a date. Negative numbers go back. The time of day is dropped. */
 export function addDays(date: Date, days: number): Date {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
-/** Format the month of a date as a short name, like "Nov". */
-export function formatShortMonthName(date: Date): string {
-    return new Intl.DateTimeFormat(getLocale(), { month: 'short' }).format(date);
-}
-
-/** Return how long ago a server timestamp was, in the language the app shows: "2 hr. ago", "hace 2 h". */
-export function formatTimeAgo(serverTime: string, nowMs: number): string {
-    const seconds = Math.max(0, (nowMs - parseServerTime(serverTime)) / 1000);
-    if (seconds < 3600) return t('time.minutesAgo', { count: Math.max(1, Math.floor(seconds / 60)) });
-    if (seconds < 86400) return t('time.hoursAgo', { count: Math.floor(seconds / 3600) });
-    const days = Math.floor(seconds / 86400);
-    return days === 1 ? t('time.dayAgo') : t('time.daysAgo', { count: days });
+/** Return how many days the month of a date has. */
+export function getDaysInMonth(date: Date): number {
+    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
 }

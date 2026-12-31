@@ -1,26 +1,22 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import { useDocumentEvent } from '../hooks/useDocumentEvent';
 import { useT } from '../i18n/i18n';
-import { errorStatus } from '../lib/errors';
 import { patchSessionMission } from '../session/api';
 import { getMissionError } from '../session/plan';
-import type { ScreenName } from '../types/screens';
 import { ModalHeader } from './ModalHeader';
 import { ModalOverlay } from './ModalOverlay';
 
 interface EditMissionModalProps {
-    sessionId: number;
+    sessionId: string;
     /** The mission that the session has now. */
     mission: string;
-    /** The screen the session is on. The request needs it, in case the sign-in is lost. */
-    screen: ScreenName;
-    /** Called with the mission that the server saved. */
+    /** Called with the mission that was saved. */
     onSaved: (mission: string) => void;
     onClose: () => void;
 }
 
 /** Draw the modal that changes the mission of a saved session. */
-export function EditMissionModal({ sessionId, mission, screen, onSaved, onClose }: EditMissionModalProps) {
+export function EditMissionModal({ sessionId, mission, onSaved, onClose }: EditMissionModalProps) {
     const t = useT();
     const [value, setValue] = useState(mission);
     const [error, setError] = useState('');
@@ -48,17 +44,12 @@ export function EditMissionModal({ sessionId, mission, screen, onSaved, onClose 
         }
         setIsSaving(true);
         try {
-            const result = await patchSessionMission(sessionId, newMission, screen);
-            if (!result.success) {
-                setError(t('session.editFailed'));
-                return;
-            }
-            onSaved(result.mission);
+            await patchSessionMission(sessionId, newMission);
+            onSaved(newMission);
             onClose();
         } catch (caught) {
-            if (errorStatus(caught) === 401) return;
             console.error('Could not change the mission:', caught);
-            setError(t('common.serverUnreachable'));
+            setError(t('session.editFailed'));
         } finally {
             setIsSaving(false);
         }

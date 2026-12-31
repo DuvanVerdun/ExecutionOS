@@ -1,17 +1,34 @@
-import type { ApiResult, Credentials } from '@/types/api';
-import { apiFetch, unauthFetch } from './http';
+import {
+    createUserWithEmailAndPassword,
+    EmailAuthProvider,
+    reauthenticateWithCredential,
+    signInWithEmailAndPassword,
+    signOut,
+    updatePassword
+} from 'firebase/auth';
+import { auth } from '@/firebase';
 
-/** Submit account registration details. */
-export function register(username: string, email: string, password: string): Promise<ApiResult<Credentials>> {
-    return unauthFetch<ApiResult<Credentials>>({ path: 'register', method: 'POST', body: { username, email, password } });
+/** Create an account, sign it in, and return its id. */
+export async function register(email: string, password: string): Promise<string> {
+    const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    return user.uid;
 }
 
-/** Submit username or email and password credentials. */
-export function login(usernameOrEmail: string, password: string): Promise<ApiResult<Credentials>> {
-    return unauthFetch<ApiResult<Credentials>>({ path: 'login', method: 'POST', body: { usernameOrEmail, password } });
+/** Sign in with email and password, and return the id of the account. */
+export async function login(email: string, password: string): Promise<string> {
+    const { user } = await signInWithEmailAndPassword(auth, email.trim(), password);
+    return user.uid;
 }
 
-/** Request refresh-session invalidation on the server. */
-export function logout(): Promise<ApiResult<{ message: string }>> {
-    return apiFetch<ApiResult<{ message: string }>>({ path: 'logout', method: 'POST' });
+/** End the sign-in on this phone. */
+export function logout(): Promise<void> {
+    return signOut(auth);
+}
+
+/** Change the password of the signed-in account. The current one must be right. Other devices are signed out. */
+export async function changePassword(current: string, next: string): Promise<void> {
+    const user = auth.currentUser;
+    if (!user?.email) throw new Error('Nobody is signed in');
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, current));
+    await updatePassword(user, next);
 }

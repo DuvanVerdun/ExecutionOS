@@ -143,15 +143,15 @@ Polish should improve comprehension, continuity, trust, or motivation rather tha
 
 ## Product Boundaries
 
-ExecutionOS is centered on personal execution. Every session belongs to the user's personal history, dashboard, and streak. Rooms are a layer on top of personal execution, not a replacement for it.
+ExecutionOS is centered on personal execution. Every session belongs to the user's personal history, dashboard, and streak.
 
 It is not trying to become:
 
 - A general-purpose project management platform.
-- A team collaboration suite. Rooms exist so small groups can do deep work together, not to manage a team's work.
+- A team collaboration suite.
 - A calendar replacement.
 - A complete task-management system.
-- A general social network. Following exists so friends keep each other consistent: no posts, no messages, no feed.
+- A social network.
 - A gamification system detached from real execution.
 
 These boundaries may change if real user evidence creates a reason to change them.
@@ -161,10 +161,10 @@ These boundaries may change if real user evidence creates a reason to change the
 The web app works on desktop and on phones. Design canvas: 1440×1024, for Figma prototypes. Up to 950 px wide it has a
 phone layout, with the navigation at the bottom. See `docs/architecture.md`.
 
-The Android app has everything the web app has except the Landing. It uses the same account, and it is installed from an
+The Android app has everything the web app has. It uses the same account, and it is installed from an
 APK file, not from a store. There is no iPhone app.
 
-Languages: Spanish (the default) and English, chosen in Settings.
+Languages: Spanish (the default) and English, chosen in the settings menu or on Login and Register.
 
 ## Glossary
 
@@ -172,61 +172,22 @@ Languages: Spanish (the default) and English, chosen in Settings.
 - **Mission:** what you plan to work on.
 - **Target time:** the time you set as your goal for the session.
 - **Actual time:** time the timer really ran. Paused time never counts.
-- **Room:** a shared space where a small group runs sessions together. People join with a link. There is no member limit.
-- **Owner:** the user who created the room, or the member who took over when the previous owner left. Only the owner can copy or refresh the link and delete the room.
-- **Member:** a user who has joined a room and has not left it.
-- **Former member:** a user who left. Their sessions stay in the room history and totals, marked "(not a member anymore)".
-- **Room session:** a session started inside a room. It is held by the server while it runs, and it is saved to the user's personal history and to the room.
-- **Check-in:** once per hour of actual time, a popup asks "Are you still there?" The user has 5 minutes to click **Still here**. Its sound repeats every 10 seconds until then.
-- **Working, Paused, Not working:** the state each member shows in the ranking.
 - **Streak:** the days worked in a row. Rest days do not break it.
 - **Rest day:** a day without work that the week allows. A week has two.
 - **Missed day:** the third day without work in a week. It restarts the streak.
-- **Profile:** a user's card (avatar, username, counts, state) and, for those who may see it, their streak, heatmap, and stats.
-- **Follow:** to follow a user is to see their profile and live state. It is one-way. Two follows are a mutual follow. There is no "friend".
-- **Public account:** anyone can follow it. **Private account:** a follow is a request that its owner accepts.
-- **Block:** the blocked user cannot find or follow you, and any follow between you ends.
 
-## Rooms
+## Entry and Settings
 
-Rules a user can observe:
-
-- A room has four summary cards (total time, sessions, people, average session time), a mission card, a ranking, and a history of everyone's sessions.
-- The ranking is ordered by total focused time. Ties go to whoever joined earlier. Positions are never shared.
-- A user can hide their missions in a room. Others then see "Mission hidden", with times still shown.
-- When the owner leaves, ownership passes to the member who joined earliest. When the last member leaves, the room is deleted. Members keep their sessions in their personal history.
-- A room cannot be deleted while anyone has a running or paused session in it. A user cannot leave a room while their own session runs there.
-- When a session ends on its own, it is saved at the user's last Pause, Stop, or successful check-in. With none of those, it is not saved. This applies to a missed check-in, a closed tab, a lost connection, and a session left paused for an hour.
-- Work done after a Resume is lost if the next check-in is missed. This is intentional: paused time is never counted as work.
-- A user who returns after a session ended without them sees a message saying what happened.
-- Personal sessions can be started at any time, even while in rooms. They never appear in a room.
-- Only the owner can rename a room.
-
-## Profile and Following
-
-- The header icon opens your profile. The gear on your card opens Settings.
-- A profile has a card, a streak and the best streak, a heatmap of the last 6 months, and four stats of the last 30 days: time focused, sessions, days worked, and average session time.
-- Only the owner and the people who follow a profile see its data. Everyone else sees the card, and "Private account" or an invitation to follow.
-- Everyone who follows you sees when you work: a ring with your progress, and your mission on hover. There is no setting to hide it yet. This works for personal and room sessions.
-- The list on the right shows who you follow. It has their streak and a ring while they work. Requests wait above it, and nothing else warns you about them.
-- Search finds users by the start of their username. Blocked users never show up, and a user you cannot see looks like a user that does not exist.
-- Switching to a private account keeps your followers. Switching to a public one accepts the requests that were waiting.
-- Streaks of other people are counted in your time zone.
-
-## Settings
-
-- A column of options, and the content of the one you choose: username, password, privacy, blocked users, language, send feedback, and logout.
-- The username can change once every 30 days, and the form says when it can change again.
-- Changing the password signs you out of your other devices.
-- You can unblock a user from the list of blocked users.
+- Signed out, the app opens Login, with a link to Register. Both ask for email and password only.
+- A password has 12 or more characters with upper and lower case, a number, and a symbol.
+- The settings icon in the header opens a menu: language, change password, and logout.
+- Changing the password asks for the current one, and signs you out of your other devices within an hour.
 
 ## Android App
 
-- The same account, rooms, following, and data as the web. Sign in on either one. Signed out, the app opens Login: it has no Landing.
-- At the target time of a running session, the phone shows an alert, even when it is locked. The same goes for the check-in of a room session.
-- A room session ends on its own if the app sends nothing for 3 minutes, for example when the phone sleeps. It is saved as in "Rooms".
-- A room link opens the app when the user picks it. A link can also be pasted in Join.
-- A running personal session that was open when the app closed comes back paused.
+- The same account and data as the web. Sign in on either one.
+- At the target time of a running session, the phone shows an alert, even when it is locked.
+- A session that was running when the app closed comes back paused.
 
 ## Streak and Calendar
 
@@ -235,23 +196,15 @@ Rules a user can observe:
 - Today without work is gray: it is still open.
 - The calendar also shows the total days worked, the rest days left this week, and the sessions and time of a day when hovering it.
 - The Dashboard stats for a period are time focused, sessions, days worked (days with at least one session), and average session time.
-- The first session of the day opens a streak screen before the Dashboard, or before the room after a room session. The streak number rolls up beside a flame, and the button gives a pledge to come back tomorrow. A session saved only on this browser skips it.
+- The first session of the day opens a streak screen before the Dashboard. The streak number rolls up beside a flame, and the button gives a pledge to come back tomorrow. A session saved only on this browser skips it.
 
 ## Editing and Navigation
 
-- The mission of a saved session can be edited, from the Dashboard and the Room history. Times never change.
-- One header on Plan, Dashboard, Rooms, and Profile holds the navigation, the streak, and the way to your profile.
-- A reload returns to the last Plan, Dashboard, Rooms, Profile, or room screen, until the tab closes.
-- Confirmations use one modal, not the browser's popup. Forms (create, join and rename room, edit mission) open as centered modals, and clicking outside closes them. Send Feedback is a form in Settings.
+- The mission of a saved session can be edited from the Dashboard. Times never change.
+- One header on Plan and Dashboard holds the navigation, the streak, and the settings.
+- A reload returns to the last Plan or Dashboard screen, until the tab closes.
+- Confirmations use one modal, not the browser's popup. Forms (edit mission, change password) open as centered modals, and clicking outside closes them.
 - The tab icon is a ring: whole teal when no session runs, and the progress of the session while one does, with a pause mark when it is paused.
-
-## Landing and Entry
-
-- Not signed in: the Landing. With a room link: Register. Signed in: never the Landing, Login, or Register. Logging out goes to the Landing. Login and Register have no way back to it, except a reload.
-- Login and Register show a picture beside the card. With a room link they also show an invite card, which does not name the room.
-- The Landing has one section per screen: the promise, the pain, the days left in the month, how it works, stats and chart, the streak calendar, rooms, and a final call. Every call to action goes to Register.
-- Its header fades in as the page scrolls, and offers its own register button once the first one is out of view.
-- Dates are real. Everything else is demo data, and the demos cannot be clicked.
 
 ## Product Decision Test
 

@@ -4,7 +4,6 @@ import { createStore } from '../lib/store';
 import { waitForMinimumFeedback } from '../lib/timing';
 import { navigateTo } from '../shared/navigation';
 import { loadStreak } from '../streak/streak';
-import type { ApiSuccess } from '../types/api';
 import type { DashboardData, DashboardMetric, DashboardPeriod } from '../types/dashboard';
 import type { DailySummary, HistoryCursor, HistorySession } from '../types/session';
 import { fetchDashboardData, fetchSessionsPage } from './api';
@@ -107,9 +106,6 @@ export async function loadMoreSessions(): Promise<void> {
     try {
         const result = await fetchSessionsPage(state.period, state.anchorDates[state.period], state.nextCursor);
         if (generation !== loadGeneration) return;
-        if (!result.success) {
-            throw new Error(result.error);
-        }
         const current = dashboardStore.get();
         dashboardStore.update({
             sessions: [...current.sessions, ...result.sessions],
@@ -128,8 +124,8 @@ export async function loadMoreSessions(): Promise<void> {
     }
 }
 
-/** Show a new mission on a session of the list. The server has already saved it, and no total depends on it. */
-export function setSessionMission(sessionId: number, mission: string): void {
+/** Show a new mission on a session of the list. The database has already saved it, and no total depends on it. */
+export function setSessionMission(sessionId: string, mission: string): void {
     dashboardStore.update({
         sessions: dashboardStore.get().sessions.map(/** Change the mission of the matching session. */ (session) => (
             session.id === sessionId ? { ...session, mission } : session
@@ -141,7 +137,7 @@ export function setSessionMission(sessionId: number, mission: string): void {
 type SessionList = Pick<DashboardState, 'sessions' | 'dailySummaries' | 'nextCursor'>;
 
 /** Show loaded Dashboard data: the summary and trend, the sessions, and the position of the next page. */
-function showDashboard(dashboardResult: ApiSuccess<DashboardData>, list: SessionList): void {
+function showDashboard(dashboardResult: DashboardData, list: SessionList): void {
     const { period, anchorDates } = dashboardStore.get();
     const nextAnchorDates = period !== 'all_time' && dashboardResult.period.start_date
         ? { ...anchorDates, [period]: dashboardResult.period.start_date }
@@ -178,7 +174,6 @@ export async function loadDashboard(feedbackStartedAt: number | null = null): Pr
     async function fetchFirstSessions(): Promise<SessionList> {
         if (isShowingLoaded) return fetchSessionsAtLeast(period, anchorDate, before.sessions.length);
         const page = await fetchSessionsPage(period, anchorDate);
-        if (!page.success) throw new Error(page.error);
         return { sessions: page.sessions, dailySummaries: page.daily_summaries, nextCursor: page.next_cursor };
     }
 
@@ -189,12 +184,9 @@ export async function loadDashboard(feedbackStartedAt: number | null = null): Pr
         ]);
         if (feedbackStartedAt !== null) await waitForMinimumFeedback(feedbackStartedAt);
         if (generation !== loadGeneration) return;
-        if (!dashboardResult.success) {
-            throw new Error(dashboardResult.error);
-        }
         showDashboard(dashboardResult, list);
 
-        await loadStreak('dashboard');
+        await loadStreak();
 
     } catch (error) {
         if (feedbackStartedAt !== null) await waitForMinimumFeedback(feedbackStartedAt);
@@ -217,7 +209,6 @@ async function fetchSessionsAtLeast(period: DashboardPeriod, anchorDate: string,
     let list: SessionList = { sessions: [], dailySummaries: {}, nextCursor: null };
     do {
         const page = await fetchSessionsPage(period, anchorDate, list.nextCursor);
-        if (!page.success) throw new Error(page.error);
         list = {
             sessions: [...list.sessions, ...page.sessions],
             dailySummaries: { ...list.dailySummaries, ...page.daily_summaries },
@@ -232,7 +223,7 @@ async function fetchSessionsAtLeast(period: DashboardPeriod, anchorDate: string,
  * The session leaves the list at once. The summary, the trend and the daily summaries then refresh in place,
  * and the list keeps the length it had. If the refresh fails, the whole Dashboard loads again.
  */
-export async function refreshDashboard(deletedSessionId: number): Promise<void> {
+export async function refreshDashboard(deletedSessionId: string): Promise<void> {
     const generation = ++loadGeneration;
     const { period, anchorDates, sessions } = dashboardStore.get();
     const anchorDate = anchorDates[period];
@@ -251,9 +242,8 @@ export async function refreshDashboard(deletedSessionId: number): Promise<void> 
             fetchSessionsAtLeast(period, anchorDate, remaining.length)
         ]);
         if (generation !== loadGeneration) return;
-        if (!dashboardResult.success) throw new Error(dashboardResult.error);
         showDashboard(dashboardResult, list);
-        await loadStreak('dashboard');
+        await loadStreak();
     } catch (error) {
         if (generation !== loadGeneration) return;
         console.error('Dashboard refresh error:', error);

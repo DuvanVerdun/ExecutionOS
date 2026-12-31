@@ -2,18 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { authStore } from '../auth/state';
 import { floatingMessageStore } from '../shared/floating-message';
 import { screenStore } from '../shared/navigation';
-import { formatLocalDate } from '../lib/dates';
 import { continueFromStreakCelebration, streakCelebrationStore } from '../streak/celebration';
-import { fakeBackendByPath, jsonBodyOf, pathOf, requestedPaths, type FakeAnswer } from '../test/network';
+import { fakeFirebase, FakeFirebaseError, writes } from '../test/firebase';
 import { handleContinueWork, handleFinishWork, handleMissionChange } from './review';
 import { planDraftStore, sessionStore, updateActiveSession } from './state';
 import { loadActiveSession, sessionQueue } from './storage';
 import { focusStore, reviewStore } from './ui-state';
-
-/** Answer `save-session` with the given answer and every other request with an empty success. */
-function backendSaving(answer: FakeAnswer) {
-    return fakeBackendByPath(/** Pick the answer for one request. */ (path) => (path === 'save-session' ? answer : { status: 200, body: { success: true } }));
-}
 
 /** Run the finish flow to its end, moving the fake clock past the two-second minimum. */
 async function finish(): Promise<void> {
@@ -25,7 +19,7 @@ async function finish(): Promise<void> {
 beforeEach(() => {
     vi.useFakeTimers();
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    authStore.set({ accessToken: 'token', userId: 1, username: 'ana' });
+    authStore.set({ userId: 'u1' });
     screenStore.set({ screen: 'review' });
     updateActiveSession({ currentMission: 'Write', targetTimeSeconds: 600, actualTimeSeconds: 300 });
 });
@@ -36,94 +30,82 @@ afterEach(() => {
 
 describe('finishing a session', () => {
     it('saves it, clears the work and shows the Dashboard', async () => {
-        const fake = backendSaving({ status: 200, body: { success: true, message: 'ok', session_id: 9 } });
+        fakeFirebase.addSession('u1', 'earlier-today', { date: new Date().toISOString() });
         await finish();
-        expect(requestedPaths(fake)).toContain('save-session');
+        expect(writes).toHaveLength(1);
         expect(screenStore.get().screen).toBe('dashboard');
         expect(floatingMessageStore.get().message).toBe('Session saved. Nice work.');
         expect(sessionStore.get().active.currentMission).toBe('');
         expect(planDraftStore.get().mission).toBe('');
-        expect(sessionQueue.load(1)).toEqual([]);
+        expect(sessionQueue.load('u1')).toEqual([]);
     });
 
-    it('sends the mission and the times that were on screen', async () => {
-        const fake = backendSaving({ status: 200, body: { success: true } });
+    it('saves the mission and the times that were on screen, under the ID of the submission', async () => {
         await finish();
-        const call = fake.mock.calls.find(/** Find the save request. */ ([url]) => pathOf(url) === 'save-session');
-        const body = jsonBodyOf(call?.[1]);
-        expect(body).toMatchObject({ mission: 'Write', targetTimeSeconds: 600, actualTimeSeconds: 300 });
-        expect(typeof body.submissionId).toBe('string');
+        expect(writes[0]?.kind).toBe('set');
+        expect(writes[0]?.path).toMatch(/^users\/u1\/sessions\/[\w-]{36}$/);
+        expect(writes[0]?.data).toMatchObject({ mission: 'Write', targetTimeSeconds: 600, actualTimeSeconds: 300 });
     });
 
     it('keeps the session in the browser queue when the network fails', async () => {
-        backendSaving(new Error('offline'));
+        fakeFirebase.failWrites(new Error('offline'));
         await finish();
-        expect(sessionQueue.load(1)).toHaveLength(1);
+        expect(sessionQueue.load('u1')).toHaveLength(1);
         expect(screenStore.get().screen).toBe('dashboard');
         expect(floatingMessageStore.get().message).toMatch(/Saved on this browser/);
     });
 
-    it('keeps the work on Review when the server rejects it', async () => {
-        backendSaving({ status: 400, body: { success: false, error: 'Bad' } });
+    it('keeps the work on Review when the database rejects it', async () => {
+        fakeFirebase.failWrites(new FakeFirebaseError('permission-denied'));
         await finish();
         expect(screenStore.get().screen).toBe('review');
         expect(reviewStore.get().saveMessage).toMatch(/server rejected/);
-        expect(sessionQueue.load(1)).toEqual([]);
+        expect(sessionQueue.load('u1')).toEqual([]);
         expect(sessionStore.get().pendingSubmission).toBeNull();
         expect(sessionStore.get().active.currentMission).toBe('Write');
     });
 
-    it('treats a 429 as a temporary failure, not a rejection', async () => {
-        backendSaving({ status: 429, body: { success: false, error: 'Slow down' } });
+    it('treats a full quota as a temporary failure, not a rejection', async () => {
+        fakeFirebase.failWrites(new FakeFirebaseError('resource-exhausted'));
         await finish();
-        expect(sessionQueue.load(1)).toHaveLength(1);
+        expect(sessionQueue.load('u1')).toHaveLength(1);
         expect(screenStore.get().screen).toBe('dashboard');
     });
 
     it('puts the Finish label back after a rejection', async () => {
-        backendSaving({ status: 400, body: { success: false, error: 'Bad' } });
+        fakeFirebase.failWrites(new FakeFirebaseError('permission-denied'));
         await finish();
         expect(reviewStore.get().finishLabel).toBe('Finish');
     });
 
     it('asks to sign in when there is no account', async () => {
-        authStore.set({ accessToken: null, userId: null, username: '' });
-        const fake = backendSaving({ status: 200 });
+        authStore.set({ userId: null });
         await handleFinishWork();
         expect(reviewStore.get().saveMessage).toBe('Please sign in before saving this session.');
-        expect(fake).not.toHaveBeenCalled();
+        expect(writes).toEqual([]);
     });
 
     it('ignores a second click while the first is still saving', async () => {
-        const fake = backendSaving({ status: 200, body: { success: true } });
         const first = handleFinishWork();
         const second = handleFinishWork();
         await vi.advanceTimersByTimeAsync(5000);
         await Promise.all([first, second]);
-        expect(requestedPaths(fake).filter(/** Keep the save requests. */ (path) => path === 'save-session')).toHaveLength(1);
+        expect(writes).toHaveLength(1);
     });
 });
 
 describe('finishing the first session of the day', () => {
-    /** Answer the save, and the streak route with today as a work day with the given number of sessions. */
-    function backendWithStreak(totalSessions: number) {
-        const today = formatLocalDate(new Date());
-        return fakeBackendByPath(/** Pick the answer for one request. */ (path) => {
-            if (path.startsWith('streak')) {
-                return {
-                    status: 200,
-                    body: {
-                        success: true, current_streak: 4, total_worked_days: 9, rest_days_remaining_this_week: 2,
-                        calendar: { month: today.slice(0, 7), days: [{ date: today, state: 'work', total_sessions: totalSessions, total_time_seconds: 300 }] }
-                    }
-                };
-            }
-            return path === 'save-session' ? { status: 200, body: { success: true } } : { status: 500 };
-        });
+    /** Save sessions on each of the three days before today. */
+    function workedTheLastThreeDays(): void {
+        for (const daysAgo of [1, 2, 3]) {
+            const date = new Date();
+            date.setDate(date.getDate() - daysAgo);
+            fakeFirebase.addSession('u1', `before-${daysAgo}`, { date: date.toISOString() });
+        }
     }
 
     it('shows the streak screen between Review and the Dashboard, and the Dashboard when the user continues', async () => {
-        backendWithStreak(1);
+        workedTheLastThreeDays();
         await finish();
         expect(screenStore.get().screen).toBe('streak');
         expect(streakCelebrationStore.get().celebration).toMatchObject({ from: 3, to: 4 });
@@ -134,24 +116,25 @@ describe('finishing the first session of the day', () => {
     });
 
     it('clears the work before the streak screen, so a reload does not bring the session back', async () => {
-        backendWithStreak(1);
+        workedTheLastThreeDays();
         await finish();
         expect(sessionStore.get().active.currentMission).toBe('');
     });
 
     it('goes straight to the Dashboard when it was not the first session of the day', async () => {
-        backendWithStreak(2);
+        workedTheLastThreeDays();
+        fakeFirebase.addSession('u1', 'earlier-today', { date: new Date().toISOString() });
         await finish();
         expect(screenStore.get().screen).toBe('dashboard');
         expect(streakCelebrationStore.get().celebration).toBeNull();
     });
 
     it('goes straight to the Dashboard when the session was only saved on this browser', async () => {
-        const fake = backendWithStreak(1);
-        backendSaving(new Error('offline'));
+        workedTheLastThreeDays();
+        fakeFirebase.failWrites(new Error('offline'));
         await finish();
         expect(screenStore.get().screen).toBe('dashboard');
-        expect(requestedPaths(fake).some(/** Find a streak request. */ (path) => path.startsWith('streak'))).toBe(false);
+        expect(streakCelebrationStore.get().celebration).toBeNull();
     });
 });
 

@@ -1,14 +1,8 @@
 import { createStore } from '../lib/store';
 
 interface AuthState {
-    accessToken: string | null;
-    userId: number | null;
-    /** The name shown in the account menus. */
-    username: string;
+    /** The signed-in account, or null when nobody is signed in. */
+    userId: string | null;
 }
 
-export const authStore = createStore<AuthState>({
-    accessToken: null,
-    userId: null,
-    username: ''
-});
+export const authStore = createStore<AuthState>({ userId: null });

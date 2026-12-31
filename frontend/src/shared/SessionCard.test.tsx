@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBackendByPath, jsonBodyOf, requestedPaths } from '../test/network';
+import { authStore } from '../auth/state';
+import { fakeFirebase, writes } from '../test/firebase';
 import { ConfirmModal } from './ConfirmModal';
 import { SessionMenu } from './SessionCard';
 
@@ -12,7 +13,7 @@ function renderMenu() {
     const onToggle = vi.fn();
     render(
         <>
-            <SessionMenu sessionId={5} mission="write tests" screen="dashboard" isOpen onToggle={onToggle} onMissionChanged={onMissionChanged} reload={reload} />
+            <SessionMenu sessionId="s5" mission="write tests" isOpen onToggle={onToggle} onMissionChanged={onMissionChanged} reload={reload} />
             <ConfirmModal />
         </>
     );
@@ -21,21 +22,20 @@ function renderMenu() {
 
 beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    authStore.set({ userId: 'u1' });
 });
 
 describe('deleting a session', () => {
     it('asks in the modal first, and sends nothing when the user cancels', async () => {
-        const fake = fakeBackendByPath(() => ({ status: 200, body: { success: true } }));
         const { reload } = renderMenu();
         await userEvent.click(screen.getByRole('button', { name: 'Delete Session' }));
         expect(await screen.findByRole('alertdialog')).toHaveTextContent('Delete this session?');
         await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-        expect(fake).not.toHaveBeenCalled();
+        expect(writes).toEqual([]);
         expect(reload).not.toHaveBeenCalled();
     });
 
     it('deletes the session and reloads when the user confirms', async () => {
-        const fake = fakeBackendByPath(() => ({ status: 200, body: { success: true } }));
         const { reload } = renderMenu();
         await userEvent.click(screen.getByRole('button', { name: 'Delete Session' }));
         const dialog = await screen.findByRole('alertdialog');
@@ -43,7 +43,7 @@ describe('deleting a session', () => {
         if (!confirmButton) throw new Error('The confirm button is missing.');
         await userEvent.click(confirmButton);
         await vi.waitFor(() => { expect(reload).toHaveBeenCalledOnce(); });
-        expect(requestedPaths(fake)).toEqual(['delete-session/5']);
+        expect(writes).toEqual([{ kind: 'delete', path: 'users/u1/sessions/s5' }]);
     });
 });
 
@@ -62,8 +62,7 @@ describe('editing the mission of a session', () => {
         expect(await screen.findByLabelText('Mission')).toHaveFocus();
     });
 
-    it('saves the new mission, shows what the server saved, and closes', async () => {
-        const fake = fakeBackendByPath(() => ({ status: 200, body: { success: true, mission: 'write better tests' } }));
+    it('saves the new mission, shows it, and closes', async () => {
         const { onMissionChanged } = renderMenu();
         await userEvent.click(screen.getByRole('button', { name: 'Edit Mission' }));
         const input = await screen.findByLabelText('Mission');
@@ -71,32 +70,28 @@ describe('editing the mission of a session', () => {
         await userEvent.type(input, '  write better tests ');
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
         await vi.waitFor(() => { expect(onMissionChanged).toHaveBeenCalledWith('write better tests'); });
-        expect(requestedPaths(fake)).toEqual(['update-session/5']);
-        expect(fake.mock.calls[0]?.[1]?.method).toBe('PATCH');
-        expect(jsonBodyOf(fake.mock.calls[0]?.[1])).toEqual({ mission: 'write better tests' });
+        expect(writes).toEqual([{ kind: 'update', path: 'users/u1/sessions/s5', data: { mission: 'write better tests' } }]);
         expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('sends nothing and closes when the mission did not change', async () => {
-        const fake = fakeBackendByPath(() => ({ status: 200, body: { success: true } }));
         const { onMissionChanged } = renderMenu();
         await userEvent.click(screen.getByRole('button', { name: 'Edit Mission' }));
         await screen.findByRole('dialog');
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-        expect(fake).not.toHaveBeenCalled();
+        expect(writes).toEqual([]);
         expect(onMissionChanged).not.toHaveBeenCalled();
         expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('shows an error and sends nothing when the mission is empty', async () => {
-        const fake = fakeBackendByPath(() => ({ status: 200, body: { success: true } }));
         renderMenu();
         await userEvent.click(screen.getByRole('button', { name: 'Edit Mission' }));
         await userEvent.clear(await screen.findByLabelText('Mission'));
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
         expect(screen.getByRole('alert')).toHaveTextContent('Enter your mission.');
         expect(screen.getByLabelText('Mission')).toHaveAttribute('aria-invalid', 'true');
-        expect(fake).not.toHaveBeenCalled();
+        expect(writes).toEqual([]);
     });
 
     it('clears the error when the user types again', async () => {
@@ -109,8 +104,8 @@ describe('editing the mission of a session', () => {
         expect(screen.getByRole('alert')).toBeEmptyDOMElement();
     });
 
-    it('keeps the modal open with an error when the server refuses the mission', async () => {
-        fakeBackendByPath(() => ({ status: 400, body: { success: false, error: 'Invalid session data' } }));
+    it.each(['the database refuses the mission', 'the database cannot be reached'])('keeps the modal open with an error when %s', async () => {
+        fakeFirebase.failWrites(new Error('offline'));
         const { onMissionChanged } = renderMenu();
         await userEvent.click(screen.getByRole('button', { name: 'Edit Mission' }));
         await userEvent.type(await screen.findByLabelText('Mission'), '!');
@@ -120,18 +115,7 @@ describe('editing the mission of a session', () => {
         expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
 
-    it('keeps the modal open with an error when the server cannot be reached', async () => {
-        fakeBackendByPath(() => new Error('offline'));
-        renderMenu();
-        await userEvent.click(screen.getByRole('button', { name: 'Edit Mission' }));
-        await userEvent.type(await screen.findByLabelText('Mission'), '!');
-        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-        expect(await screen.findByText("Couldn't reach the server. Try again.")).toBeInTheDocument();
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-    });
-
     it('closes with Escape, and with the close button, without saving', async () => {
-        const fake = fakeBackendByPath(() => ({ status: 200, body: { success: true } }));
         renderMenu();
         await userEvent.click(screen.getByRole('button', { name: 'Edit Mission' }));
         await screen.findByRole('dialog');
@@ -140,6 +124,6 @@ describe('editing the mission of a session', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Edit Mission' }));
         await userEvent.click(await screen.findByRole('button', { name: 'Close edit mission form' }));
         expect(screen.queryByRole('dialog')).toBeNull();
-        expect(fake).not.toHaveBeenCalled();
+        expect(writes).toEqual([]);
     });
 });

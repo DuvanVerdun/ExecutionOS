@@ -3,11 +3,9 @@ import { router } from 'expo-router';
 import { authStore } from '@/auth/state';
 import { resetDashboardData } from '@/dashboard/dashboard';
 import { t } from '@/i18n/i18n';
-import { errorStatus } from '@/lib/errors';
+import { errorCode } from '@/lib/errors';
 import { waitForMinimumFeedback } from '@/lib/timing';
 import { showMessage } from '@/message';
-import { handleRoomMissionChange } from '@/rooms/room-session';
-import { roomSessionStore } from '@/rooms/room-session-state';
 import { loadStreakCelebration, showStreakCelebration } from '@/streak/celebration';
 import { loadStreak } from '@/streak/streak';
 import { postSession } from './api';
@@ -31,10 +29,6 @@ export function handleMissionChange(value: string): void {
     reviewStore.update({ saveMessage: problem });
     if (problem) return;
     const mission = value.trim();
-    if (roomSessionStore.get().active) {
-        void handleRoomMissionChange(mission);
-        return;
-    }
     updateActiveSession({ currentMission: mission });
     void saveActiveSession(sessionStore.get().active);
 }
@@ -97,8 +91,8 @@ export async function handleFinishWork(): Promise<FinishOutcome> {
             saved = true;
         } catch (error) {
             console.error('Save error:', error);
-            const status = errorStatus(error);
-            const rejected = status !== undefined && status >= 400 && status < 500 && ![401, 403, 408, 429].includes(status);
+            const code = errorCode(error);
+            const rejected = code === 'permission-denied' || code === 'invalid-argument';
             if (rejected) {
                 if (queued) await sessionQueue.remove(userId, submission.submissionId);
                 sessionStore.update({ pendingSubmission: null });

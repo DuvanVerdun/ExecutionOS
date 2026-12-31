@@ -31,8 +31,6 @@ export function PlanScreen() {
 
                 <section className="plan-content">
                     <MissionCard
-                        idPrefix="plan"
-                        className="plan-input-section"
                         mission={mission}
                         targetTime={targetTime}
                         error={error}
