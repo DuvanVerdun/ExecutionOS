@@ -634,6 +634,7 @@ button {
     --header-gap: clamp(24px, 4.166667vw, 96px);
     --header-avatar-size: clamp(28px, 2.5vw, 64px);
     --header-height: clamp(48px, 4.166667vw, 96px);
+    --header-panel-gap: clamp(10px, 0.833333vw, 20px);
     top: var(--header-offset);
     height: var(--header-height);
     padding: 0 var(--header-padding);
@@ -673,7 +674,6 @@ button {
 }
 
 .settings-container {
-    position: relative;
     order: 2;
 }
 
@@ -703,7 +703,7 @@ button {
 
 .settings-menu {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + var(--header-panel-gap));
     right: 0;
     z-index: 2;
     box-sizing: border-box;
@@ -803,7 +803,7 @@ button {
 #dashboard-streak-popup {
     --calendar-size-unit: clamp(0.625px, 0.052083333vw, 1.25px);
     position: absolute;
-    top: calc(100% + 16 * var(--calendar-size-unit));
+    top: calc(100% + var(--header-panel-gap));
     right: 0;
     z-index: 20;
     box-sizing: border-box;
@@ -3118,6 +3118,7 @@ body[data-screen="room"] .floating-message {
         --header-padding: var(--mobile-pill-inset);
         --header-gap: 16px;
         --header-avatar-size: 32px;
+        --header-panel-gap: min(12.8px, calc((100vw - 32px) / 28.75));
     }
 
     .plan-header {
