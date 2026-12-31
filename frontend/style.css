@@ -775,7 +775,50 @@ button {
     cursor: default;
 }
 
+#plan-streak-btn,
+#dashboard-streak-btn {
+    /* The padding is paid back by the negative margin, so the button keeps the place it had. */
+    padding: 0.35em 0.6em;
+    margin: -0.35em -0.6em;
+    border: none;
+    border-radius: 0.6em;
+    background: none;
+    color: var(--color-white);
+    font-family: inherit;
+    font-size: clamp(14px, 1.25vw, 30px);
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+#plan-streak-btn:hover,
+#dashboard-streak-btn:hover,
+#plan-streak-btn[aria-expanded='true'],
+#dashboard-streak-btn[aria-expanded='true'] {
+    background-color: var(--color-surface-selected);
+}
+
+#plan-streak-popup,
+#dashboard-streak-popup {
+    --calendar-size-unit: clamp(0.625px, 0.052083333vw, 1.25px);
+    position: absolute;
+    top: calc(100% + 16 * var(--calendar-size-unit));
+    right: 0;
+    z-index: 20;
+    box-sizing: border-box;
+    width: min(calc(460 * var(--calendar-size-unit)), calc(100vw - 32px));
+    max-height: calc(100dvh - var(--header-offset) - var(--header-height) - 48 * var(--calendar-size-unit));
+    overflow-y: auto;
+    padding: calc(36 * var(--calendar-size-unit));
+    border: var(--calendar-size-unit) solid var(--color-border);
+    border-radius: calc(24 * var(--calendar-size-unit));
+    background-color: var(--color-surface);
+}
+
 /* The streak calendar and every menu grow out of their top right corner when they open. */
+#plan-streak-popup,
+#dashboard-streak-popup,
 .dashboard-session-menu,
 .dashboard-filter-menu,
 .settings-menu {
@@ -795,6 +838,8 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    #plan-streak-popup,
+    #dashboard-streak-popup,
     .dashboard-session-menu,
     .dashboard-filter-menu,
     .settings-menu {
@@ -802,6 +847,8 @@ button {
     }
 }
 
+#plan-streak-popup,
+#dashboard-streak-popup,
 .dashboard-session-menu,
 .dashboard-filter-menu,
 .settings-menu {
@@ -2399,6 +2446,8 @@ button {
 
     .plan-header::before,
     .dashboard-header::before,
+    #plan-streak-popup,
+    #dashboard-streak-popup,
     .floating-message {
         background-color: rgb(20 20 20 / 85%);
         -webkit-backdrop-filter: blur(16px);
@@ -2416,6 +2465,12 @@ button {
 
 .session-save-error {
     color: var(--color-cta);
+}
+
+:is(#review-finish-btn, #review-continue-btn, #dashboard-retry-btn):disabled {
+    opacity: 0.65;
+    cursor: wait;
+    filter: none;
 }
 
 /* Modal Styles
@@ -3079,6 +3134,12 @@ body[data-screen="room"] .floating-message {
         font-size: 20px;
     }
 
+    #plan-streak-btn,
+    #dashboard-streak-btn {
+        margin: 0;
+        font-size: 18px;
+    }
+
     .header-nav {
         position: fixed;
         z-index: 10;
@@ -3137,6 +3198,12 @@ body[data-screen="room"] .floating-message {
         bottom: calc(var(--mobile-nav-height) + 16px);
         width: 48px;
         height: 48px;
+    }
+
+    #plan-streak-popup,
+    #dashboard-streak-popup {
+        --calendar-size-unit: min(0.8px, calc((100vw - 32px) / 460));
+        max-height: calc(100dvh - var(--header-offset) - var(--header-height) - var(--mobile-nav-height) - 32px);
     }
 
     .streak-day-summary {
