@@ -4,7 +4,7 @@ A deep work consistency tracker for web and Android: **Plan → Focus → Review
 
 I built it to solve my own problem, following plans I had already made. I designed, built, tested, and deployed it alone, end to end.
 
-**[Web app](https://executionos-mvp.netlify.app/)** · **[Android app (APK)](https://drive.google.com/file/d/1rgllTbfCE0WINdLTngh_g_x61Eg2Elqc/view?usp=sharing)** · Source: [`mobile/`](mobile/)
+**[Web app](https://executionos-mvp.netlify.app/)** · **[Android app (APK)](https://drive.google.com/file/d/102PqK_vrIuYFCi9ljLZaI3rSwYcaSVNG/view?usp=sharing)** · Source: [`mobile/`](mobile/)
 
 <img src="docs/images/dashboard.png" alt="ExecutionOS dashboard on desktop" width="100%">
 
