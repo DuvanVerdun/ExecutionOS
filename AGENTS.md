@@ -127,7 +127,8 @@ After implementation:
 
 Do not claim untested behavior works.
 
-Before answering that a change is done, run the checks CI runs, in WSL Ubuntu:
+Before answering that a change is done, run the checks CI runs, in WSL Ubuntu, with the Node version of `.nvmrc`
+(`nvm use`):
 
 - Frontend: `npm run typecheck`, `npm run lint`, `npm test`.
 - Mobile: `npm run typecheck` and `npm run lint` in `mobile/`.

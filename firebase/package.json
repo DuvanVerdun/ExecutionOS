@@ -7,7 +7,7 @@
         "test": "node test-rules.mjs"
     },
     "dependencies": {
-        "firebase": "^12.19.0",
+        "firebase": "^13.5.1",
         "firebase-admin": "^14.7.0"
     }
 }

@@ -2,7 +2,9 @@
 
 ## Current State
 
-**v0.9.0 is built on the branch `v0.9.0` and waits for the owner's test.** It is not merged into `main`.
+**v0.9.1 is built on the branch `v0.9.1` and waits for the owner's test.** It is not merged into `main`.
+
+- v0.9.0 (tag `v0.9.0`) passed the owner's test on web and Expo Go. v0.9.1 upgrades it to Firebase 13 and Node 24.
 
 - It moves accounts and data to Firebase and removes the Landing, Rooms, Profile, following, Feedback and usernames.
 - v0.8.1 is the version in production, without its server: the old web app cannot sign in since Render was turned off.
@@ -11,6 +13,7 @@
 ## Before shipping
 
 - Test the web app and the Android app (Expo Go).
+- Check that Netlify builds with Node 24.
 - Merge into `main`, which deploys the web app. Then build the APK and update its link in `README.md`.
 
 ## Leftovers
