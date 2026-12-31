@@ -14,7 +14,6 @@ I built it to solve my own problem, following plans I had already made. I design
 
 - A focus timer based on timestamps, so it stays correct when the tab sleeps or the app closes.
 - Session reviews, trends, streaks, and a consistency calendar.
-- Co-DeepWork Rooms to work with others through a link, and following friends to see their streaks.
 - Web (desktop and phone layout) and Android, in Spanish and English.
 
 ## Stack
@@ -23,15 +22,14 @@ I built it to solve my own problem, following plans I had already made. I design
 |---|---|
 | Web | React, TypeScript (strict), Vite |
 | Android | React Native, Expo, TypeScript (strict) |
-| Backend | Flask, SQLAlchemy 2.0, Turso / SQLite |
-| Deploy | Netlify, Render, EAS Build |
+| Data and accounts | Firestore with security rules, Firebase Authentication |
+| Deploy | Netlify, Firebase, EAS Build |
 
 ## Quality
 
-- Backend: pytest and strict pyright.
 - Web: Vitest, strict TypeScript, ESLint.
 - GitHub Actions runs all of it on every push.
-- The Android app has strict TypeScript and ESLint, but no tests yet, and CI does not run it.
+- The Android app has strict TypeScript and ESLint, but no tests yet.
 
 ## How I work
 

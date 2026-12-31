@@ -2,25 +2,22 @@
 
 ## Current State
 
-**v0.8.1 is shipped.**
+**v0.9.0 is built on the branch `v0.9.0` and waits for the owner's test.** It is not merged into `main`.
 
-- It shipped Dec 15, 2026. The mission can be edited in place on Review, on the web and Android.
-- v0.8 (Mobile) is the last version with its own entry in `docs/changelog.md`.
-- Technical design is in `docs/architecture.md`, and behavior in `docs/product.md`.
+- It moves accounts and data to Firebase and removes the Landing, Rooms, Profile, following, Feedback and usernames.
+- v0.8.1 is the version in production, without its server: the old web app cannot sign in since Render was turned off.
+- What it delivered is in `docs/changelog.md`, the design in `docs/architecture.md`, and behavior in `docs/product.md`.
 
-## In Progress
+## Before shipping
 
-No version is in progress.
-
-While a version is in progress, its plans live in this file. At ship, each one moves
-to the doc that owns it.
+- Test the web app and the Android app (Expo Go).
+- Merge into `main`, which deploys the web app. Then build the APK and update its link in `README.md`.
+- Before merging, check that no session was recorded after the backup of Dec 31, 2026.
 
 ## Leftovers
 
-- **Landing and Auth** do not mention profiles or friends yet.
-- **Register** checks the password rules only on the page, not on the server.
+- **AccPal** no longer receives work time. It needs a way to read it from Firebase.
+- **Android app:** it has no tests. A phone with the old APK stops working.
 - **iPhone app and app stores:** the Android app is installed from an APK.
-- **Offline mode:** both apps only queue finished sessions.
-- **Mobile checks:** the mobile app has no tests, and GitHub Actions does not run its typecheck and lint.
-- **A sleeping phone ends a room session** after 3 minutes without a heartbeat. Keeping it alive needs a foreground service.
-- **Room links** open the app only when the user picks it. Verified links need `assetlinks.json` on the web host.
+- **Offline mode:** both apps only queue finished sessions, and opening them needs a connection.
+- **README screenshots** show the old header.

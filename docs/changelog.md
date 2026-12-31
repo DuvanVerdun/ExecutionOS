@@ -3,6 +3,13 @@
 Each version is a meaningful product step. Small fixes and polish get their
 own commits, not their own entry.
 
+## v0.9 — Firebase (Dec 31, 2026)
+
+- Accounts and data moved to Firebase, with the existing users, passwords and sessions.
+- The Landing, Rooms, Profile, following, Feedback and usernames are gone. Login and Register ask for email and password.
+- A settings icon in the header opens a menu with language, password and logout.
+- The mobile app's typecheck and lint run in GitHub Actions.
+
 ## v0.8 — Mobile (Dec 1, 2026)
 
 - The web app works on phones: one layout up to 950 px wide, with the navigation at the bottom. Desktop stays the same.
