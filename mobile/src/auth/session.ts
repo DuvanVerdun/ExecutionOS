@@ -1,29 +1,23 @@
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '@/firebase';
 import { logout } from './api';
-import { refreshAccessToken } from './http';
-import { authStore, setSignedIn, setSignedOut } from './state';
-import { clearRefreshToken } from './storage';
+import { setSignedIn, setSignedOut } from './state';
 
-/** Sign the user in again from the refresh token of the phone, when the app opens. Without a valid token the user is signed out. */
-export async function restoreSession(): Promise<void> {
-    authStore.update({ status: 'starting' });
-    try {
-        const credentials = await refreshAccessToken();
-        if (credentials === null) setSignedOut();
-        else setSignedIn(credentials);
-    } catch {
-        authStore.update({ status: 'unreachable' });
-    }
+/** Follow the sign-in of the phone: the one that was kept when the app opens, and every change after it. */
+export function watchSignIn(): () => void {
+    return onAuthStateChanged(auth, /** Keep who is signed in. */ (user) => {
+        if (user) setSignedIn(user.uid);
+        else setSignedOut();
+    });
 }
 
-/** End the session on the server and forget it on the phone. Return false when the server could not end it. */
+/** End the sign-in on this phone. Return false when it could not be ended. */
 export async function signOut(): Promise<boolean> {
     try {
-        const result = await logout();
-        if (!result.success) return false;
-    } catch {
+        await logout();
+        return true;
+    } catch (error) {
+        console.error('Could not sign out:', error);
         return false;
     }
-    await clearRefreshToken();
-    setSignedOut();
-    return true;
 }

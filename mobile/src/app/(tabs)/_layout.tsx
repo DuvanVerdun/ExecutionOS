@@ -3,10 +3,8 @@ import { Tabs, type BottomTabBarButtonProps } from 'expo-router/tabs';
 import { useEffect, type ComponentType } from 'react';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DashboardIcon, PlanIcon, RoomsIcon, UserIcon } from '@/components/icons';
+import { DashboardIcon, PlanIcon } from '@/components/icons';
 import { useT, type TranslationKey } from '@/i18n/i18n';
-import { openOwnProfile } from '@/profile/profile';
-import { joinPendingRoom } from '@/rooms/join';
 import { takeRestoredScreen } from '@/session/restore';
 import { syncOfflineWork } from '@/session/sync';
 import { loadStreak } from '@/streak/streak';
@@ -52,15 +50,13 @@ const ITEM_HEIGHT = PILL_HEIGHT + 2 * BAR_PADDING;
 
 const TABS = [
     { name: 'plan', title: 'nav.plan', Icon: PlanIcon },
-    { name: 'dashboard', title: 'nav.dashboard', Icon: DashboardIcon },
-    { name: 'rooms', title: 'nav.rooms', Icon: RoomsIcon },
-    { name: 'profile', title: 'header.openProfile', Icon: UserIcon }
+    { name: 'dashboard', title: 'nav.dashboard', Icon: DashboardIcon }
 ] as const satisfies readonly { name: string; title: TranslationKey; Icon: ComponentType<{ color: string }> }[];
 
 /**
  * The screens of someone who is signed in, with the tab bar at the bottom. It shows icons only, and each tab has its name for screen readers.
- * Touching the Profile tab always shows the user's own profile, also when it is already open on someone else's.
- * When it opens, it loads the streak, opens the work that was left unfinished, or joins the room of a link that the user came with. Each time the app comes back, it sends the sessions that waited.
+ *
+ * When it opens, it loads the streak and opens the work that was left unfinished. Each time the app comes back, it sends the sessions that waited.
  */
 export default function TabsLayout() {
     const t = useT();
@@ -72,7 +68,6 @@ export default function TabsLayout() {
         const restoredScreen = takeRestoredScreen();
         if (restoredScreen === 'focus') router.push('/focus');
         if (restoredScreen === 'review') router.push('/review');
-        if (restoredScreen === null) void joinPendingRoom();
         const subscription = AppState.addEventListener('change', /** Send the waiting sessions when the app comes back. */ (state) => {
             if (state === 'active') void syncOfflineWork();
         });
@@ -99,7 +94,6 @@ export default function TabsLayout() {
                         tabBarAccessibilityLabel: t(title),
                         tabBarIcon: ({ focused }) => <TabIcon Icon={Icon} isFocused={focused} />
                     }}
-                    listeners={name === 'profile' ? { tabPress: () => { void openOwnProfile(); } } : undefined}
                 />
             ))}
         </Tabs>

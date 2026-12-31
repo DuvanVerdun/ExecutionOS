@@ -1,15 +1,4 @@
-/** A request failed with this HTTP status. */
-export class StatusError extends Error {
-    readonly status: number;
-
-    constructor(message: string, status: number) {
-        super(message);
-        this.name = 'StatusError';
-        this.status = status;
-    }
-}
-
-/** Return the HTTP status of a caught value, or undefined when it has none. */
-export function errorStatus(error: unknown): number | undefined {
-    return error instanceof StatusError ? error.status : undefined;
+/** Return the code of a caught Firebase error, like `auth/invalid-credential` or `permission-denied`, or undefined when it has none. */
+export function errorCode(error: unknown): string | undefined {
+    return typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string' ? error.code : undefined;
 }

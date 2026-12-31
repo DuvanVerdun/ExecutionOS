@@ -1,7 +1,6 @@
 import { formatLocalDate, normalizePeriodAnchor, parseLocalDate, shiftPeriodAnchor } from '@/lib/dates';
 import { createStore } from '@/lib/store';
 import { loadStreak } from '@/streak/streak';
-import type { ApiSuccess } from '@/types/api';
 import type { DashboardData, DashboardMetric, DashboardPeriod } from '@/types/dashboard';
 import type { DailySummary, HistoryCursor, HistorySession } from '@/types/session';
 import { fetchDashboardData, fetchSessionsPage } from './api';
@@ -52,14 +51,14 @@ let loadGeneration = 0;
 
 /** What a period showed when it loaded. */
 interface LoadedPeriod {
-    dashboardResult: ApiSuccess<DashboardData>;
+    dashboardResult: DashboardData;
     firstPage: SessionList;
 }
 
 /** The periods that were loaded, by period and first date. A period that comes back shows what it had while its new data loads. */
 const periodCache = new Map<string, LoadedPeriod>();
 
-/** Give the selected period its first date, today's, when it has none. The server asks for a date also for all time, and then ignores it. */
+/** Give the selected period its first date, today's, when it has none. All time ends on that date. */
 function initializeAnchorDate(): void {
     const { period, anchorDates } = dashboardStore.get();
     if (anchorDates[period]) return;
@@ -96,7 +95,6 @@ export async function loadMoreSessions(): Promise<void> {
     try {
         const result = await fetchSessionsPage(state.period, state.anchorDates[state.period], state.nextCursor);
         if (generation !== loadGeneration) return;
-        if (!result.success) throw new Error(result.error);
         const current = dashboardStore.get();
         dashboardStore.update({
             sessions: [...current.sessions, ...result.sessions],
@@ -112,8 +110,8 @@ export async function loadMoreSessions(): Promise<void> {
     }
 }
 
-/** Show a new mission on a session of the list. The server has already saved it, and no total depends on it. */
-export function setSessionMission(sessionId: number, mission: string): void {
+/** Show a new mission on a session of the list. The database has already saved it, and no total depends on it. */
+export function setSessionMission(sessionId: string, mission: string): void {
     periodCache.clear();
     dashboardStore.update({
         sessions: dashboardStore.get().sessions.map(/** Change the mission of the matching session. */ (session) => (
@@ -133,7 +131,7 @@ export function retryPagination(): void {
 type SessionList = Pick<DashboardState, 'sessions' | 'dailySummaries' | 'nextCursor'>;
 
 /** Show loaded Dashboard data: the summary and trend, the sessions, and the position of the next page. */
-function showDashboard(dashboardResult: ApiSuccess<DashboardData>, firstPage: SessionList): void {
+function showDashboard(dashboardResult: DashboardData, firstPage: SessionList): void {
     const { period, anchorDates } = dashboardStore.get();
     const nextAnchorDates = period !== 'all_time' && dashboardResult.period.start_date
         ? { ...anchorDates, [period]: dashboardResult.period.start_date }
@@ -174,8 +172,6 @@ export async function loadDashboard(): Promise<void> {
             fetchSessionsPage(period, anchorDate)
         ]);
         if (generation !== loadGeneration) return;
-        if (!dashboardResult.success) throw new Error(dashboardResult.error);
-        if (!page.success) throw new Error(page.error);
         const firstPage = { sessions: page.sessions, dailySummaries: page.daily_summaries, nextCursor: page.next_cursor };
         periodCache.set(cacheKey, { dashboardResult, firstPage });
         showDashboard(dashboardResult, firstPage);
@@ -194,7 +190,6 @@ async function fetchSessionsAtLeast(period: DashboardPeriod, anchorDate: string,
     let list: SessionList = { sessions: [], dailySummaries: {}, nextCursor: null };
     do {
         const page = await fetchSessionsPage(period, anchorDate, list.nextCursor);
-        if (!page.success) throw new Error(page.error);
         list = {
             sessions: [...list.sessions, ...page.sessions],
             dailySummaries: { ...list.dailySummaries, ...page.daily_summaries },
@@ -209,7 +204,7 @@ async function fetchSessionsAtLeast(period: DashboardPeriod, anchorDate: string,
  * The session leaves the list at once. The summary, the trend and the daily summaries then refresh in place,
  * and the list keeps the length it had. If the refresh fails, the whole Dashboard loads again.
  */
-export async function refreshDashboard(deletedSessionId: number): Promise<void> {
+export async function refreshDashboard(deletedSessionId: string): Promise<void> {
     const generation = ++loadGeneration;
     periodCache.clear();
     const { period, anchorDates, sessions } = dashboardStore.get();
@@ -223,7 +218,6 @@ export async function refreshDashboard(deletedSessionId: number): Promise<void> 
             fetchSessionsAtLeast(period, anchorDate, remaining.length)
         ]);
         if (generation !== loadGeneration) return;
-        if (!dashboardResult.success) throw new Error(dashboardResult.error);
         showDashboard(dashboardResult, list);
         await loadStreak();
     } catch (error) {

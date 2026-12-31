@@ -2,20 +2,20 @@ import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, type TextInputInstance } from 'react-native';
 import { login } from '@/auth/api';
-import { setSignedIn } from '@/auth/state';
 import { AuthField } from '@/components/AuthField';
 import { AuthScreen } from '@/components/AuthScreen';
 import { Button } from '@/components/Button';
 import { useT } from '@/i18n/i18n';
+import { errorCode } from '@/lib/errors';
 import { colors, fonts } from '@/theme';
 
 /** Draw the Login screen. */
 export default function LoginScreen() {
     const t = useT();
     const router = useRouter();
-    const [identifier, setIdentifier] = useState('');
+    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [identifierError, setIdentifierError] = useState('');
+    const [emailError, setEmailError] = useState('');
     const [passwordError, setPasswordError] = useState('');
     const [generalError, setGeneralError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,18 +25,18 @@ export default function LoginScreen() {
     async function handleLogin(): Promise<void> {
         if (isSubmitting) return;
         setGeneralError('');
-        const identifierProblem = identifier ? '' : t('auth.login.identifierRequired');
+        const emailProblem = email.trim() ? '' : t('auth.register.emailRequired');
         const passwordProblem = password ? '' : t('auth.login.passwordRequired');
-        setIdentifierError(identifierProblem);
+        setEmailError(emailProblem);
         setPasswordError(passwordProblem);
-        if (identifierProblem || passwordProblem) return;
+        if (emailProblem || passwordProblem) return;
         setIsSubmitting(true);
         try {
-            const result = await login(identifier, password);
-            if (result.success) setSignedIn(result);
-            else setGeneralError(result.status === 401 ? t('auth.login.wrongCredentials') : t('auth.login.failed'));
-        } catch {
-            setGeneralError(t('common.serverUnreachable'));
+            await login(email, password);
+        } catch (error) {
+            const code = errorCode(error);
+            if (code === 'auth/network-request-failed') setGeneralError(t('common.serverUnreachable'));
+            else setGeneralError(code === 'auth/invalid-credential' || code === 'auth/invalid-email' ? t('auth.login.wrongCredentials') : t('auth.login.failed'));
         } finally {
             setIsSubmitting(false);
         }
@@ -45,9 +45,9 @@ export default function LoginScreen() {
     return (
         <AuthScreen title={t('auth.login.title')}>
             <AuthField
-                label={t('auth.login.identifierLabel')} value={identifier} error={identifierError} autoComplete="username"
-                returnKeyType="next" onSubmitEditing={() => { passwordRef.current?.focus(); }}
-                onChangeText={(value) => { setIdentifier(value); setIdentifierError(''); setGeneralError(''); }}
+                label={t('auth.login.emailLabel')} value={email} error={emailError} autoComplete="email"
+                keyboardType="email-address" returnKeyType="next" onSubmitEditing={() => { passwordRef.current?.focus(); }}
+                onChangeText={(value) => { setEmail(value); setEmailError(''); setGeneralError(''); }}
             />
             <AuthField
                 inputRef={passwordRef} isPassword label={t('auth.passwordLabel')} value={password} error={passwordError}

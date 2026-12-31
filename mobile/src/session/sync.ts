@@ -1,7 +1,7 @@
 import { authStore } from '@/auth/state';
 import { resetDashboardData } from '@/dashboard/dashboard';
 import { t } from '@/i18n/i18n';
-import { errorStatus } from '@/lib/errors';
+import { errorCode } from '@/lib/errors';
 import { showMessage } from '@/message';
 import { loadStreak } from '@/streak/streak';
 import { postSession } from './api';
@@ -12,7 +12,7 @@ let isSyncingSessions = false;
 
 /** Send the sessions that the phone kept while it had no way to reach the server. */
 export async function syncOfflineWork(): Promise<void> {
-    if (!authStore.get().accessToken || isSyncingSessions || sessionStore.get().isFinishing) return;
+    if (isSyncingSessions || sessionStore.get().isFinishing) return;
     const userId = authStore.get().userId;
     if (userId === null) return;
     isSyncingSessions = true;
@@ -32,11 +32,11 @@ export async function syncOfflineWork(): Promise<void> {
     } catch (error) {
         console.error('Session sync failed:', error);
         if (authStore.get().userId !== userId) return;
-        const status = errorStatus(error);
+        const code = errorCode(error);
         let message = t('sync.waiting');
         if (!queueLoaded) message = t('sync.unreadable');
-        else if (status === 401 || status === 403) message = t('sync.signIn');
-        else if (status === 400 || status === 409) message = t('sync.needsAttention');
+        else if (code === 'unauthenticated') message = t('sync.signIn');
+        else if (code === 'permission-denied' || code === 'invalid-argument') message = t('sync.needsAttention');
         showMessage(message);
     } finally {
         isSyncingSessions = false;

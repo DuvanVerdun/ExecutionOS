@@ -1,5 +1,4 @@
 import { formatLocalDate } from '@/lib/dates';
-import { errorStatus } from '@/lib/errors';
 import { createStore } from '@/lib/store';
 import { fetchStreak } from './api';
 import { pickPledge, type Pledge } from './pledges';
@@ -28,12 +27,11 @@ export async function loadStreakCelebration(): Promise<StreakCelebration | null>
     const today = formatLocalDate(new Date());
     try {
         const result = await fetchStreak(today);
-        if (!result.success) return null;
         const day = result.calendar.days.find(/** Find today in the calendar. */ (item) => item.date === today);
         if (day?.state !== 'work' || day.total_sessions !== 1) return null;
         return { from: result.current_streak - 1, to: result.current_streak };
     } catch (error) {
-        if (errorStatus(error) !== 401) console.error('Could not load the streak after the session:', error);
+        console.error('Could not load the streak after the session:', error);
         return null;
     }
 }

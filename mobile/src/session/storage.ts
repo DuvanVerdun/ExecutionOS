@@ -18,18 +18,18 @@ function inQueueOrder<T>(change: () => Promise<T>): Promise<T> {
 export const sessionQueue = {
     cap: 15,
     /** Return the account-specific queue key. */
-    storageKey(userId: number): string {
+    storageKey(userId: string): string {
         return `executionOS_sessionQueue:${userId}`;
     },
     /** Read the account's queued submissions. Only this app writes the queue, so its items are trusted. */
-    async load(userId: number): Promise<SessionSubmission[]> {
+    async load(userId: string): Promise<SessionSubmission[]> {
         const stored = await AsyncStorage.getItem(this.storageKey(userId));
         const items: unknown = stored ? JSON.parse(stored) : [];
         if (!Array.isArray(items)) throw new Error('Invalid saved session queue');
         return items as SessionSubmission[];
     },
     /** Queue a submission. */
-    add(userId: number, item: SessionSubmission): Promise<void> {
+    add(userId: string, item: SessionSubmission): Promise<void> {
         return inQueueOrder(async () => {
             const items = await this.load(userId);
             if (items.some(/** Match an already queued submission by its ID. */ (saved) => saved.submissionId === item.submissionId)) return;
@@ -38,7 +38,7 @@ export const sessionQueue = {
         });
     },
     /** Remove a confirmed submission. */
-    remove(userId: number, submissionId: string): Promise<void> {
+    remove(userId: string, submissionId: string): Promise<void> {
         return inQueueOrder(async () => {
             const items = (await this.load(userId)).filter(/** Retain submissions other than the confirmed one. */ (item) => item.submissionId !== submissionId);
             await AsyncStorage.setItem(this.storageKey(userId), JSON.stringify(items));

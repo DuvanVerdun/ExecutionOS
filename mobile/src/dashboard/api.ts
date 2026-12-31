@@ -1,21 +1,23 @@
-import { apiFetch } from '@/auth/http';
-import { getTimezone } from '@/lib/dates';
-import type { ApiResult } from '@/types/api';
+import { authStore } from '@/auth/state';
+import { formatLocalDate } from '@/lib/dates';
+import { loadSessionRecords } from '@/session/records';
 import type { DashboardData, DashboardPeriod } from '@/types/dashboard';
-import type { HistoryCursor, HistoryPage } from '@/types/session';
+import type { HistoryCursor, HistoryPage, SessionRecord } from '@/types/session';
+import { buildDashboardData, buildHistoryPage } from './stats';
 
-/** Request summary and trend data for the selected period. */
-export function fetchDashboardData(period: DashboardPeriod, anchorDate: string): Promise<ApiResult<DashboardData>> {
-    const params = new URLSearchParams({ period, anchor_date: anchorDate, timezone: getTimezone() });
-    return apiFetch<ApiResult<DashboardData>>({ path: `dashboard?${params.toString()}`, method: 'GET' });
+/** Return the sessions of the signed-in account. */
+function loadOwnRecords(): Promise<readonly SessionRecord[]> {
+    const { userId } = authStore.get();
+    if (userId === null) throw new Error('Nobody is signed in');
+    return loadSessionRecords(userId);
 }
 
-/** Request a filtered page of sessions and daily summaries. */
-export function fetchSessionsPage(period: DashboardPeriod, anchorDate: string, cursor: HistoryCursor | null = null): Promise<ApiResult<HistoryPage>> {
-    const params = new URLSearchParams({ period, anchor_date: anchorDate, timezone: getTimezone() });
-    if (cursor) {
-        params.set('cursor_date', cursor.date);
-        params.set('cursor_id', String(cursor.id));
-    }
-    return apiFetch<ApiResult<HistoryPage>>({ path: `get-sessions?${params.toString()}`, method: 'GET' });
+/** Return the summary and trend data of the selected period. */
+export async function fetchDashboardData(period: DashboardPeriod, anchorDate: string): Promise<DashboardData> {
+    return buildDashboardData(await loadOwnRecords(), period, anchorDate, formatLocalDate(new Date()));
+}
+
+/** Return a page of the sessions of a period and their daily summaries. */
+export async function fetchSessionsPage(period: DashboardPeriod, anchorDate: string, cursor: HistoryCursor | null = null): Promise<HistoryPage> {
+    return buildHistoryPage(await loadOwnRecords(), period, anchorDate, cursor);
 }

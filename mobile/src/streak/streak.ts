@@ -71,7 +71,6 @@ export async function loadStreak(): Promise<void> {
     try {
         const result = await fetchStreak(anchorDate);
         if (generation !== loadGeneration) return;
-        if (!result.success) throw new Error(result.error);
         const loaded = { calendar: result.calendar, restDaysRemaining: result.rest_days_remaining_this_week };
         monthCache.set(month, loaded);
         streakStore.update({ view: 'ready', ...loaded, currentStreak: result.current_streak, totalWorkedDays: result.total_worked_days });
@@ -85,11 +84,5 @@ export async function loadStreak(): Promise<void> {
 /** Show the previous or next calendar month. */
 export function shiftStreakMonth(direction: number): void {
     streakStore.update({ anchorDate: shiftMonthAnchor(streakStore.get().anchorDate, direction) });
-    void loadStreak();
-}
-
-/** Go back to the month of today, and load it. */
-export function showCurrentStreakMonth(): void {
-    streakStore.update({ anchorDate: formatLocalDate(new Date()) });
     void loadStreak();
 }

@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
 import { AuthField } from '@/components/AuthField';
 import { Button } from '@/components/Button';
+import { FormModal } from '@/components/FormModal';
 import { useT } from '@/i18n/i18n';
-import { SettingsForm, SettingsHeading, SettingsStatus } from './SettingsParts';
-import { changePassword, type PasswordField } from './settings';
+import { colors, fonts } from '@/theme';
+import { submitPasswordChange, type PasswordField } from './password';
 
 /** The message about the last attempt: the field it is about, and the text. */
 interface PasswordMessage {
@@ -11,8 +13,8 @@ interface PasswordMessage {
     text: string;
 }
 
-/** Draw the form that changes the password: the current one, the new one, and the new one again. */
-export function PasswordSection() {
+/** Draw the window that changes the password: the current one, the new one, and the new one again. */
+export function PasswordModal({ onClose }: { onClose: () => void }) {
     const t = useT();
     const [current, setCurrent] = useState('');
     const [next, setNext] = useState('');
@@ -20,6 +22,7 @@ export function PasswordSection() {
     const [message, setMessage] = useState<PasswordMessage | null>(null);
     const [isSaved, setIsSaved] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const formError = message?.field === 'form' ? message.text : '';
 
     /** Return the error of a field, or an empty text. */
     function errorOf(field: PasswordField): string {
@@ -39,7 +42,7 @@ export function PasswordSection() {
         setIsSaving(true);
         setMessage(null);
         setIsSaved(false);
-        const outcome = await changePassword(current, next, confirmation);
+        const outcome = await submitPasswordChange(current, next, confirmation);
         setIsSaving(false);
         if (outcome.kind === 'error') {
             setMessage({ field: outcome.field, text: outcome.message });
@@ -52,8 +55,8 @@ export function PasswordSection() {
     }
 
     return (
-        <SettingsForm>
-            <SettingsHeading text={t('settings.passwordText')} title={t('settings.password')} />
+        <FormModal closeLabel={t('settings.close')} isBusy={isSaving} title={t('settings.changePassword')} onClose={onClose}>
+            <Text style={styles.text}>{t('settings.passwordText')}</Text>
             <AuthField
                 autoComplete="current-password" error={errorOf('current')} isPassword label={t('settings.currentPassword')}
                 value={current} onChangeText={(value) => { edit(setCurrent, value); }}
@@ -66,8 +69,30 @@ export function PasswordSection() {
                 autoComplete="new-password" error={errorOf('confirm')} isPassword label={t('settings.confirmPassword')}
                 value={confirmation} onChangeText={(value) => { edit(setConfirmation, value); }}
             />
-            <SettingsStatus isSuccess={isSaved} text={isSaved ? t('settings.passwordChanged') : errorOf('form')} />
-            <Button disabled={isSaving} tone={isSaving ? 'quiet' : 'cta'} label={isSaving ? t('common.saving') : t('settings.changePassword')} onPress={() => { void handleSubmit(); }} />
-        </SettingsForm>
+            {(isSaved || formError !== '') && (
+                <Text accessibilityLiveRegion="polite" style={[styles.status, isSaved && styles.success]}>
+                    {isSaved ? t('settings.passwordChanged') : formError}
+                </Text>
+            )}
+            <Button disabled={isSaving} label={isSaving ? t('common.saving') : t('settings.changePassword')} onPress={() => { void handleSubmit(); }} />
+        </FormModal>
     );
 }
+
+const styles = StyleSheet.create({
+    text: {
+        color: colors.text,
+        fontFamily: fonts.regular,
+        fontSize: 16,
+        lineHeight: 22
+    },
+    status: {
+        color: colors.cta,
+        fontFamily: fonts.regular,
+        fontSize: 16,
+        lineHeight: 22
+    },
+    success: {
+        color: colors.reward
+    }
+});

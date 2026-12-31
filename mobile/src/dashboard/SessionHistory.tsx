@@ -17,7 +17,7 @@ const RING_SIZE = 24;
 const MENU_BUTTON_SIZE = 44;
 
 /** The sessions of one local day, and the summary of that day when it has more than one session. */
-export interface DayGroup<S extends { id: number; date: string } = HistorySession> {
+export interface DayGroup<S extends { id: string; date: string } = HistorySession> {
     dateKey: string;
     sessions: S[];
     summary: DailySummary | undefined;
@@ -48,24 +48,19 @@ function SessionCompletion({ percentage }: { percentage: number }) {
 
 interface SessionLineProps {
     mission: string;
-    /** Draw the mission in grey, for a text that stands in for it, such as a hidden mission. */
-    isMissionMuted?: boolean;
-    /** What goes before the times, such as who worked the session. */
-    author?: ReactNode;
     session: Pick<HistorySession, 'target_time_seconds' | 'actual_time_seconds' | 'percentage_completed'>;
     /** The menu of the session, when the user may change it. Its slot keeps its width without one, so the rings line up. */
     menu?: ReactNode;
 }
 
 /** Draw a session on two lines, the mission and then its times, with its completion and its menu at the end. */
-export function SessionLine({ mission, isMissionMuted = false, author, session, menu }: SessionLineProps) {
+function SessionLine({ mission, session, menu }: SessionLineProps) {
     const t = useT();
     return (
         <View style={styles.row}>
             <View style={styles.info}>
-                <Text style={[styles.mission, isMissionMuted && styles.missionMuted]}>{mission}</Text>
+                <Text style={styles.mission}>{mission}</Text>
                 <Text style={styles.times}>
-                    {author}
                     {t('session.focused', { time: formatDurationCompact(session.actual_time_seconds) })}
                     {' · '}
                     {t('session.target', { time: formatDurationCompact(session.target_time_seconds) })}
@@ -89,7 +84,7 @@ export function SessionRow({ session }: { session: HistorySession }) {
 }
 
 /** Draw the card of one local day: its date and its summary at the top, then its sessions. `renderSession` draws each session. */
-export function DayCard<S extends { id: number; date: string }>({ group, renderSession }: { group: DayGroup<S>; renderSession: (session: S) => ReactNode }) {
+export function DayCard<S extends { id: string; date: string }>({ group, renderSession }: { group: DayGroup<S>; renderSession: (session: S) => ReactNode }) {
     const hasSummary = group.summary !== undefined && group.summary.total_sessions > 1;
     const firstSession = at(group.sessions, 0);
 
@@ -151,9 +146,6 @@ const styles = StyleSheet.create({
         fontFamily: fonts.medium,
         fontSize: 16,
         lineHeight: 21
-    },
-    missionMuted: {
-        color: colors.text
     },
     times: {
         color: colors.text,
