@@ -1,0 +1,13 @@
+{
+    "name": "executionos-firebase",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "deploy": "npx -y firebase-tools deploy --only firestore:rules",
+        "test": "node test-rules.mjs"
+    },
+    "dependencies": {
+        "firebase": "^12.19.0",
+        "firebase-admin": "^14.7.0"
+    }
+}
