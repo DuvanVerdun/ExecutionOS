@@ -55,9 +55,9 @@ export function StreakPopup({ screen }: { screen: HeaderScreenName }) {
 
     const header = (
         <div className="streak-calendar-header">
-            <button type="button" aria-label={t('streak.previousMonth')} onClick={() => { shiftStreakMonth(-1, screen); }}>{'<'}</button>
+            <button type="button" aria-label={t('streak.previousMonth')} onClick={() => { shiftStreakMonth(-1); }}>{'<'}</button>
             <p>{title}</p>
-            <button type="button" aria-label={t('streak.nextMonth')} onClick={() => { shiftStreakMonth(1, screen); }}>{'>'}</button>
+            <button type="button" aria-label={t('streak.nextMonth')} onClick={() => { shiftStreakMonth(1); }}>{'>'}</button>
         </div>
     );
 
@@ -67,7 +67,7 @@ export function StreakPopup({ screen }: { screen: HeaderScreenName }) {
                 {header}
                 <div className="streak-calendar-error">
                     <p role="alert">{t('streak.loadFailed')}</p>
-                    <button type="button" className="normal-button" onClick={() => { void loadStreak(screen); }}>{t('common.retry')}</button>
+                    <button type="button" className="normal-button" onClick={() => { void loadStreak(); }}>{t('common.retry')}</button>
                 </div>
             </>
         );

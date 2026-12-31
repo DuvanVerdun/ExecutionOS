@@ -1,10 +1,8 @@
 import { authStore } from '../auth/state';
 import { loadDashboard, resetDashboardData } from '../dashboard/dashboard';
 import { t } from '../i18n/i18n';
-import { errorStatus } from '../lib/errors';
+import { errorCode } from '../lib/errors';
 import { waitForMinimumFeedback } from '../lib/timing';
-import { handleRoomContinue, handleRoomFinish, handleRoomMissionChange } from '../rooms/room-session';
-import { roomSessionStore } from '../rooms/room-session-state';
 import { setFloatingMessage } from '../shared/floating-message';
 import { navigateTo } from '../shared/navigation';
 import { loadStreakCelebration, showStreakCelebration } from '../streak/celebration';
@@ -18,10 +16,6 @@ import { focusStore, reviewStore } from './ui-state';
 
 /** Resume reviewed work when no submission is pending. */
 export function handleContinueWork(): void {
-    if (roomSessionStore.get().active) {
-        void handleRoomContinue();
-        return;
-    }
     const { isFinishing, pendingSubmission } = sessionStore.get();
     if (isFinishing || pendingSubmission) return;
     reviewStore.update({ saveMessage: '' });
@@ -36,10 +30,6 @@ export function handleMissionChange(value: string): void {
     reviewStore.update({ saveMessage: problem });
     if (problem) return;
     const mission = value.trim();
-    if (roomSessionStore.get().active) {
-        void handleRoomMissionChange(mission);
-        return;
-    }
     updateActiveSession({ currentMission: mission });
     try {
         saveActiveSession(sessionStore.get().active);
@@ -62,10 +52,6 @@ function resetApp(): void {
 
 /** Save or queue the exact submission and show its outcome on Dashboard. */
 export async function handleFinishWork(): Promise<void> {
-    if (roomSessionStore.get().active) {
-        await handleRoomFinish();
-        return;
-    }
     if (sessionStore.get().isFinishing) return;
     const userId = authStore.get().userId;
     if (userId == null) {
@@ -109,9 +95,8 @@ export async function handleFinishWork(): Promise<void> {
         } catch (error) {
             if (authStore.get().userId !== userId) return;
             console.error('Save error:', error);
-            const status = errorStatus(error);
-            const rejected = status !== undefined && status >= 400 && status < 500
-                && ![401, 403, 408, 429].includes(status);
+            const code = errorCode(error);
+            const rejected = code === 'permission-denied' || code === 'invalid-argument';
             if (rejected) {
                 if (queued) await sessionQueue.remove(userId, submission.submissionId);
                 sessionStore.update({ pendingSubmission: null });
@@ -135,7 +120,7 @@ export async function handleFinishWork(): Promise<void> {
                 console.error('Could not remove synced session:', error);
             }
         }
-        const celebration = saved ? await loadStreakCelebration('review') : null;
+        const celebration = saved ? await loadStreakCelebration() : null;
         await waitForMinimumFeedback(feedbackStartedAt);
         if (authStore.get().userId !== userId) return;
         resetApp();

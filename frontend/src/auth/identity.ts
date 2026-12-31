@@ -1,19 +1,18 @@
 import { sessionStore } from '../session/state';
 import { setFloatingMessage } from '../shared/floating-message';
-import type { Credentials } from '../types/api';
 import { authStore } from './state';
 
-/** Store authenticated identity and the displayed username. */
-export function setAuthenticatedUser(result: Credentials): void {
-    if (authStore.get().userId !== result.user_id) {
+/** Store the signed-in account. Another account starts with no pending submission. */
+export function setAuthenticatedUser(userId: string): void {
+    if (authStore.get().userId !== userId) {
         sessionStore.update({ pendingSubmission: null });
         setFloatingMessage('');
     }
-    authStore.set({ accessToken: result.access_token, userId: result.user_id, username: result.username });
+    authStore.set({ userId });
 }
 
-/** Clear in-memory identity and displayed account feedback. */
+/** Clear the signed-in account and the feedback shown to it. */
 export function clearAuthenticatedUser(): void {
-    authStore.set({ accessToken: null, userId: null, username: '' });
+    authStore.set({ userId: null });
     setFloatingMessage('');
 }

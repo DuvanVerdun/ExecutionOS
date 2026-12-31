@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { MissionCard } from './MissionCard';
 import type { MissionValidationError } from './plan';
@@ -13,7 +13,7 @@ function Harness({ error = null, onStart = vi.fn() }: { error?: MissionValidatio
     const timeRef = useRef<HTMLInputElement>(null);
     return (
         <MissionCard
-            idPrefix="plan" className="card" mission={mission} targetTime={targetTime} error={error}
+            mission={mission} targetTime={targetTime} error={error}
             missionInputRef={missionRef} targetTimeInputRef={timeRef}
             onMissionChange={setMission} onTargetTimeChange={setTargetTime} onStart={onStart}
         />
@@ -100,16 +100,5 @@ describe('MissionCard', () => {
         render(<Harness onStart={onStart} />);
         await userEvent.click(screen.getByRole('button', { name: 'Start Work' }));
         expect(onStart).toHaveBeenCalledOnce();
-    });
-
-    it('does not let the user press Start Work when it is disabled', () => {
-        render(
-            <MissionCard
-                idPrefix="room" className="card" mission="" targetTime="00:00" error={null}
-                missionInputRef={createRef()} targetTimeInputRef={createRef()}
-                onMissionChange={vi.fn()} onTargetTimeChange={vi.fn()} onStart={vi.fn()} startDisabled
-            />
-        );
-        expect(screen.getByRole('button', { name: 'Start Work' })).toBeDisabled();
     });
 });

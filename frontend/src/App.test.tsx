@@ -7,15 +7,12 @@ import type { ScreenName } from './types/screens';
 describe('App', () => {
     it.each([
         ['loading', 'Retry'],
-        ['landing', 'Sound familiar?'],
         ['register', 'Register'],
         ['login', 'Create an account'],
         ['plan', 'Start Work'],
         ['focus', 'Stop'],
         ['review', 'Continue'],
-        ['dashboard', 'Stats'],
-        ['rooms', 'No rooms yet'],
-        ['room', 'Back to rooms']
+        ['dashboard', 'Stats']
     ] as const satisfies readonly (readonly [ScreenName, string])[])('draws the %s screen with its English texts', (name, text) => {
         screenStore.set({ screen: name });
         render(<App />);
@@ -26,6 +23,5 @@ describe('App', () => {
         screenStore.set({ screen: 'plan' });
         render(<App />);
         expect(screen.queryByText('Create an account')).toBeNull();
-        expect(screen.queryByText('Sound familiar?')).toBeNull();
     });
 });

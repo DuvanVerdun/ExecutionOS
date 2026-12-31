@@ -1,9 +1,6 @@
 import { useT } from '../i18n/i18n';
 import { formatDurationHoursMinutesSeconds } from '../lib/durations';
 import { useStore } from '../lib/store';
-import { roomSessionStore } from '../rooms/room-session-state';
-import { RoomRanking } from '../rooms/RoomRanking';
-import { RoomSummaryCards } from '../rooms/RoomSummaryCards';
 import { ProgressRing } from '../shared/ProgressRing';
 import { Screen } from '../shared/Screen';
 import { handleContinueWork, handleFinishWork, handleMissionChange } from './review';
@@ -12,14 +9,11 @@ import { sessionStore } from './state';
 import { reviewStore, type FinishLabel } from './ui-state';
 
 /** Draw the card that reviews the session: its mission, the time worked, and the Continue and Finish buttons. */
-function ReviewCard({ className }: { className: string }) {
+function ReviewCard() {
     const t = useT();
-    const { active: personal, isFinishing, pendingSubmission } = useStore(sessionStore);
-    const room = useStore(roomSessionStore);
+    const { active: session, isFinishing, pendingSubmission } = useStore(sessionStore);
     const { saveMessage, finishLabel } = useStore(reviewStore);
-    const session = room.active ? room.display : personal;
-    const isSaving = isFinishing || room.isBusy;
-    const isLocked = isSaving || pendingSubmission !== null;
+    const isLocked = isFinishing || pendingSubmission !== null;
     const status = session.completionStatus === 'completed' ? t('review.completed') : t('review.partial');
     const finishTexts: Record<FinishLabel, string> = {
         'Finish': t('review.finish'),
@@ -29,7 +23,7 @@ function ReviewCard({ className }: { className: string }) {
     };
 
     return (
-        <div className={className}>
+        <div className="review-container">
             <div className="review-display-container">
                 <ReviewMission mission={session.currentMission} disabled={isLocked} onChange={handleMissionChange} />
                 <p id="review-target-time-display">{t('review.target', { time: formatDurationHoursMinutesSeconds(session.targetTimeSeconds) })}</p>
@@ -65,7 +59,7 @@ function ReviewCard({ className }: { className: string }) {
                 <button
                     id="review-finish-btn"
                     className={session.percentageCompleted >= 100 ? 'reward-button is-glowing' : 'reward-button'}
-                    disabled={isSaving}
+                    disabled={isFinishing}
                     onClick={() => { void handleFinishWork(); }}
                 >
                     {finishTexts[finishLabel]}
@@ -76,44 +70,16 @@ function ReviewCard({ className }: { className: string }) {
     );
 }
 
-/** Draw Review for a personal session: the wordmark and the review card, centered. */
-function PersonalReview() {
+/** Draw the Review screen: the wordmark and the review card, centered. */
+export function ReviewScreen() {
     const { isFinishing } = useStore(sessionStore);
 
     return (
         <Screen name="review" className="wordmark-centered-layout review-screen" busy={isFinishing}>
             <h1 className="wordmark">ExecutionOS</h1>
             <div className="review-body">
-                <ReviewCard className="review-container" />
+                <ReviewCard />
             </div>
         </Screen>
     );
-}
-
-/** Draw Review for a room session. It has the layout of the Room screen, with the review card where the plan card is. */
-function RoomReview() {
-    const { isFinishing } = useStore(sessionStore);
-    const { roomName } = useStore(roomSessionStore);
-    const { roomSummary, roomRanking } = useStore(reviewStore);
-
-    return (
-        <Screen name="review" display="flex" className="room-screen room-review-screen" busy={isFinishing}>
-            <div className="room-container">
-                <div className="room-topbar">
-                    <h1 className="room-title is-centered">{roomName}</h1>
-                </div>
-                <RoomSummaryCards summary={roomSummary} />
-                <div className="room-main-row room-review-row">
-                    <ReviewCard className="plan-input-section room-mission-card room-review-card" />
-                    <RoomRanking ranking={roomRanking?.entries ?? []} receivedAt={roomRanking?.receivedAt} />
-                </div>
-            </div>
-        </Screen>
-    );
-}
-
-/** Draw the Review screen. */
-export function ReviewScreen() {
-    const { active: isRoomSession } = useStore(roomSessionStore);
-    return isRoomSession ? <RoomReview /> : <PersonalReview />;
 }

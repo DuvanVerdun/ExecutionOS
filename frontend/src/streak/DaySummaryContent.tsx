@@ -17,13 +17,13 @@ export function DaySummaryContent({ day, detailClassName }: DaySummaryContentPro
         const sessions = day.total_sessions === 1 ? t('streak.sessionsOne') : t('streak.sessionsOther', { count: day.total_sessions });
         detail = `${sessions} · ${t('session.focused', { time: formatDurationHoursMinutes(day.total_time_seconds) })}`;
     } else if (day.state === 'rest') {
-        detail = t('landing.tip.rest');
+        detail = t('streak.tip.rest');
     } else if (day.state === 'today') {
-        detail = t('landing.tip.today');
+        detail = t('streak.tip.today');
     } else if (day.state === 'missed') {
         detail = t('streak.noSessions');
     } else {
-        detail = t('landing.tip.future');
+        detail = t('streak.tip.future');
     }
     return (
         <>

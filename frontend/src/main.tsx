@@ -4,15 +4,15 @@ import '../style.css';
 import { App } from './App';
 import { startFaviconSync } from './app/favicon';
 import { registerNavigationHooks } from './app/hooks';
+import { watchSignOut } from './auth/sign-out-watch';
 import { languageStore } from './i18n/i18n';
 import { initializeApp } from './app/startup';
-import { startPresenceReporting } from './profile/presence';
 import { syncOfflineWork } from './session/sync';
 
 document.documentElement.lang = languageStore.get().language;
 registerNavigationHooks();
 startFaviconSync();
-startPresenceReporting();
+watchSignOut();
 
 /** Retry queued submissions when connectivity returns. */
 window.addEventListener('online', () => { void syncOfflineWork(); });

@@ -1,6 +1,7 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import { routeToInitialScreen } from '../app/startup';
 import { useT } from '../i18n/i18n';
+import { errorCode } from '../lib/errors';
 import { getPasswordError } from '../lib/validation';
 import { useStore } from '../lib/store';
 import { navigateTo } from '../shared/navigation';
@@ -10,19 +11,18 @@ import { AuthShell } from './AuthShell';
 import { authFormStore } from './forms-state';
 import { setAuthenticatedUser } from './identity';
 
-type FieldName = 'email' | 'username' | 'password';
+type FieldName = 'email' | 'password';
 
-const NO_ERRORS: Record<FieldName, string> = { email: '', username: '', password: '' };
+const NO_ERRORS: Record<FieldName, string> = { email: '', password: '' };
 
 /** Draw the Register screen. */
 export function RegisterScreen() {
     const t = useT();
-    const { registerEmail, registerUsername, registerPassword } = useStore(authFormStore);
+    const { registerEmail, registerPassword } = useStore(authFormStore);
     const [fieldErrors, setFieldErrors] = useState(NO_ERRORS);
     const [generalError, setGeneralError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const emailRef = useRef<HTMLInputElement>(null);
-    const usernameRef = useRef<HTMLInputElement>(null);
     const passwordRef = useRef<HTMLInputElement>(null);
 
     /** Clear the error of an edited field, and the general error. */
@@ -42,28 +42,23 @@ export function RegisterScreen() {
         else if (!email.includes('@')) errors.email = t('auth.register.emailMissingAt');
         else if (!email.split('@')[1]) errors.email = t('auth.register.emailMissingDomain');
         else if (emailRef.current?.validity.typeMismatch) errors.email = t('auth.register.emailInvalid');
-        if (!registerUsername) errors.username = t('auth.register.usernameRequired');
         const passwordError = getPasswordError(registerPassword);
         if (passwordError) errors.password = passwordError;
         setFieldErrors(errors);
-        const firstInvalid = errors.email ? emailRef : errors.username ? usernameRef : errors.password ? passwordRef : null;
+        const firstInvalid = errors.email ? emailRef : errors.password ? passwordRef : null;
         if (firstInvalid) {
             firstInvalid.current?.focus();
             return;
         }
         setIsSubmitting(true);
         try {
-            const result = await register(registerUsername, email, registerPassword);
-            if (result.success) {
-                setAuthenticatedUser(result);
-                await routeToInitialScreen('register');
-            } else if (result.status === 409) {
-                setGeneralError(t('auth.register.alreadyInUse'));
-            } else {
-                setGeneralError(t('auth.register.failed'));
-            }
-        } catch {
-            setGeneralError(t('common.serverUnreachable'));
+            setAuthenticatedUser(await register(email, registerPassword));
+            await routeToInitialScreen('register');
+        } catch (error) {
+            const code = errorCode(error);
+            if (code === 'auth/email-already-in-use') setGeneralError(t('auth.register.alreadyInUse'));
+            else if (code === 'auth/network-request-failed') setGeneralError(t('common.serverUnreachable'));
+            else setGeneralError(t('auth.register.failed'));
         } finally {
             setIsSubmitting(false);
         }
@@ -82,14 +77,6 @@ export function RegisterScreen() {
                         onChange={(value) => { authFormStore.update({ registerEmail: value }); clearErrorsOf('email'); }}
                         error={fieldErrors.email} errorId="register-email-error-message"
                         describedBy="register-email-error-message" inputRef={emailRef}
-                    />
-                    <AuthField
-                        id="register-username-input" label={t('auth.register.usernameLabel')} type="text" autoComplete="username"
-                        containerClass="register-username-input-container"
-                        value={registerUsername}
-                        onChange={(value) => { authFormStore.update({ registerUsername: value }); clearErrorsOf('username'); }}
-                        error={fieldErrors.username} errorId="register-username-error-message"
-                        describedBy="register-username-error-message" inputRef={usernameRef}
                     />
                     <AuthField
                         id="register-password-input" label={t('auth.passwordLabel')} type="password" autoComplete="new-password"

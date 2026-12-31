@@ -18,14 +18,3 @@ export function DashboardIcon() {
         </svg>
     );
 }
-
-/** The two people of the Rooms button in the mobile navigation. */
-export function RoomsIcon() {
-    return (
-        <svg className="header-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.75" />
-            <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17.5 14.2c2.2.3 3.8 2.3 3.8 4.8" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="17" cy="9.5" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
-        </svg>
-    );
-}

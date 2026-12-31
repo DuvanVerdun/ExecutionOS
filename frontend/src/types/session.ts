@@ -21,7 +21,7 @@ export type DisplaySession = Pick<
     'currentMission' | 'targetTimeSeconds' | 'actualTimeSeconds' | 'completionStatus' | 'percentageCompleted'
 >;
 
-/** A finished session, exactly as it is sent to the server and kept in the offline queue. */
+/** A finished session, exactly as it is sent to the database and kept in the offline queue. */
 export interface SessionSubmission {
     submissionId: string;
     date: string;
@@ -38,13 +38,13 @@ export interface StoredActiveSession {
     startTimestamp: string;
     pauseStartTimestamp: string;
     pausedTimeSeconds: number;
-    userId: number | null;
+    userId: string | null;
     pendingSubmission: SessionSubmission | null;
 }
 
 /** A saved session in a history list. */
 export interface HistorySession {
-    id: number;
+    id: string;
     /** UTC time without a Z. */
     date: string;
     mission: string;
@@ -64,7 +64,7 @@ export interface DailySummary {
 /** Where the next page of a history list starts. */
 export interface HistoryCursor {
     date: string;
-    id: number;
+    id: string;
 }
 
 /** One page of the user's own history. */
@@ -72,4 +72,13 @@ export interface HistoryPage {
     sessions: HistorySession[];
     daily_summaries: Record<string, DailySummary>;
     next_cursor: HistoryCursor | null;
+}
+
+/** A saved session as the database keeps it. */
+export interface SessionRecord {
+    id: string;
+    date: Date;
+    mission: string;
+    targetTimeSeconds: number;
+    actualTimeSeconds: number;
 }

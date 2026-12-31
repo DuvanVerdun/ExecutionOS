@@ -1,7 +1,7 @@
 import { authStore } from '../auth/state';
 import { loadDashboard } from '../dashboard/dashboard';
 import { t } from '../i18n/i18n';
-import { errorStatus } from '../lib/errors';
+import { errorCode } from '../lib/errors';
 import { setFloatingMessage } from '../shared/floating-message';
 import { getCurrentScreenName } from '../shared/navigation';
 import { loadStreak } from '../streak/streak';
@@ -13,7 +13,7 @@ let isSyncingSessions = false;
 
 /** Retry the signed-in account's queued submissions and refresh displayed totals. */
 export async function syncOfflineWork(): Promise<void> {
-    if (!authStore.get().accessToken || isSyncingSessions || sessionStore.get().isFinishing) return;
+    if (isSyncingSessions || sessionStore.get().isFinishing) return;
     const userId = authStore.get().userId;
     if (userId === null) return;
     isSyncingSessions = true;
@@ -34,14 +34,11 @@ export async function syncOfflineWork(): Promise<void> {
     } catch (error) {
         console.error('Session sync failed:', error);
         if (authStore.get().userId !== userId) return;
-        const status = errorStatus(error);
-        const needsSignIn = status === 401 || status === 403;
+        const code = errorCode(error);
         let message = t('sync.waiting');
         if (!queueLoaded) message = t('sync.unreadable');
-        else if (needsSignIn) message = t('sync.signIn');
-        else if (status === 400 || status === 409) {
-            message = t('sync.needsAttention');
-        }
+        else if (code === 'unauthenticated') message = t('sync.signIn');
+        else if (code === 'permission-denied' || code === 'invalid-argument') message = t('sync.needsAttention');
         setFloatingMessage(message);
     } finally {
         isSyncingSessions = false;
@@ -49,7 +46,7 @@ export async function syncOfflineWork(): Promise<void> {
             if (getCurrentScreenName() === 'dashboard') {
                 await loadDashboard();
             } else {
-                await loadStreak('plan');
+                await loadStreak();
             }
         }
     }

@@ -7,7 +7,7 @@ const TOGGLE_OPTIONS = [
     { language: 'en', code: 'EN' }
 ] as const satisfies readonly { language: Language; code: string }[];
 
-/** Draw the two-language toggle of the Landing and the auth screens. The chosen language sits on a white circle that slides to the other one. */
+/** Draw the two-language toggle of the auth screens and the settings menu. The chosen language sits on a white circle that slides to the other one. */
 export function LanguageToggle() {
     const t = useT();
     const current = useStoreSelector(languageStore, /** Read the language. */ (state) => state.language);

@@ -1,7 +1,7 @@
 import { formatLocalDate, parseLocalDate, shiftMonthAnchor } from '../lib/dates';
 import { createStore } from '../lib/store';
 import type { StreakData } from '../types/dashboard';
-import type { HeaderScreenName, ScreenName } from '../types/screens';
+import type { HeaderScreenName } from '../types/screens';
 import { fetchStreak } from './api';
 
 /** What the streak popups show: nothing yet, a loading placeholder, the calendar, or an error. */
@@ -57,21 +57,14 @@ function createPlaceholderCalendar(anchorDate: string): StreakData['calendar'] {
 }
 
 /** Fetch and show streak information for the current calendar selection. */
-export async function loadStreak(currentScreen: ScreenName): Promise<void> {
+export async function loadStreak(): Promise<void> {
     const generation = ++loadGeneration;
     const anchorDate = streakStore.get().anchorDate;
     const placeholder = createPlaceholderCalendar(anchorDate);
     streakStore.update({ view: 'loading', calendar: placeholder });
     try {
-        const result = await fetchStreak(
-            anchorDate,
-            currentScreen
-        );
+        const result = await fetchStreak(anchorDate);
         if (generation !== loadGeneration) return;
-
-        if (!result.success) {
-            throw new Error(result.error);
-        }
 
         streakStore.update({
             view: 'ready',
@@ -89,9 +82,9 @@ export async function loadStreak(currentScreen: ScreenName): Promise<void> {
 }
 
 /** Show the previous or next calendar month. */
-export function shiftStreakMonth(direction: number, screen: HeaderScreenName): void {
+export function shiftStreakMonth(direction: number): void {
     streakStore.update({ anchorDate: shiftMonthAnchor(streakStore.get().anchorDate, direction) });
-    void loadStreak(screen);
+    void loadStreak();
 }
 
 /** Toggle the selected screen's consistency calendar. */

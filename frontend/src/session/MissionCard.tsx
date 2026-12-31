@@ -1,12 +1,8 @@
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
 import { useT } from '../i18n/i18n';
 import type { MissionValidationError } from './plan';
 
 interface MissionCardProps {
-    /** `plan` or `room`. The stylesheet and the page tests find the elements by these ids. */
-    idPrefix: 'plan' | 'room';
-    /** The classes of the card. */
-    className: string;
     mission: string;
     targetTime: string;
     error: MissionValidationError | null;
@@ -15,15 +11,12 @@ interface MissionCardProps {
     onMissionChange: (value: string) => void;
     onTargetTimeChange: (value: string) => void;
     onStart: () => void;
-    startDisabled?: boolean;
-    /** Anything that goes under the Start Work button. */
-    children?: ReactNode;
 }
 
 /** Draw the mission card. */
 export function MissionCard({
-    idPrefix, className, mission, targetTime, error, missionInputRef, targetTimeInputRef,
-    onMissionChange, onTargetTimeChange, onStart, startDisabled = false, children
+    mission, targetTime, error, missionInputRef, targetTimeInputRef,
+    onMissionChange, onTargetTimeChange, onStart
 }: MissionCardProps) {
     const t = useT();
     const pendingCaret = useRef<number | null>(null);
@@ -59,7 +52,7 @@ export function MissionCard({
     }
 
     return (
-        <section className={className}>
+        <section className="plan-input-section">
             <div className="plan-mission-container">
                 <h3>{t('mission.heading')}</h3>
                 <div className="input-container plan-mission-input-container">
@@ -67,17 +60,17 @@ export function MissionCard({
                         ref={missionInputRef}
                         type="text"
                         className="input"
-                        id={`${idPrefix}-mission-input`}
+                        id="plan-mission-input"
                         placeholder=" "
                         maxLength={50}
-                        aria-describedby={`${idPrefix}-mission-error`}
+                        aria-describedby="plan-mission-error"
                         aria-invalid={error?.field === 'mission' ? true : undefined}
                         value={mission}
                         onChange={(event) => { onMissionChange(event.target.value); }}
                     />
                     <p className="input-placeholder">{t('mission.label')}</p>
                 </div>
-                <p id={`${idPrefix}-mission-error`} className="form-error-message plan-field-error" role="alert">
+                <p id="plan-mission-error" className="form-error-message plan-field-error" role="alert">
                     {error?.field === 'mission' ? error.message : ''}
                 </p>
             </div>
@@ -88,10 +81,10 @@ export function MissionCard({
                         ref={targetTimeInputRef}
                         inputMode="numeric"
                         className="input"
-                        id={`${idPrefix}-target-time-input`}
+                        id="plan-target-time-input"
                         placeholder=" "
                         maxLength={5}
-                        aria-describedby={`${idPrefix}-time-error`}
+                        aria-describedby="plan-time-error"
                         aria-invalid={error?.field === 'targetTime' ? true : undefined}
                         value={targetTime}
                         onChange={(event) => { onTargetTimeChange(event.target.value); }}
@@ -99,14 +92,13 @@ export function MissionCard({
                     />
                     <p className="input-placeholder">{t('mission.timeLabel')}</p>
                 </div>
-                <p id={`${idPrefix}-time-error`} className="form-error-message plan-field-error" role="alert">
+                <p id="plan-time-error" className="form-error-message plan-field-error" role="alert">
                     {error?.field === 'targetTime' ? error.message : ''}
                 </p>
             </div>
-            <button type="button" id={`${idPrefix}-start-work-btn`} className="cta-button" disabled={startDisabled} onClick={onStart}>
+            <button type="button" id="plan-start-work-btn" className="cta-button" onClick={onStart}>
                 {t('mission.start')}
             </button>
-            {children}
         </section>
     );
 }

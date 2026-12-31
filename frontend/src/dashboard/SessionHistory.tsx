@@ -27,7 +27,6 @@ function DashboardSessionRow({ session, isMenuOpen, onToggleMenu }: DashboardSes
                 <SessionMenu
                     sessionId={session.id}
                     mission={session.mission}
-                    screen="dashboard"
                     onMissionChanged={(mission) => { setSessionMission(session.id, mission); }}
                     isOpen={isMenuOpen}
                     onToggle={onToggleMenu}
@@ -42,7 +41,7 @@ function DashboardSessionRow({ session, isMenuOpen, onToggleMenu }: DashboardSes
 export function SessionHistory() {
     const t = useT();
     const { sessions, dailySummaries, nextCursor, isLoading, isLoadingMore, paginationFailed, paginationMessage } = useStore(dashboardStore);
-    const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+    const [openMenuId, setOpenMenuId] = useState<string | null>(null);
     const sentinelRef = useRef<HTMLDivElement>(null);
 
     useDocumentEvent('click', /** Close history menus when clicking outside their controls. */ (event) => {
