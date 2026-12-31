@@ -2,14 +2,15 @@
 
 ## Current State
 
-**v0.8 (Mobile) is shipped.**
+**v0.8.1 is shipped.**
 
-- It shipped Dec 1, 2026, see `docs/changelog.md`.
+- It shipped Dec 15, 2026. The mission can be edited in place on Review, on the web and Android.
+- v0.8 (Mobile) is the last version with its own entry in `docs/changelog.md`.
 - Technical design is in `docs/architecture.md`, and behavior in `docs/product.md`.
 
-## In Progress: v0.8.1
+## In Progress
 
-- **Edit the mission on Review**, on the web and Android, in personal and room sessions. The mission is edited in place, and the times never change.
+No version is in progress.
 
 While a version is in progress, its plans live in this file. At ship, each one moves
 to the doc that owns it.
