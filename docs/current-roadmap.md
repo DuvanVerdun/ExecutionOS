@@ -15,7 +15,6 @@ to the doc that owns it.
 
 ## Leftovers
 
-- **Android APK:** build it for v0.9 and update its link in `README.md`. The old APK no longer works.
 - **AccPal** no longer receives work time. It needs a way to read it from Firebase.
 - **Mobile tests:** the Android app has none.
 - **iPhone app and app stores:** the Android app is installed from an APK.
