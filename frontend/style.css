@@ -8,9 +8,9 @@
     --color-cta: #ed3535;
     --color-text: #b8b5b3;
     --color-white: #ffffff;
-    /* what lets the page show through, blurred: the bars of the phone layout, and everything else */
+    /* what lets the page show through, blurred: the bars of the phone layout and its button back to the top, and everything else */
     --color-glass-bar: rgb(20 20 20 / 35%);
-    --color-glass: rgb(20 20 20 / 60%);
+    --color-glass: rgb(20 20 20 / 80%);
 
     /* shadow of the app header and of every menu that hangs from it */
     --shadow-raised: 0 6px 16px rgb(0 0 0 / 35%);
@@ -3313,7 +3313,7 @@ body[data-screen="room"] .floating-message {
     }
 
     .dashboard-back-to-stats {
-        background-color: var(--color-glass);
+        background-color: var(--color-glass-bar);
         -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
     }
