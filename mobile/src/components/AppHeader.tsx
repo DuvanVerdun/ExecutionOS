@@ -24,7 +24,7 @@ export function AppHeader() {
 
     return (
         <View style={[styles.header, { height: insets.top + HEADER_HEIGHT, paddingTop: insets.top }]}>
-            <BlurBackground isBar />
+            <BlurBackground isLight />
             <Text style={styles.wordmark}>ExecutionOS</Text>
             <Pressable accessibilityLabel={t('header.openStreak')} accessibilityRole="button" style={styles.streakButton} onPress={openCalendar}>
                 <Text style={styles.streak}>{`🔥 ${currentStreak ?? '—'}`}</Text>

@@ -100,7 +100,7 @@ export default function DashboardScreen() {
                     style={[styles.backToStats, { bottom: space.bottom + 16 }]}
                     onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); }}
                 >
-                    <BlurBackground />
+                    <BlurBackground isLight />
                     <ArrowUpIcon color={colors.text} />
                 </Pressable>
             )}

@@ -9,24 +9,24 @@ export const BlurTargetContext = createContext<RefObject<HostInstance | null>>({
  * Draw the blurred background of the bars, the menus and the summary cards. It fills its parent, which has to clip it to its shape.
  * It must not be inside the content that it blurs.
  *
- * It looks like the one of the web: a blur of 10 under 35% of color on the bars, and 60% on everything else. The dark tint and the shade make up that color. Android 11 and older show the color without the blur.
+ * It looks like the one of the web: a blur of 10 under 35% of color on the bars and the button back to the top, and 80% on everything else. The dark tint and the shade make up that color. Android 11 and older show the color without the blur.
  */
-export function BlurBackground({ isBar = false }: { isBar?: boolean }) {
+export function BlurBackground({ isLight = false }: { isLight?: boolean }) {
     const target = useContext(BlurTargetContext);
 
     return (
         <>
             <BlurView blurMethod="dimezisBlurViewSdk31Plus" blurReductionFactor={1} blurTarget={target} intensity={10} style={StyleSheet.absoluteFill} tint="dark" />
-            <View style={[StyleSheet.absoluteFill, isBar ? styles.barShade : styles.shade]} />
+            <View style={[StyleSheet.absoluteFill, isLight ? styles.lightShade : styles.shade]} />
         </>
     );
 }
 
 const styles = StyleSheet.create({
-    barShade: {
+    lightShade: {
         backgroundColor: 'rgba(20, 20, 20, 0.3)'
     },
     shade: {
-        backgroundColor: 'rgba(20, 20, 20, 0.57)'
+        backgroundColor: 'rgba(20, 20, 20, 0.79)'
     }
 });
