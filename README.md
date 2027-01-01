@@ -29,7 +29,7 @@ I built it to solve my own problem, following plans I had already made. I design
 
 - Web: Vitest, strict TypeScript, ESLint.
 - GitHub Actions runs all of it on every push.
-- The Android app has strict TypeScript and ESLint, but no tests yet.
+- The Android app has strict TypeScript, ESLint and Jest tests.
 
 ## How I work
 
