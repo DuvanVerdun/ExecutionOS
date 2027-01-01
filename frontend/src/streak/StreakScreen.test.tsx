@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { streakCelebrationStore } from './celebration';
@@ -7,7 +7,7 @@ import { StreakScreen } from './StreakScreen';
 /** Show a celebration on the screen, and return the function it runs on Continue. */
 function celebrate(from: number, to: number): () => void {
     const onContinue = vi.fn();
-    streakCelebrationStore.set({ celebration: { from, to, pledge: { say: (nextDay) => `Pledge for day ${nextDay}` }, onContinue } });
+    streakCelebrationStore.set({ celebration: { from, to, week: ['work', 'work', 'rest', 'work', 'neutral', 'neutral', 'neutral'], pledge: { say: (nextDay) => `Pledge for day ${nextDay}` }, onContinue } });
     return onContinue;
 }
 
@@ -81,11 +81,11 @@ describe('the words of the streak screen', () => {
         ]);
     });
 
-    it('puts the number before the flame, in one row', () => {
+    it('draws the days of this week, and marks the ones with work and rest', () => {
         celebrate(3, 4);
         render(<StreakScreen />);
-        const row = document.querySelector('.streak-hero');
-        expect(Array.from(row?.children ?? []).map(/** Read the class of a child. */ (child) => child.className)).toEqual(['streak-number', 'streak-flame']);
+        const days = screen.getAllByRole('listitem').map(/** Read a day and its mark. */ (day) => [day.textContent, within(day).queryByRole('img')?.getAttribute('aria-label') ?? null]);
+        expect(days).toEqual([['Mon', 'Work'], ['Tue', 'Work'], ['Wed', 'Rest'], ['Thu', 'Work'], ['Fri', null], ['Sat', null], ['Sun', null]]);
     });
 
     it('puts the pledge that was picked on the button, for the next day, and runs what the caller gave when it is clicked', async () => {

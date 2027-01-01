@@ -1,12 +1,15 @@
 import { formatLocalDate } from '@/lib/dates';
 import { createStore } from '@/lib/store';
+import type { CalendarState } from '@/types/dashboard';
 import { fetchStreak } from './api';
 import { pickPledge, type Pledge } from './pledges';
 
-/** A streak that grew with a session: the number before it and the number now. */
+/** A streak that grew with a session: the number before it, the number now, and the days of this week. */
 export interface StreakCelebration {
     from: number;
     to: number;
+    /** The state of each day, from Monday to Sunday. Today is the last one with work. */
+    week: CalendarState[];
 }
 
 interface ShownCelebration extends StreakCelebration {
@@ -29,7 +32,7 @@ export async function loadStreakCelebration(): Promise<StreakCelebration | null>
         const result = await fetchStreak(today);
         const day = result.calendar.days.find(/** Find today in the calendar. */ (item) => item.date === today);
         if (day?.state !== 'work' || day.totalSessions !== 1) return null;
-        return { from: result.currentStreak - 1, to: result.currentStreak };
+        return { from: result.currentStreak - 1, to: result.currentStreak, week: result.week };
     } catch (error) {
         console.error('Could not load the streak after the session:', error);
         return null;

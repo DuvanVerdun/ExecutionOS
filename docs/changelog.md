@@ -2,6 +2,12 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.11 — Teal Flame (Jan 1, 2027)
+
+- The streak screen has a new design: a teal flame that moves and grows with the streak, the number under it, the days of
+  this week, and a teal button.
+- The streak in the header has the same flame instead of an emoji.
+
 ## v0.10.3 — Card Borders (Jan 1, 2027)
 
 - The Plan card and the cards of the Dashboard have the same border as the streak calendar.

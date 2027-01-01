@@ -3,6 +3,8 @@ import { withCssVariables } from '../lib/css';
 import { useStore } from '../lib/store';
 import { Screen } from '../shared/Screen';
 import { continueFromStreakCelebration, streakCelebrationStore } from './celebration';
+import { Flame } from './Flame';
+import { StreakWeek } from './StreakWeek';
 
 /** One place of the number on screen, such as the tens. `previous` is the digit it rolls away from, and null when it does not change. */
 interface Place {
@@ -10,15 +12,6 @@ interface Place {
     digit: string;
     previous: string | null;
 }
-
-/** The sparks that rise from the flame: how far to the side, how big, when they start, and how long they take. */
-const EMBERS = [
-    { sideways: -78, size: 8, delay: 1.1, duration: 2.6 },
-    { sideways: -34, size: 6, delay: 1.9, duration: 2.2 },
-    { sideways: 12, size: 9, delay: 1.4, duration: 2.8 },
-    { sideways: 52, size: 6, delay: 2.3, duration: 2.4 },
-    { sideways: 84, size: 8, delay: 1.7, duration: 2.7 }
-] as const;
 
 /** Line up the digits of both numbers from the right, and mark the places where the digit changes. */
 function placesOf(from: number, to: number): Place[] {
@@ -45,47 +38,25 @@ function StreakNumber({ from, to }: { from: number; to: number }) {
     );
 }
 
-/** Draw the flame, with sparks that rise from it. */
-function Flame() {
-    return (
-        <div className="streak-flame" aria-hidden="true">
-            <span className="streak-flame-icon">🔥</span>
-            {EMBERS.map(/** Draw one spark. */ ({ sideways, size, delay, duration }) => (
-                <span
-                    key={sideways}
-                    className="streak-ember"
-                    style={withCssVariables({}, {
-                        '--ember-sideways': String(sideways),
-                        '--ember-size': String(size),
-                        '--ember-delay': `${delay}s`,
-                        '--ember-duration': `${duration}s`
-                    })}
-                ></span>
-            ))}
-        </div>
-    );
-}
-
-/** Draw the screen that celebrates the first session of the day: the streak rolling to its new number beside the flame, and a promise to come back. */
+/** Draw the screen that celebrates the first session of the day: the flame over the streak that rolls to its new number, the days of this week, and a promise to come back. */
 export function StreakScreen() {
     const t = useT();
     const { celebration } = useStore(streakCelebrationStore);
     if (celebration === null) return null;
-    const { from, to, pledge } = celebration;
+    const { from, to, week, pledge } = celebration;
     const nextDay = to + 1;
 
     return (
         <Screen name="streak" className="streak-screen">
             <div className="streak-celebration">
-                <div className="streak-hero">
-                    <StreakNumber from={from} to={to} />
-                    <Flame />
-                </div>
+                <Flame streak={to} />
+                <StreakNumber from={from} to={to} />
                 <p className="streak-label">{to === 1 ? t('streak.celebration.dayOne') : t('streak.celebration.dayOther')}</p>
                 <div className="streak-message">
                     <p>{to === 1 ? t('streak.celebration.started') : t('streak.celebration.continued')}</p>
                     <p>{t('streak.celebration.comeBack', { nextDay })}</p>
                 </div>
+                <StreakWeek week={week} />
                 <button type="button" id="streak-continue-btn" className="streak-continue-btn" onClick={continueFromStreakCelebration}>
                     {pledge.say(nextDay)}
                 </button>

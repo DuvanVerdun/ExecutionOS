@@ -204,7 +204,7 @@ Languages: Spanish (the default) and English, chosen in Settings or on Login and
 - The calendar also shows the total days worked, the rest days left this week, and the sessions and time of a day when you hover or tap it.
 - The Dashboard stats for a period are time focused, sessions, days worked (days with at least one session), and average time per day.
 - The average time per day counts every day of the period so far, worked or not, starting at your first session ever.
-- The first session of the day opens a streak screen before the Dashboard. The streak number rolls up beside a flame, and the button gives a pledge to come back tomorrow. A session saved only on this browser skips it.
+- The first session of the day opens a streak screen before the Dashboard. The streak number rolls up under a teal flame, which grows with the streak until day 10. Below are the days of this week, and the button gives a pledge to come back tomorrow. A session saved only on this browser skips it.
 
 ## Editing and Navigation
 

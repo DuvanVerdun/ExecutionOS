@@ -5,6 +5,7 @@ import { BlurBackground } from '@/components/BlurBackground';
 import { HEADER_HEIGHT } from '@/header/bars';
 import { useT } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
+import { FlameIcon } from '@/streak/FlameIcon';
 import { loadStreak, streakStore } from '@/streak/streak';
 import { StreakCalendar } from '@/streak/StreakCalendar';
 import { colors, fonts } from '@/theme';
@@ -27,7 +28,8 @@ export function AppHeader() {
             <BlurBackground surface="bar" />
             <Text style={styles.wordmark}>ExecutionOS</Text>
             <Pressable accessibilityLabel={t('header.openStreak')} accessibilityRole="button" style={styles.streakButton} onPress={openCalendar}>
-                <Text style={styles.streak}>{`🔥 ${currentStreak ?? '—'}`}</Text>
+                <FlameIcon />
+                <Text style={styles.streak}>{currentStreak ?? '—'}</Text>
             </Pressable>
             <StreakCalendar isOpen={isCalendarOpen} onClose={() => { setIsCalendarOpen(false); }} />
         </View>
@@ -54,6 +56,9 @@ const styles = StyleSheet.create({
         fontSize: 20
     },
     streakButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 12
