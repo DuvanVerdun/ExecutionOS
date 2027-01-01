@@ -145,16 +145,17 @@ Use judgment when the problem is a test or the environment, not the code:
 
 ## Shipping
 
-When I ask for a change, take it all the way to `main`, unless I say otherwise:
+When I ask for a change, take it all the way to `main`, unless I say otherwise.
 
-1. Make the change.
-2. Try it yourself and run the checks.
-3. If you used a branch, push it, open a pull request, and wait for its checks.
-4. If something fails, fix it and check again.
-5. Once everything passes, commit and push. If you used a branch, merge it.
-6. After the merge, delete the branch, here and on GitHub.
+Every change has its own branch and pull request, however small. Nothing is pushed straight to `main`.
 
-Small changes can go straight to `main`. Then wait for the checks there, and fix what fails.
+1. Create a branch.
+2. Make the change.
+3. Try it yourself and run the checks.
+4. Commit, push, and open a pull request.
+5. Wait for its checks. If something fails, fix it and wait again.
+6. Merge once everything passes.
+7. Delete the branch, here and on GitHub, along with any other branch that is no longer used.
 
 A push to `main` updates the live web app. Build the Android APK only when I ask.
 
@@ -166,7 +167,8 @@ Versions are `MAJOR.MINOR.PATCH`:
 - `MINOR`: a new feature or a redesign.
 - `PATCH`: a fix or a small change, even if it is not a bug.
 
-Name the branch after the version (`0.10.1`). Tag the version with a `v` (`v0.10.1`) after it reaches `main`.
+A change that ships a version is on a branch named after it (`0.10.1`), and `main` is tagged with a `v` (`v0.10.1`)
+after the merge. A change to docs alone has no version: its branch is `docs/<topic>`.
 
 ## Git Safety
 
@@ -211,7 +213,8 @@ Local working context: if `docs/organization/` exists (gitignored), read its
 - `docs/product.md` holds only what is already in production: purpose, boundaries, and existing vocabulary. Never put unbuilt features there.
 - `README.md` is usually stale on purpose. It is updated at version ship. Don't use it as a source of truth.
 - Keep each fact in one place. Before adding a fact, check whether it already exists.
-- `docs/decisions.md` is written when the decision is made, not at version ship.
+- You own `docs/decisions.md`. When I decide something in our chats, record it there in the same change, without being
+  asked: what was decided, and why. Only give reasons I gave or that you can show.
 - Write docs in short, plain sentences.
 
 When a version ships, the product docs catch up. `product.md`, `architecture.md`, `README.md`, and `changelog.md` are updated, `current-roadmap.md` is reset for the next version, and the shipped idea is removed from `docs/organization/ideas.md`. Plans written in the roadmap during the version move to the file that owns them: architecture plans to `architecture.md`, design plans to the Figma file and `style.css`, product rules to `product.md`.

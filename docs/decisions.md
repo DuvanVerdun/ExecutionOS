@@ -5,6 +5,19 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — Every change goes through a branch and a pull request
+
+Small ones too. `main` is what is live, and it requires the checks before anything lands on it.
+
+## 2027-01-01 — A change is finished when it is on `main`
+
+Try it, pass the checks, merge and delete the branch, without asking for each step, unless told otherwise. The Android
+APK is built only when asked.
+
+## 2027-01-01 — Versions are MAJOR.MINOR.PATCH
+
+A small change takes the last number even when it is not a fix.
+
 ## 2027-01-01 — A decisions log replaces the design principles
 
 The design principles repeated `product.md` and did not settle real choices. Their few own ideas moved to
@@ -14,6 +27,11 @@ The design principles repeated `product.md` and did not settle real choices. The
 
 It replaces the average time per session. The Dashboard is there to show consistency, so days without work lower the
 number. Days before the first session do not count.
+
+## 2027-01-01 — On phones, Settings is a screen and the navigation floats
+
+The navigation is a pill with icons only, the header is flat, and what floats over the page is blurred. Desktop does not
+change.
 
 ## 2026-12-31 — Firebase replaces our own backend
 
@@ -27,6 +45,10 @@ The product is about tracking deep work and rewarding consistency. Less code, an
 ## 2026-12-31 — We maintain an Android app instead of a backend
 
 With no server to look after, the testing and quality effort goes to the Android app.
+
+## 2026-12-31 — Together reads finished sessions, and nothing else
+
+The other app only needs when a session ended and how long it was. It gets a read-only key for one person's sessions.
 
 ## From the start — Saved times never change
 
