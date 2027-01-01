@@ -8,6 +8,11 @@ Each version has one entry. Versions are named as `AGENTS.md` says.
   beside it.
 - On phones, the web and the Android app draw the streak screen with the same sizes.
 
+## v0.11.2 — Menus Under Their Buttons (Jan 1, 2027)
+
+- On Android, the menus of the Dashboard open right under their button in the installed app and in Expo Go. Since v0.10.3
+  they covered it in Expo Go.
+
 ## v0.11.1 — Gray Before Teal (Jan 1, 2027)
 
 - On the streak screen, the circle of today is gray before it turns teal. Before, it was missing until it turned teal.

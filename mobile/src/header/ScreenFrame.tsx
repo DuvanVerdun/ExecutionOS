@@ -3,6 +3,7 @@ import { useRef, type ReactNode } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
 import { AppHeader } from '@/header/AppHeader';
 import { BlurTargetContext } from '@/components/BlurBackground';
+import { MenuFrameContext } from '@/components/DropdownMenu';
 import { NavigationBar, type TabName } from '@/header/NavigationBar';
 import { colors } from '@/theme';
 
@@ -19,17 +20,20 @@ interface ScreenFrameProps {
  * The header and the bar come after the content and outside of it, because that is what lets them blur it.
  */
 export function ScreenFrame({ tab, children, overlay }: ScreenFrameProps) {
+    const frameRef = useRef<HostInstance>(null);
     const contentRef = useRef<HostInstance | null>(null);
 
     return (
-        <BlurTargetContext value={contentRef}>
-            <View style={styles.fill}>
-                <BlurTargetView ref={contentRef} style={styles.fill}>{children}</BlurTargetView>
-                <AppHeader />
-                <NavigationBar current={tab} />
-                {overlay}
-            </View>
-        </BlurTargetContext>
+        <MenuFrameContext value={frameRef}>
+            <BlurTargetContext value={contentRef}>
+                <View ref={frameRef} style={styles.fill}>
+                    <BlurTargetView ref={contentRef} style={styles.fill}>{children}</BlurTargetView>
+                    <AppHeader />
+                    <NavigationBar current={tab} />
+                    {overlay}
+                </View>
+            </BlurTargetContext>
+        </MenuFrameContext>
     );
 }
 
