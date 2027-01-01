@@ -121,6 +121,7 @@
     flex-direction: column;
     gap: 12px;
     padding: clamp(20px, 1.67vw, 32px);
+    border: 1px solid var(--color-border);
     border-radius: 16px;
     background-color: var(--color-surface);
     min-width: 0;
@@ -161,6 +162,7 @@
     min-width: 0;
     padding: 28px clamp(24px, 2.78vw, 48px);
     background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 24px;
 }
 
@@ -546,6 +548,7 @@
     width: 100%;
     margin: var(--dashboard-block-gap) 0 clamp(32px, 3.33vw, 48px);
     padding: 24px;
+    border: 1px solid var(--color-border);
     border-radius: 24px;
     background-color: var(--color-surface);
     display: flex;
@@ -628,7 +631,7 @@
     container-type: inline-size;
     flex-direction: column;
     gap: clamp(32px, 3.33vw, 48px);
-    --skeleton-summary-row-height: calc(2 * clamp(20px, 1.67vw, 32px) + clamp(36px, 3.33vw, 48px) * 1.15 + 12px + clamp(18px, 1.67vw, 24px) * 1.25);
+    --skeleton-summary-row-height: calc(2 * 1px + 2 * clamp(20px, 1.67vw, 32px) + clamp(36px, 3.33vw, 48px) * 1.15 + 12px + clamp(18px, 1.67vw, 24px) * 1.25);
 }
 
 .dashboard-loading-history {
@@ -642,16 +645,19 @@
     color: var(--color-text);
 }
 
-/** A skeleton has the color of the card that replaces it, so nothing flashes when the data lands. Inside a card it is one step lighter. */
+/** A skeleton has the color and the border of the card that replaces it, so nothing flashes when the data lands. Inside a card it is one step lighter. */
 .dashboard-skeleton {
     position: relative;
+    box-sizing: border-box;
     overflow: hidden;
+    border: 1px solid var(--color-border);
     border-radius: 24px;
     background-color: var(--color-surface);
     animation: dashboard-skeleton-brightness 1.8s ease-in-out infinite;
 }
 
 .streak-calendar-loading-footer {
+    border: none;
     background-color: var(--color-surface-selected);
 }
 
@@ -682,9 +688,9 @@
         --dashboard-summary-gap: 6px;
         --dashboard-summary-value-size: clamp(26px, 2.2vw, 34px);
         --dashboard-summary-label-size: clamp(14px, 1.1vw, 18px);
-        --dashboard-summary-height: calc(2 * var(--dashboard-summary-padding) + var(--dashboard-summary-value-size) * 1.15 + var(--dashboard-summary-gap) + var(--dashboard-summary-label-size) * 1.25);
+        --dashboard-summary-height: calc(2 * 1px + 2 * var(--dashboard-summary-padding) + var(--dashboard-summary-value-size) * 1.15 + var(--dashboard-summary-gap) + var(--dashboard-summary-label-size) * 1.25);
         --dashboard-filter-height: clamp(36px, 2.5vw, 48px);
-        --dashboard-trend-chrome: calc(2 * 16px + var(--dashboard-filter-height) + 12px);
+        --dashboard-trend-chrome: calc(2 * 1px + 2 * 16px + var(--dashboard-filter-height) + 12px);
         --dashboard-above-chart: calc(2 * var(--dashboard-offset) + clamp(48px, 4.166667vw, 96px) + var(--dashboard-offset) + var(--dashboard-filter-height) + 2 * 16px + var(--dashboard-summary-height) + var(--dashboard-trend-chrome));
         --dashboard-chart-height: max(220px, calc(100vh - var(--dashboard-above-chart)));
     }

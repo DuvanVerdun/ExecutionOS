@@ -2,7 +2,7 @@
 
 ## Current State
 
-**v0.10.2 is shipped** (Jan 1, 2027). The web app is in production on Firebase.
+**v0.10.3 is shipped** (Jan 1, 2027). The web app is in production on Firebase.
 
 - What it delivered is in `docs/changelog.md`, the design in `docs/architecture.md`, and behavior in `docs/product.md`.
 
@@ -16,4 +16,5 @@ No version is in progress. While a version is in progress, its plans live in thi
 - **Offline mode:** both apps only queue finished sessions. Missing on Android: queue at once when offline instead of
   after 20 seconds, send on reconnect, and say what is offline or waiting. The web app also needs its page kept offline.
 - **README:** its screenshots show the old header, and its APK link is the v0.9 build.
-- **Android APK:** the newest build is v0.10.0. The next one includes the average time per day.
+- **Android APK:** the newest build is v0.10.0. The next one includes the average time per day, the
+  card borders, the menus right under their buttons, and the stronger header and navigation.

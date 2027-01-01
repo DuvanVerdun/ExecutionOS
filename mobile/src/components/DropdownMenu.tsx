@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, type HostInstance } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, type HostInstance } from 'react-native';
 import { AnimatedPanel } from '@/components/AnimatedPanel';
 import { BlurBackground } from '@/components/BlurBackground';
 import { useLeaving } from '@/hooks/useLeaving';
@@ -35,10 +35,10 @@ export function DropdownMenu({ label, icon, text, children }: DropdownMenuProps)
     const [position, setPosition] = useState<MenuPosition | null>(null);
     const { shown: shownPosition, isLeaving } = useLeaving(position);
 
-    /** Open the menu under the button. The measure leaves out the status bar, and the window of the menu starts above it, so the bar is added back. */
+    /** Open the menu under the button. The app draws behind the status bar, so the measure and the window of the menu both start at the top of the phone. */
     function openMenu(): void {
         buttonRef.current?.measureInWindow((x, y, width, height) => {
-            setPosition({ top: y + height + MENU_GAP + (StatusBar.currentHeight ?? 0), right: windowWidth - (x + width) });
+            setPosition({ top: y + height + MENU_GAP, right: windowWidth - (x + width) });
         });
     }
 

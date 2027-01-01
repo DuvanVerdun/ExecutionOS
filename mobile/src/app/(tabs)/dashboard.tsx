@@ -100,7 +100,7 @@ export default function DashboardScreen() {
                     style={[styles.backToStats, { bottom: space.bottom + 16 }]}
                     onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); }}
                 >
-                    <BlurBackground isLight />
+                    <BlurBackground surface="button" />
                     <ArrowUpIcon color={colors.text} />
                 </Pressable>
             )}
@@ -160,6 +160,8 @@ const styles = StyleSheet.create({
         gap: 16
     },
     skeletonBlock: {
+        borderWidth: 1,
+        borderColor: colors.border,
         borderRadius: 24,
         backgroundColor: colors.surface
     },
@@ -172,6 +174,8 @@ const styles = StyleSheet.create({
     chartCard: {
         gap: 16,
         padding: 16,
+        borderWidth: 1,
+        borderColor: colors.border,
         borderRadius: 24,
         backgroundColor: colors.surface
     },

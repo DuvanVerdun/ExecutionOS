@@ -35,6 +35,8 @@ const styles = StyleSheet.create({
         flexBasis: '45%',
         gap: 8,
         padding: 16,
+        borderWidth: 1,
+        borderColor: colors.border,
         borderRadius: 16,
         backgroundColor: colors.surface
     },
