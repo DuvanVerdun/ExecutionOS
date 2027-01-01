@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { LoadingScreen } from './app/LoadingScreen';
+import { routeToInitialScreen } from './app/startup';
 import { LoginScreen } from './auth/LoginScreen';
 import { RegisterScreen } from './auth/RegisterScreen';
 import { DashboardScreen } from './dashboard/DashboardScreen';
@@ -24,8 +25,8 @@ export function App() {
     return (
         <>
             {screen === 'loading' && <LoadingScreen />}
-            {screen === 'register' && <RegisterScreen />}
-            {screen === 'login' && <LoginScreen />}
+            {screen === 'register' && <RegisterScreen onSignedIn={routeToInitialScreen} />}
+            {screen === 'login' && <LoginScreen onSignedIn={routeToInitialScreen} />}
             {screen === 'plan' && <PlanScreen />}
             {screen === 'focus' && <FocusScreen />}
             {screen === 'review' && <ReviewScreen />}

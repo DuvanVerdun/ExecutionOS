@@ -2,3 +2,8 @@
 export function errorCode(error: unknown): string | undefined {
     return typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string' ? error.code : undefined;
 }
+
+/** Tell whether the database refused a write for good, so sending it again cannot work. */
+export function isRefusedWrite(code: string | undefined): boolean {
+    return code === 'permission-denied' || code === 'invalid-argument';
+}

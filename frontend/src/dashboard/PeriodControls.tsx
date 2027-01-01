@@ -1,8 +1,8 @@
 import { useT, type TranslationKey } from '../i18n/i18n';
 import { formatLocalDate, formatMonthName, formatPeriodDate, parseLocalDate } from '../lib/dates';
 import { useStore } from '../lib/store';
-import type { DashboardPeriod } from '../types/dashboard';
-import { changeDashboardPeriod, dashboardStore, moveDashboardPeriod, type PeriodRange } from './dashboard';
+import type { DashboardPeriod, PeriodRange } from '../types/dashboard';
+import { changeDashboardPeriod, dashboardStore, moveDashboardPeriod } from './dashboard';
 import { FilterMenu } from './FilterMenu';
 
 const PERIODS = [

@@ -5,9 +5,9 @@ import { useLeaving } from '../hooks/useLeaving';
 import { formatDurationHoursMinutes } from '../lib/durations';
 import { deleteSession } from '../session/api';
 import type { HistorySession } from '../types/session';
-import { confirmAction } from './confirm';
+import { confirmAction } from '../shared/confirm';
 import { EditMissionModal } from './EditMissionModal';
-import { ProgressRing } from './ProgressRing';
+import { ProgressRing } from '../shared/ProgressRing';
 
 /** Draw the header of a day of sessions: its date, and the summary of the day when it has one. */
 export function SessionDayHeader({ label, summary }: { label: string; summary?: readonly string[] | undefined }) {

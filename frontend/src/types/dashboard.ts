@@ -11,11 +11,14 @@ export interface TrendBucket {
     isRestDay: boolean;
 }
 
+/** The first and last day of a period. An all-time period has no start. */
+export interface PeriodRange {
+    startDate: string | null;
+    endDate: string;
+}
+
 export interface DashboardData {
-    period: {
-        startDate: string | null;
-        endDate: string;
-    };
+    period: PeriodRange;
     summary: {
         totalTimeSeconds: number;
         totalSessions: number;

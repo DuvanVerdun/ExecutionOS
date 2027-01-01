@@ -3,8 +3,8 @@ import { useDocumentEvent } from '../hooks/useDocumentEvent';
 import { useT } from '../i18n/i18n';
 import { patchSessionMission } from '../session/api';
 import { getMissionError } from '../session/plan';
-import { ModalHeader } from './ModalHeader';
-import { ModalOverlay } from './ModalOverlay';
+import { ModalHeader } from '../shared/ModalHeader';
+import { ModalOverlay } from '../shared/ModalOverlay';
 
 interface EditMissionModalProps {
     sessionId: string;

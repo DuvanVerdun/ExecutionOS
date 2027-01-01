@@ -7,7 +7,7 @@ import { closestElement } from '../lib/dom';
 import { formatSessionDateLabel, groupSessionsByLocalDate } from '../lib/dates';
 import { formatDurationHoursMinutes } from '../lib/durations';
 import { useStore } from '../lib/store';
-import { SessionDayHeader, SessionMenu, SessionRow } from '../shared/SessionCard';
+import { SessionDayHeader, SessionMenu, SessionRow } from './SessionCard';
 import type { HistorySession } from '../types/session';
 import { dashboardStore, loadMoreSessions, refreshDashboard, retryPagination, setSessionMission } from './dashboard';
 

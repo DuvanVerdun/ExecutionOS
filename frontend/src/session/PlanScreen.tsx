@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useStore } from '../lib/store';
-import { Header } from '../shared/Header';
+import { Header } from '../header/Header';
 import { Screen } from '../shared/Screen';
 import { MissionCard } from './MissionCard';
 import { startWork, validateMissionFields, type MissionValidationError } from './plan';

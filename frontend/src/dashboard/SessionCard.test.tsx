@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authStore } from '../auth/state';
 import { fakeFirebase, writes } from '../test/firebase';
-import { ConfirmModal } from './ConfirmModal';
+import { ConfirmModal } from '../shared/ConfirmModal';
 import { SessionMenu } from './SessionCard';
 
 /** Draw a session menu, already open, with the confirm modal beside it. Return the functions it calls. */

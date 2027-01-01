@@ -1,7 +1,7 @@
 import { authStore } from '../auth/state';
 import { loadDashboard } from '../dashboard/dashboard';
 import { t } from '../i18n/i18n';
-import { errorCode } from '../lib/errors';
+import { errorCode, isRefusedWrite } from '../lib/errors';
 import { setFloatingMessage } from '../shared/floating-message';
 import { getCurrentScreenName } from '../shared/navigation';
 import { loadStreak } from '../streak/streak';
@@ -38,7 +38,7 @@ export async function syncOfflineWork(): Promise<void> {
         let message = t('sync.waiting');
         if (!queueLoaded) message = t('sync.unreadable');
         else if (code === 'unauthenticated') message = t('sync.signIn');
-        else if (code === 'permission-denied' || code === 'invalid-argument') message = t('sync.needsAttention');
+        else if (isRefusedWrite(code)) message = t('sync.needsAttention');
         setFloatingMessage(message);
     } finally {
         isSyncingSessions = false;

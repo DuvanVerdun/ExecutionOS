@@ -10,7 +10,7 @@ import { loadActiveSession } from '../session/storage';
 import { syncOfflineWork } from '../session/sync';
 import { focusStore } from '../session/ui-state';
 import { setFloatingMessage } from '../shared/floating-message';
-import { goToHeaderScreen } from '../shared/header-navigation';
+import { goToHeaderScreen } from '../header/header-navigation';
 import { loadLastScreen } from '../shared/last-screen';
 import { navigateTo } from '../shared/navigation';
 import { initializeStreakState, loadStreak } from '../streak/streak';

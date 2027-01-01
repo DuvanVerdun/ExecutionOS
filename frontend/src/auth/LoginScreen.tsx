@@ -1,5 +1,4 @@
 import { useRef, useState, type SubmitEvent } from 'react';
-import { routeToInitialScreen } from '../app/startup';
 import { useT } from '../i18n/i18n';
 import { errorCode } from '../lib/errors';
 import { useStore } from '../lib/store';
@@ -11,7 +10,7 @@ import { authFormStore } from './forms-state';
 import { setAuthenticatedUser } from './identity';
 
 /** Draw the Login screen. */
-export function LoginScreen() {
+export function LoginScreen({ onSignedIn }: { onSignedIn: (from: 'login') => Promise<void> }) {
     const t = useT();
     const { loginEmail, loginPassword, loginError } = useStore(authFormStore);
     const [emailError, setEmailError] = useState('');
@@ -36,7 +35,7 @@ export function LoginScreen() {
         setIsSubmitting(true);
         try {
             setAuthenticatedUser(await login(loginEmail, loginPassword));
-            await routeToInitialScreen('login');
+            await onSignedIn('login');
         } catch (error) {
             const code = errorCode(error);
             if (code === 'auth/invalid-credential' || code === 'auth/invalid-email') authFormStore.update({ loginError: t('auth.login.wrongCredentials') });

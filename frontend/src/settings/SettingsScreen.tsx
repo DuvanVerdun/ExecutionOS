@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { handleLogout } from '../auth/logout';
 import { languageStore, setLanguage, useT, type Language } from '../i18n/i18n';
 import { useStoreSelector } from '../lib/store';
-import { Header } from '../shared/Header';
+import { Header } from '../header/Header';
 import { Screen } from '../shared/Screen';
 import { LanguageIcon } from './LanguageIcon';
 import { PasswordModal } from './PasswordModal';

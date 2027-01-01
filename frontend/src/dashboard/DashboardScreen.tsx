@@ -5,7 +5,7 @@ import { formatAverageTime, formatDurationHoursMinutes } from '../lib/durations'
 import { useStore } from '../lib/store';
 import { waitForMinimumFeedback } from '../lib/timing';
 import { syncOfflineWork } from '../session/sync';
-import { Header } from '../shared/Header';
+import { Header } from '../header/Header';
 import { Screen } from '../shared/Screen';
 import type { DashboardMetric } from '../types/dashboard';
 import {
