@@ -26,8 +26,13 @@
   },
   "devDependencies": {
     "@expo/ngrok": "^4.1.3",
+    "@testing-library/react-native": "^14.2.0",
+    "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.18",
+    "test-renderer": "^1.3.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -36,7 +41,8 @@
     "ios": "expo start --ios",
     "lint": "expo lint",
     "typecheck": "tsc",
-    "build:android": "eas build --platform android --profile preview"
+    "build:android": "eas build --platform android --profile preview",
+    "test": "jest"
   },
   "private": true
 }
