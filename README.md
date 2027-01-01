@@ -27,9 +27,9 @@ I built it to solve my own problem, following plans I had already made. I design
 
 ## Quality
 
-- Web: Vitest, strict TypeScript, ESLint.
-- GitHub Actions runs all of it on every push.
-- The Android app has strict TypeScript, ESLint and Jest tests.
+- Web: strict TypeScript, ESLint and Vitest.
+- Android: strict TypeScript, ESLint and Jest.
+- GitHub Actions runs them on every push.
 
 ## How I work
 
@@ -37,4 +37,4 @@ I use AI (Claude Code) as leverage, not as a replacement for judgment. The rules
 
 ## Docs
 
-[Product](docs/product.md) · [Architecture](docs/architecture.md) · [Engineering standards](docs/engineering-standards.md) · [Changelog](docs/changelog.md)
+[Product](docs/product.md) · [Architecture](docs/architecture.md) · [Engineering standards](docs/engineering-standards.md) · [Decisions](docs/decisions.md) · [Changelog](docs/changelog.md)

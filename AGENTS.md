@@ -46,7 +46,8 @@ For meaningful changes:
 2. Inspect `git status` and the existing diff.
 3. Preserve all unrelated uncommitted work.
 4. Inspect the relevant existing code and established patterns.
-5. Understand the requested behavior before implementing it.
+5. Check `docs/decisions.md` if the change goes against how something was built.
+6. Understand the requested behavior before implementing it.
 
 Do not assume GitHub `main` represents the current local working tree.
 
@@ -186,10 +187,10 @@ Use repository documentation as persistent context.
   Stable technical architecture and established implementation patterns.
 
 - `docs/engineering-standards.md`
-  Engineering quality, judgment, debugging, learning, and AI-native workflow.
+  The bar for design, code, testing, debugging and refactoring.
 
-- `docs/product-design-principles.md`
-  Product-design and UX decision principles.
+- `docs/decisions.md`
+  Past choices and why they were made.
 
 - `docs/current-roadmap.md`
   Current product state, active sprint, scope, and temporary decisions.
@@ -210,19 +211,20 @@ Local working context: if `docs/organization/` exists (gitignored), read its
 - `docs/product.md` holds only what is already in production: purpose, boundaries, and existing vocabulary. Never put unbuilt features there.
 - `README.md` is usually stale on purpose. It is updated at version ship. Don't use it as a source of truth.
 - Keep each fact in one place. Before adding a fact, check whether it already exists.
+- `docs/decisions.md` is written when the decision is made, not at version ship.
+- Write docs in short, plain sentences.
 
 When a version ships, the product docs catch up. `product.md`, `architecture.md`, `README.md`, and `changelog.md` are updated, `current-roadmap.md` is reset for the next version, and the shipped idea is removed from `docs/organization/ideas.md`. Plans written in the roadmap during the version move to the file that owns them: architecture plans to `architecture.md`, design plans to the Figma file and `style.css`, product rules to `product.md`.
 
 ## Design and Figma
 
 - Visual truth: `frontend/style.css`. Read it fully before any UI work. Don't copy its values into docs.
-- Copy truth: `frontend/index.html` and the Figma file. Don't copy text into docs.
+- Copy truth: `frontend/src/i18n/` and the Figma file. Don't copy text into docs.
 - Figma file: "ExecutionOS", key `B7vEWYtHv9pK4eK2V5ug6K`. Pages:
-  - **Screens:** v0.6 live reference and current work.
+  - **Screens:** live reference and current work.
   - **Foundations:** current tokens and components. Until it is rebuilt, `style.css` wins.
   - **Archive:** old versions. Don't edit.
 - Figma calls are scarce (Starter plan). Call Figma only when I ask. Don't read the file back to check your own work. Write a whole screen per call. Ask for a screenshot instead.
-- The web app works on desktop and on phones, and the Android app is in `mobile/`. See `docs/product.md`.
 - Don't invent colors, sizes, radii, or copy. Ask first.
 
 ## Communication

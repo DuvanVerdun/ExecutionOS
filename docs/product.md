@@ -141,6 +141,12 @@ The underlying product behavior must work correctly before visual refinement bec
 
 Polish should improve comprehension, continuity, trust, or motivation rather than exist only as decoration.
 
+### The whole journey
+
+Every screen has its loading, empty and error states. Every action shows what happened and leaves a way back.
+
+Keep the friction that protects the user, such as confirming before something is lost.
+
 ## Product Boundaries
 
 ExecutionOS is centered on personal execution. Every session belongs to the user's personal history, dashboard, and streak.
@@ -195,7 +201,7 @@ Languages: Spanish (the default) and English, chosen in Settings or on Login and
 - A day with a session counts as worked. The streak is the days worked in a row.
 - A week (Monday to Sunday) has two rest days that do not accumulate. The third day without work is a missed day and restarts the streak.
 - Today without work is gray: it is still open.
-- The calendar also shows the total days worked, the rest days left this week, and the sessions and time of a day when hovering it.
+- The calendar also shows the total days worked, the rest days left this week, and the sessions and time of a day when you hover or tap it.
 - The Dashboard stats for a period are time focused, sessions, days worked (days with at least one session), and average time per day.
 - The average time per day counts every day of the period so far, worked or not, starting at your first session ever.
 - The first session of the day opens a streak screen before the Dashboard. The streak number rolls up beside a flame, and the button gives a pledge to come back tomorrow. A session saved only on this browser skips it.

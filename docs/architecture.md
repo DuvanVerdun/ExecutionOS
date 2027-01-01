@@ -4,11 +4,8 @@
 
 This document records stable technical architecture and implementation patterns.
 
-Its purpose is to preserve consistency without repeatedly reopening decisions
-that have already been made.
-
-Architecture may change when a concrete product or engineering reason justifies
-it.
+It says how the code is built today and the rules it follows. The reasons behind the big choices are in
+`decisions.md`. Where the code does not follow a rule yet, `current-roadmap.md` lists it.
 
 ## System Architecture
 
@@ -70,13 +67,15 @@ src/
   settings/      SettingsMenu (desktop), SettingsScreen (phones), PasswordModal, password
 ```
 
-- **Arrows go down.** `main` → `app` → features → `shared` → `lib` and `config`.
+- **Arrows go down.** `main` → `app` → features → `shared` → the base: `lib`, `hooks`, `i18n`, `types` and `config`.
+  A layer imports from the ones below it, never from above.
 - **Logic and screens are separate.** A feature's logic (`dashboard.ts`, `streak.ts`, ...) is plain
   TypeScript with no React. Its components (`*.tsx`) only draw what the logic holds.
 - **State outside React.** State that must survive a screen change, or that async flows read after
   an `await`, lives in a small store (`lib/store.ts`). Components read it with `useStore`.
   State that belongs to one visit of a screen (form errors, open menus) is `useState`.
-- **Same file names in each feature.** `api.ts` holds the calls to Firebase and `state.ts` the stores.
+- **Same file names across features.** `api.ts` holds a feature's calls to Firebase, and `state.ts` its stores when
+  they are apart from its logic. `session/records.ts` is the one live read of the sessions.
 - **Only the active screen is rendered.** `Screen` gives it its layout. Stylesheet rules use ids and
   classes, so components keep them. Some ids are built from the screen name (`plan-streak-btn`), so search for the
   suffix before removing a rule.
@@ -153,29 +152,10 @@ its next tick. `public/favicon.svg` is the idle ring, and `favicon.png` is the f
 - Store values that a screen turns into text (`pauseLabel`, `finishLabel`) stay as typed
   values. The screen calls `t()`.
 
-## Data Model Principle
-
-The database stores facts, not conclusions.
-
-Store source information such as:
-
-- Mission.
-- Planned time.
-- Actual time.
-- Date/time.
-- User ownership.
-
-Prefer deriving values such as:
-
-- Completion percentage.
-- Completion status.
-- Aggregated statistics.
-- Dashboard metrics.
-
-Do not create competing stored sources of truth for values that can reliably be
-derived from source data.
-
 ## Data Model
+
+The database stores facts: the mission, the target, the time worked, the date and the owner. Completion, totals,
+averages and streaks are derived from them, never stored.
 
 ```
 users/{userId}                      email, username (only the imported accounts have this document)
@@ -221,60 +201,18 @@ web, and in AsyncStorage on Android. We store no token ourselves.
 The identifiers in `firebase.ts` are public. A service account key skips the security rules: it stays outside the
 repository, which is public, and so does every data backup.
 
-## Type Boundaries
-
-Both apps use strict TypeScript (`npm run typecheck`).
-
-Use `as` only at genuine boundaries such as:
-
-- Database documents and stored JSON.
-- Weak third-party type information.
-- Runtime-validated values static analysis cannot infer.
-
-Do not use `as` to hide unclear application logic.
-
-## Frontend State
-
-Application state should have a clear source of truth.
-
-Do not use rendered DOM state as application state when the value belongs to the
-application's data model.
-
-Keep persistent application state and temporary presentation state conceptually
-separate.
-
-Prefer data-driven rendering.
-
 ## Timer
 
-Timer correctness is timestamp-based.
-
-Elapsed time is derived from:
-
-- Real timestamps.
-- Accumulated paused time.
-- Current session state.
-
-A timer may update the display but must never determine elapsed-time
-correctness. The Focus timer wakes up when the shown second changes
+Timer correctness is timestamp-based. Elapsed time comes from real timestamps, the paused time and the state of the
+session. A tick only updates what is shown. The Focus timer wakes up when the shown second changes
 (`millisecondsUntilNextSecond` in `lib/timing.ts`), not on a fixed interval, so the
 number is never late. A hidden tab catches up when it becomes visible.
 
-## Active Session Persistence
+## Saved Work
 
-An active work session can survive accidental reloads or tab closure.
-
-Persist enough state to reconstruct the logical session accurately.
-
-Reloading the page must not automatically create a new logical session.
-
-## Offline Session Saves
-
-Failed session saves may be queued locally and retried.
-
-The queue is a resilience mechanism, not a second database.
-
-Firestore remains authoritative.
+- The running session is saved locally and survives a reload or a closed tab. Restoring it never starts a second one.
+- A finished session that fails to save waits in a local queue and is sent again. The queue is a safety net, not a
+  second database: Firestore is authoritative.
 
 ## Streak
 
@@ -289,32 +227,9 @@ Together, a private app by the same owner, reads when finished sessions ended an
 `firebase/together-key.mjs` gives a person a key to a read-only account, and the security rules let that account read that
 person's sessions and nothing else. Running it again replaces the key.
 
-## Dynamic DOM
+## Layout
 
-For dynamically generated elements, prefer event delegation when it creates a
-simpler and more stable event model.
-
-Attach listeners to stable parents and resolve intended actions through the event
-target.
-
-## UI Structure
-
-HTML should reflect semantic responsibility.
-
-CSS class names should describe stable intent rather than incidental layout
-mechanisms.
-
-Use a shared visual system for typography, spacing, borders, radii, semantic
-colors, and interactions.
-
-## Responsive Layout
-
-Do not design around one exact viewport. The 1440×1024 Figma canvas is a prototyping tool, not a build limit.
-
-Use fluid sizing where appropriate and verify the intended desktop range.
-
-Values should come from design intent rather than browser zoom, monitor size, or
-development-environment accidents.
+Layout is fluid: design for a range of windows, not for one. The 1440×1024 canvas is for prototypes.
 
 ### Phones
 
@@ -345,7 +260,7 @@ the web app. iPhone and the app stores are not part of it.
 - Expo SDK 58 and React Native, in strict TypeScript. Expo Router: each file in `src/app/` is a screen.
 - A direct-install APK, built by EAS Build: `npm run build:android` (the `preview` profile of `eas.json`).
 - Firebase JavaScript SDK, the same version as the web, so it runs in Expo Go.
-- Checks: `npm run typecheck`, `npm run lint` and `npm test` from `mobile/`, also run by GitHub Actions.
+- GitHub Actions runs the typecheck, the lint and the tests of `mobile/`.
 - Tests run on Jest with `jest-expo`. Logic tests sit next to their code, and screen tests in `mobile/test/screens/`, because
   every file in `src/app/` is a screen. `mobile/test/firebase.ts` fakes Firebase, so no test reaches the project.
   The typed routes come from `.expo/types`, which `npx expo start` writes.
@@ -364,6 +279,7 @@ src/
 
 - **The web is the reference.** The logic of each feature is a copy of the web's, with the same file names. It is
   plain TypeScript, and state lives in the same small store (`lib/store.ts`). Only what a phone changes is different.
+  A change to shared logic goes to both apps, with its tests.
 - **Navigation** is Expo Router. The tabs sit under a stack. The library's tab bar is hidden: `ScreenFrame` draws the
   header and `NavigationBar` over each tab's content, so both can blur it. Signed-in screens and signed-out screens are
   separate groups (`Stack.Protected`), so a lost sign-in leaves the signed-in screens at once. On Focus, Review and the
@@ -376,9 +292,3 @@ src/
   language, so the React Compiler sees a change of language. The engine has no `Intl.RelativeTimeFormat`.
 - **Icon and splash** are the teal ring of the web's tab icon, and the wordmark under it on the splash.
 
-## Architecture Rule
-
-Prefer the simplest architecture that correctly solves the current problem while
-remaining understandable enough to change later.
-
-Complexity must earn its place.

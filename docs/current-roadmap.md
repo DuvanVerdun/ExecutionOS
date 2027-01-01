@@ -8,7 +8,16 @@
 
 ## In Progress
 
-No version is in progress. While a version is in progress, its plans live in this file.
+**Refactor, not started.** The code is compared to `architecture.md` and `engineering-standards.md`, and brought up to
+them without changing behavior. Its version number is not chosen.
+
+Found so far:
+
+- `shared/` imports from features (`Header`, `SessionCard`, `EditMissionModal`, `header-navigation`), against the
+  layer rule.
+- The Login and Register screens import `app/startup`, also against it.
+- `style.css` is one file of about 3,700 lines.
+- In the Android app, `components/` imports from features too (`AppHeader`, `MissionCard`).
 
 ## Leftovers
 
