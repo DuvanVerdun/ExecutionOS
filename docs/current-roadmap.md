@@ -8,7 +8,7 @@
 
 ## In Progress
 
-**v0.10.0: UI redesign, first iteration.** On the `v0.10.0` branch, not pushed. The phone layout of the web app and the Android app:
+**v0.10.0: UI redesign, first iteration.** On the `v0.10.0` branch, not merged yet. The phone layout of the web app and the Android app:
 
 - The bottom navigation is a floating pill with icons only, and Settings is its third button.
 - Settings is a screen with the language, the password and the logout. It replaces the header menu.
