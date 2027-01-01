@@ -454,3 +454,65 @@
         margin-top: -16px;
     }
 }
+
+/** The streak screen is one tall column, drawn for a 390 by 844 window. The Android app draws the same. */
+@media (max-width: 950px) {
+    .streak-screen {
+        --streak-size-unit: max(0.7px, min(1.25px, calc(100vw / 390), calc(100dvh / 844)));
+    }
+
+    .streak-celebration {
+        box-sizing: border-box;
+        flex-direction: column;
+        gap: 0;
+        width: calc(390 * var(--streak-size-unit));
+        height: calc(844 * var(--streak-size-unit));
+        padding: calc(40 * var(--streak-size-unit)) calc(24 * var(--streak-size-unit)) calc(32 * var(--streak-size-unit));
+        text-align: center;
+    }
+
+    .streak-flame {
+        flex: none;
+        width: calc(240 * var(--streak-size-unit));
+        height: calc(290 * var(--streak-size-unit));
+    }
+
+    .streak-details {
+        flex: 1;
+        align-items: center;
+        width: 100%;
+    }
+
+    .streak-number {
+        margin-top: calc(16 * var(--streak-size-unit));
+        font-size: calc(128 * var(--streak-size-unit));
+    }
+
+    .streak-label {
+        font-size: calc(28 * var(--streak-size-unit));
+    }
+
+    .streak-message {
+        margin-top: auto;
+        font-size: calc(19 * var(--streak-size-unit));
+    }
+
+    .streak-week {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        margin: auto 0;
+    }
+
+    .streak-week-day {
+        font-size: calc(14 * var(--streak-size-unit));
+    }
+
+    .streak-week-mark {
+        width: calc(38 * var(--streak-size-unit));
+    }
+
+    .streak-continue-btn {
+        padding: calc(16 * var(--streak-size-unit));
+        font-size: calc(20 * var(--streak-size-unit));
+    }
+}

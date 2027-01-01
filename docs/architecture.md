@@ -118,7 +118,9 @@ area, then `mobile`, which holds the phone layout.
 - The number rolls place by place from the right (`placesOf`). The timeline is CSS delays, and reduced motion skips it.
 - The flame is an SVG (`Flame`, and `FlameIcon` in the header). On the web the stylesheet moves its shapes with the CSS
   `d` property. On Android `Animated` does, with the same shapes. A change to a shape goes to both.
-- On the web the screen is one column drawn for 390 by 844, scaled to the window by `--streak-size-unit`.
+- On desktop the flame stands beside the rest, drawn for 1440 by 800. On phones the screen is one column, drawn for 390
+  by 844. `--streak-size-unit` scales both to the window. The Android app draws the phone column with the same sizes and
+  scales it whole, so change the sizes in both.
 
 ## Tab Icon
 

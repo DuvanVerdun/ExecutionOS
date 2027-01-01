@@ -2,6 +2,12 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.11.3 — Streak Screen on Desktop (Jan 1, 2027)
+
+- On desktop, the streak screen has its own layout: a big flame on the left, and the number, the week and the button
+  beside it.
+- On phones, the web and the Android app draw the streak screen with the same sizes.
+
 ## v0.11.2 — Menus Under Their Buttons (Jan 1, 2027)
 
 - On Android, the menus of the Dashboard open right under their button in the installed app and in Expo Go. Since v0.10.3

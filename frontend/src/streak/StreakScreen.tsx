@@ -50,16 +50,18 @@ export function StreakScreen() {
         <Screen name="streak" className="streak-screen">
             <div className="streak-celebration">
                 <Flame streak={to} />
-                <StreakNumber from={from} to={to} />
-                <p className="streak-label">{to === 1 ? t('streak.celebration.dayOne') : t('streak.celebration.dayOther')}</p>
-                <div className="streak-message">
-                    <p>{to === 1 ? t('streak.celebration.started') : t('streak.celebration.continued')}</p>
-                    <p>{t('streak.celebration.comeBack', { nextDay })}</p>
+                <div className="streak-details">
+                    <StreakNumber from={from} to={to} />
+                    <p className="streak-label">{to === 1 ? t('streak.celebration.dayOne') : t('streak.celebration.dayOther')}</p>
+                    <div className="streak-message">
+                        <p>{to === 1 ? t('streak.celebration.started') : t('streak.celebration.continued')}</p>
+                        <p>{t('streak.celebration.comeBack', { nextDay })}</p>
+                    </div>
+                    <StreakWeek week={week} />
+                    <button type="button" id="streak-continue-btn" className="streak-continue-btn" onClick={continueFromStreakCelebration}>
+                        {pledge.say(nextDay)}
+                    </button>
                 </div>
-                <StreakWeek week={week} />
-                <button type="button" id="streak-continue-btn" className="streak-continue-btn" onClick={continueFromStreakCelebration}>
-                    {pledge.say(nextDay)}
-                </button>
             </div>
         </Screen>
     );
