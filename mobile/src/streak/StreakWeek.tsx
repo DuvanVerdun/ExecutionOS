@@ -27,7 +27,7 @@ function DayMark({ state }: { state: CalendarState | undefined }) {
     return <View style={[styles.mark, styles.idle]} />;
 }
 
-/** Draw the days of this week, from Monday to Sunday. Today, the last day with work, pops in. */
+/** Draw the days of this week, from Monday to Sunday. Today, the last day with work, is gray until its mark pops in. */
 export function StreakWeek({ week }: { week: readonly CalendarState[] }) {
     const t = useT();
     const [todayScale] = useState(() => new Animated.Value(0));
@@ -44,9 +44,13 @@ export function StreakWeek({ week }: { week: readonly CalendarState[] }) {
             {WEEKDAYS.map(/** Draw a day. */ (weekday, index) => (
                 <View key={weekday} style={styles.day}>
                     <Text style={[styles.name, index === today && styles.todayName]}>{t(weekday)}</Text>
-                    <Animated.View style={index === today && { transform: [{ scale: todayScale }] }}>
-                        <DayMark state={week[index]} />
-                    </Animated.View>
+                    {index === today ? (
+                        <View style={[styles.mark, styles.idle]}>
+                            <Animated.View style={{ transform: [{ scale: todayScale }] }}>
+                                <DayMark state={week[index]} />
+                            </Animated.View>
+                        </View>
+                    ) : <DayMark state={week[index]} />}
                 </View>
             ))}
         </View>

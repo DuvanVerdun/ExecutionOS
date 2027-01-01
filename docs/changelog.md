@@ -2,6 +2,10 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.11.1 — Gray Before Teal (Jan 1, 2027)
+
+- On the streak screen, the circle of today is gray before it turns teal. Before, it was missing until it turned teal.
+
 ## v0.11 — Teal Flame (Jan 1, 2027)
 
 - The streak screen has a new design: a teal flame that moves and grows with the streak, the number under it, the days of
