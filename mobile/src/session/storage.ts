@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authStore } from '@/auth/state';
-import type { ActiveSession, SessionSubmission, StoredActiveSession } from '@/types/session';
+import type { ActiveSession, ReviewDesign, SessionSubmission, StoredActiveSession } from '@/types/session';
 import { sessionStore, updateActiveSession } from './state';
 
 const ACTIVE_SESSION_STORAGE_KEY = 'executionOS_activeSession';
+const REVIEW_DESIGN_STORAGE_KEY = 'executionOS_lastReviewDesign';
 
 /** The queue works one change at a time, so two changes never overwrite each other. */
 let queueChain: Promise<unknown> = Promise.resolve();
@@ -55,6 +56,7 @@ export async function saveActiveSession(session: ActiveSession): Promise<void> {
         startTimestamp: session.startTimestamp,
         pauseStartTimestamp: session.pauseStartTimestamp,
         pausedTimeSeconds: session.pausedTimeSeconds,
+        reviewDesign: session.reviewDesign,
         userId: authStore.get().userId,
         pendingSubmission: sessionStore.get().pendingSubmission
     };
@@ -80,6 +82,7 @@ export async function loadActiveSession(): Promise<boolean> {
         startTimestamp: activeSession.startTimestamp,
         pauseStartTimestamp: activeSession.pauseStartTimestamp,
         pausedTimeSeconds: activeSession.pausedTimeSeconds,
+        reviewDesign: activeSession.reviewDesign ?? 'ring',
         percentageCompleted: Math.floor(actualTimeSeconds / targetTimeSeconds * 100),
         completionStatus: actualTimeSeconds >= targetTimeSeconds ? 'completed' : 'partial'
     });
@@ -98,5 +101,17 @@ export async function clearActiveSession(): Promise<void> {
         await AsyncStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
     } catch (error) {
         console.error('Could not clear the saved active session:', error);
+    }
+}
+
+/** Return the Review design that the last session did not have, and remember it as the last one. Without storage, it is always the ring. */
+export async function takeNextReviewDesign(): Promise<ReviewDesign> {
+    try {
+        const next = await AsyncStorage.getItem(REVIEW_DESIGN_STORAGE_KEY) === 'ring' ? 'sheet' : 'ring';
+        await AsyncStorage.setItem(REVIEW_DESIGN_STORAGE_KEY, next);
+        return next;
+    } catch (error) {
+        console.error('Could not read or save the last Review design:', error);
+        return 'ring';
     }
 }

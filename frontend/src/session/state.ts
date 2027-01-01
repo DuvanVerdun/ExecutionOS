@@ -20,7 +20,8 @@ export function createEmptyActiveSession(): ActiveSession {
         isTimerRunning: false,
         startTimestamp: '',
         pauseStartTimestamp: '',
-        pausedTimeSeconds: 0
+        pausedTimeSeconds: 0,
+        reviewDesign: 'ring'
     };
 }
 

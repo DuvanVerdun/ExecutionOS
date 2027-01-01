@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { authStore } from '../auth/state';
-import type { SessionSubmission } from '../types/session';
+import type { SessionSubmission, StoredActiveSession } from '../types/session';
 import { sessionStore, updateActiveSession } from './state';
 import { clearActiveSession, loadActiveSession, saveActiveSession, sessionQueue } from './storage';
 
@@ -70,6 +70,21 @@ describe('the active session in the browser', () => {
             currentMission: 'Write', targetTimeSeconds: 600, actualTimeSeconds: 120, percentageCompleted: 20,
             completionStatus: 'partial', pauseStartTimestamp: '2026-11-09T12:02:30.000Z'
         });
+    });
+
+    it('keeps the Review design of the session, and gives the ring to one saved without it', () => {
+        authStore.update({ userId: 'u1' });
+        updateActiveSession({ targetTimeSeconds: 600, startTimestamp: '2026-11-09T12:00:00.000Z', pauseStartTimestamp: 'x', reviewDesign: 'sheet' });
+        saveActiveSession(sessionStore.get().active);
+        updateActiveSession({ reviewDesign: 'ring' });
+        loadActiveSession();
+        expect(sessionStore.get().active.reviewDesign).toBe('sheet');
+
+        const older = JSON.parse(localStorage.getItem('executionOS_activeSession') ?? '') as StoredActiveSession;
+        delete older.reviewDesign;
+        localStorage.setItem('executionOS_activeSession', JSON.stringify(older));
+        loadActiveSession();
+        expect(sessionStore.get().active.reviewDesign).toBe('ring');
     });
 
     it('works out when a running session stopped, if the page closed while it ran', () => {

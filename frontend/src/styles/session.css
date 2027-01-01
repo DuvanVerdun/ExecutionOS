@@ -1,0 +1,231 @@
+/** Focus and Review are two layers of one screen. The layer that shows gives the screen its height, and the other one waits
+   behind it with its own layout, so `session/transition.ts` can measure both. What both layers have moves from there.
+   This file moves what only one of them has. */
+
+/** The sheet reaches the side of the window, so the page keeps no room for a scrollbar here. */
+html:has(.session-stage) {
+    scrollbar-gutter: auto;
+}
+
+.session-stage {
+    position: relative;
+    min-height: 100dvh;
+    overflow: clip;
+}
+
+.session-layer {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    min-height: 100dvh;
+}
+
+.session-layer[inert] {
+    position: absolute;
+    z-index: 0;
+    inset: 0 0 auto;
+}
+
+.session-layer[inert] [data-shared] {
+    opacity: 0;
+}
+
+.session-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.session-ring circle {
+    fill: none;
+    transform-box: view-box;
+}
+
+.session-ring-track {
+    stroke: var(--color-border);
+}
+
+.session-ring-reached,
+.session-ring-wave {
+    stroke: var(--color-reward);
+}
+
+.session-ring-arc {
+    stroke: var(--color-white);
+    transition: stroke-dasharray 1s linear;
+}
+
+.session-ring-partial {
+    stroke: var(--color-cta);
+}
+
+.session-ring-partial.is-hidden,
+.session-ring-wave,
+.session-ring-spark {
+    opacity: 0;
+}
+
+.session-ring circle.session-ring-spark {
+    fill: var(--color-reward);
+}
+
+.session-ring-wave {
+    transform-origin: center;
+    stroke-width: 1;
+}
+
+.session-ring-wave.is-second {
+    stroke-width: .5;
+}
+
+.is-focus .review-enters,
+.is-review .focus-button-container .normal-button {
+    visibility: hidden;
+    opacity: 0;
+}
+
+.is-focus .review-enters {
+    transform: translateY(24px);
+}
+
+.is-review .focus-button-container .normal-button {
+    transform: scale(.3);
+}
+
+.is-focus .is-sheet .review-panel,
+.is-focus .review-tile::before {
+    transform: translate(var(--sheet-away));
+}
+
+.is-focus .is-ring .review-panel {
+    opacity: 0;
+    clip-path: circle(calc(var(--ring-size) * .44) at calc(var(--card-padding) + var(--ring-size) / 2) 50%);
+}
+
+.is-review .is-ring .review-panel {
+    clip-path: circle(150% at calc(var(--card-padding) + var(--ring-size) / 2) 50%);
+}
+
+.is-focus #review-completion-percentage-display {
+    --percentage: 0;
+}
+
+.is-focus .review-check path {
+    opacity: 0;
+    stroke-dashoffset: 100;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .review-enters {
+        transition: transform .25s ease-in, opacity .2s linear, visibility 0s .25s, filter .15s ease, box-shadow .15s ease;
+    }
+
+    .is-review .review-enters {
+        --enter-delay: .55s;
+        transition:
+            transform .5s cubic-bezier(.3, 1.35, .4, 1) var(--enter-delay), opacity .3s linear var(--enter-delay),
+            visibility 0s var(--enter-delay), filter .15s ease, box-shadow .15s ease;
+    }
+
+    .is-review .review-button-container .review-enters {
+        --enter-delay: .62s;
+    }
+
+    .is-review .review-button-container .review-enters:last-child,
+    .is-review .is-target-reached .review-enters:first-child {
+        --enter-delay: .7s;
+    }
+
+    .is-review .is-target-reached .review-enters:last-child {
+        --enter-delay: .62s;
+    }
+
+    .is-review .review-mission-pencil {
+        --enter-delay: .8s;
+    }
+
+    .is-focus .focus-button-container .normal-button {
+        transition: transform .45s cubic-bezier(.3, 1.35, .4, 1) .42s, opacity .25s linear .42s, visibility 0s .42s, filter .1s ease-in;
+    }
+
+    .is-review .focus-button-container .normal-button {
+        transition: transform .22s ease-in, opacity .2s linear, visibility 0s .22s;
+    }
+
+    .is-sheet .review-panel,
+    .review-tile::before {
+        transition: transform .5s cubic-bezier(.5, 0, .8, .4) .05s;
+    }
+
+    .is-review .is-sheet .review-panel,
+    .is-review .review-tile::before {
+        transition: transform .7s cubic-bezier(.2, 1.12, .35, 1) .1s;
+    }
+
+    .is-ring .review-panel {
+        transition: clip-path .55s cubic-bezier(.45, 0, .15, 1), opacity .25s linear .3s;
+    }
+
+    .is-review .is-ring .review-panel {
+        transition: clip-path .85s cubic-bezier(.45, 0, .15, 1) .25s, opacity .2s linear .2s;
+    }
+
+    .is-review #review-completion-percentage-display {
+        transition: --percentage .9s cubic-bezier(.2, .8, .2, 1) .5s;
+    }
+
+    .review-check path {
+        transition: opacity .2s linear;
+    }
+
+    .is-review .review-check path {
+        transition: stroke-dashoffset .5s cubic-bezier(.45, 0, .15, 1) .75s, opacity 0s .75s;
+    }
+
+    .is-review .review-ring.is-partial .session-ring {
+        animation: session-ring-breathe 3.2s ease-in-out 1.5s infinite;
+    }
+
+    .is-review .session-ring-wave {
+        animation: session-ring-wave 1.1s cubic-bezier(.2, .8, .2, 1) .6s;
+    }
+
+    .is-review .session-ring-wave.is-second {
+        animation-delay: .8s;
+    }
+
+    .is-review .session-ring-spark {
+        animation: session-ring-spark .9s cubic-bezier(.2, .8, .2, 1) .65s;
+    }
+}
+
+/** The ring of a session that can go on waits for it. */
+@keyframes session-ring-breathe {
+    50% {
+        opacity: .55;
+    }
+}
+
+@keyframes session-ring-wave {
+    from {
+        opacity: .7;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.4);
+    }
+}
+
+@keyframes session-ring-spark {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-22px);
+    }
+}

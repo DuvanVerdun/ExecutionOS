@@ -1,10 +1,8 @@
-.focus-screen {
-    box-sizing: border-box;
-    min-height: 100dvh;
-    height: auto;
-    padding: 24px;
+.focus-layer {
+    display: flex;
     justify-content: center;
     align-items: center;
+    padding: 24px;
 }
 
 #focus-timer-ring-container {
@@ -17,21 +15,6 @@
     width: min(620px, 70dvh, calc(100vw - 48px));
     aspect-ratio: 1;
     flex-shrink: 0;
-    --pct: 0%;
-    background: conic-gradient(var(--color-white) 0%, var(--color-white) var(--pct), var(--color-border) var(--pct), var(--color-border) 100%);
-    
-    transition: --pct 1s linear;
-}
-
-.focus-timer-ring-mask {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 90%;
-    height: 90%;
-    border-radius: 50%;
-    background-color: var(--color-page);
 }
 
 .focus-display-container,

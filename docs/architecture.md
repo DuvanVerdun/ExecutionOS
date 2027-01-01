@@ -60,7 +60,8 @@ src/
   header/        Header, and moving between its screens
   auth/          state, api, identity, logout, sign-out-watch, progress, layout, AuthShell, Register and Login screens
   session/       state, ui-state, records (live copy of the sessions), api (writes), timer, storage (active session +
-                 offline queue), sync, plan, focus, review, MissionCard, Plan, Focus and Review screens
+                 offline queue), sync, plan, focus, review, MissionCard, Plan screen, SessionScreen
+                 (Focus and Review), SessionRing, transition
   dashboard/     api, stats (derives the numbers), dashboard (state and loading flows), chart-math, TrendChart,
                  SummaryCards, SessionHistory, SessionCard, EditMissionModal, DashboardScreen
   streak/        api, calculate (derives the streak), streak (state and loading flows), StreakPopup, celebration,
@@ -104,6 +105,20 @@ area, then `mobile`, which holds the phone layout.
 - The last screen is saved in `sessionStorage` (`shared/last-screen.ts`) and forgotten at logout.
 - Reaching `login`, `register`, or `loading` clears the Dashboard data and stops listening to the sessions
   (`app/hooks.ts`).
+
+## Focus and Review
+
+- `focus` and `review` are two screens of `screenStore`, but `SessionScreen` draws both as two layers, `FocusLayer` and
+  `ReviewLayer`. Only the layer that shows can be used. The other one is `inert`, with its own layout.
+- Both layers have the ring, the mission, the target and the time. When the screen changes, `transition.ts` measures each
+  one in both layers and moves it from one place to the other. `styles/session.css` moves what only one layer has.
+  With reduced motion nothing moves.
+- `reviewDesign` of the active session says how its Review looks: `ring` or `sheet`. `takeNextReviewDesign` gives a new
+  session the design that the last one did not have. The last design is saved on the device, and the session keeps its
+  own in the saved work.
+- On Android, `app/session.tsx` is one route for both, and its `phase` parameter opens it on Review. `SharedPart` moves
+  what both layers have, `Entering` what only one has, and `motion.ts` has the curves. The sizes, delays and curves are
+  those of the web, so change them in both.
 
 ## Streak Screen
 
@@ -296,7 +311,7 @@ the web app. iPhone and the app stores are not part of it.
 ```
 src/
   app/           the screens. (auth)/ has login and register. (tabs)/ has plan, dashboard and settings.
-                 focus, review and streak sit above the tabs
+                 session (Focus and Review) and streak sit above the tabs
   components/    shared pieces
   header/        AppHeader, NavigationBar, and the frame that puts them around a tab
   hooks/ i18n/ lib/ types/   like the web

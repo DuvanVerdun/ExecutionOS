@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { screenStore } from '../shared/navigation';
 import { startWork, validateMissionFields } from './plan';
-import { sessionStore } from './state';
+import { createEmptyActiveSession, sessionStore } from './state';
 import { pauseSession } from './timer';
 
 describe('validateMissionFields', () => {
@@ -42,5 +42,15 @@ describe('startWork', () => {
         expect(Number.isNaN(Date.parse(active.startTimestamp))).toBe(false);
         expect(screenStore.get().screen).toBe('focus');
         pauseSession();
+    });
+
+    it('takes turns between the two Review designs, starting with the ring', () => {
+        const designs = ['One', 'Two', 'Three'].map(/** Start a session and read its design. */ (mission) => {
+            sessionStore.update({ active: createEmptyActiveSession() });
+            startWork(mission, '00:25');
+            pauseSession();
+            return sessionStore.get().active.reviewDesign;
+        });
+        expect(designs).toEqual(['ring', 'sheet', 'ring']);
     });
 });

@@ -5,6 +5,12 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — Sessions take turns between two Review designs
+
+Both the ring and the sheet over the timer were liked, so both stay. They change with each session instead of with the
+hour of the day, which was the other option. A session keeps its design until it is finished, also when it goes back to
+Focus. In the sheet design, the ring gets twice as thick on Review, and the check is as thick as the ring.
+
 ## 2027-01-01 — Login and Register have the flame
 
 It was chosen over two other designs: the Focus ring around the form, and a calendar beside it. With a tall keyboard the

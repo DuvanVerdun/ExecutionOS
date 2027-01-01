@@ -1,6 +1,7 @@
 import { t } from '@/i18n/i18n';
 import { parseHHMMToSeconds } from '@/lib/durations';
 import { updateActiveSession } from './state';
+import { takeNextReviewDesign } from './storage';
 import { startTimer } from './timer';
 
 /** The first problem found in a mission card, and the field it belongs to. */
@@ -36,7 +37,7 @@ export function validateMissionFields(mission: string, targetTime: string): Miss
     return { field: getMissionError(mission) ? 'mission' : 'targetTime', message };
 }
 
-/** Start a timestamp-based work session from a valid plan. */
+/** Start a timestamp-based work session from a valid plan. It gets the Review design that the last session did not have. */
 export function startWork(mission: string, targetTime: string): void {
     updateActiveSession({
         currentMission: mission,
@@ -44,4 +45,5 @@ export function startWork(mission: string, targetTime: string): void {
         startTimestamp: new Date().toISOString()
     });
     startTimer();
+    void takeNextReviewDesign().then((reviewDesign) => { updateActiveSession({ reviewDesign }); });
 }

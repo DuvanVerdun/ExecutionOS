@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
-import { takeRestoredScreen } from '@/session/restore';
+import { takeRestoredPhase } from '@/session/restore';
 import { syncOfflineWork } from '@/session/sync';
 import { loadStreak } from '@/streak/streak';
 import { colors } from '@/theme';
@@ -17,9 +17,8 @@ export default function TabsLayout() {
 
     useEffect(() => {
         void loadStreak();
-        const restoredScreen = takeRestoredScreen();
-        if (restoredScreen === 'focus') router.push('/focus');
-        if (restoredScreen === 'review') router.push('/review');
+        const phase = takeRestoredPhase();
+        if (phase) router.push({ pathname: '/session', params: { phase } });
         const subscription = AppState.addEventListener('change', /** Send the waiting sessions when the app comes back. */ (state) => {
             if (state === 'active') void syncOfflineWork();
         });

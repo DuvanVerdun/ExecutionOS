@@ -59,8 +59,7 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}>
                 <Stack.Protected guard={status === 'signedIn'}>
                     <Stack.Screen name="(tabs)" />
-                    <Stack.Screen name="focus" options={{ gestureEnabled: false, animation: 'fade' }} />
-                    <Stack.Screen name="review" options={{ gestureEnabled: false, animation: 'fade' }} />
+                    <Stack.Screen name="session" options={{ gestureEnabled: false, animation: 'fade' }} />
                     <Stack.Screen name="streak" options={{ gestureEnabled: false, animation: 'fade' }} />
                 </Stack.Protected>
                 <Stack.Protected guard={status === 'signedOut'}>

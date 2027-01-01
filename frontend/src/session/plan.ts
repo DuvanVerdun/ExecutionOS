@@ -2,6 +2,7 @@ import { t } from '../i18n/i18n';
 import { parseHHMMToSeconds } from '../lib/durations';
 import { navigateTo } from '../shared/navigation';
 import { updateActiveSession } from './state';
+import { takeNextReviewDesign } from './storage';
 import { startTimer } from './timer';
 
 /** The first problem found in a mission card, and the field it belongs to. */
@@ -42,7 +43,8 @@ export function startWork(mission: string, targetTime: string): void {
     updateActiveSession({
         currentMission: mission,
         targetTimeSeconds: parseHHMMToSeconds(targetTime),
-        startTimestamp: new Date().toISOString()
+        startTimestamp: new Date().toISOString(),
+        reviewDesign: takeNextReviewDesign()
     });
     navigateTo('focus', 'plan');
     startTimer();
