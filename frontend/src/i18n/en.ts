@@ -72,7 +72,6 @@ export const en = {
 
     'review.focused': 'Focused',
     'review.sessions': 'Sessions',
-    'review.averageSessionTime': 'Avg. Session Time',
     'review.target': 'Target: {time}',
     'review.completed': 'Completed',
     'review.partial': 'Partial',
@@ -122,6 +121,7 @@ export const en = {
     'dashboard.stats': 'Stats',
     'dashboard.sessionHistory': 'Session History',
     'dashboard.daysWorked': 'Days Worked',
+    'dashboard.averageDayTime': 'Avg. Day Time',
     'dashboard.trendChart': 'Execution trend',
     'dashboard.completionSummary': '{percent}% completion',
     'dashboard.unreachable': "Couldn't reach the server.",

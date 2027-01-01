@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { setLanguage } from '../i18n/i18n';
 import {
-    formatAverageSessionTime,
+    formatAverageTime,
     formatCountdown,
     formatDuration,
     formatDurationHoursMinutes,
@@ -59,17 +59,17 @@ describe('formatDurationHoursMinutesSeconds', () => {
     });
 });
 
-describe('formatAverageSessionTime', () => {
+describe('formatAverageTime', () => {
     it('shows 0m when there is no average', () => {
-        expect(formatAverageSessionTime(null)).toBe('0m');
+        expect(formatAverageTime(null)).toBe('0m');
     });
 
     it('shows seconds under a minute', () => {
-        expect(formatAverageSessionTime(45)).toBe('45s');
+        expect(formatAverageTime(45)).toBe('45s');
     });
 
     it('shows minutes from a minute up', () => {
-        expect(formatAverageSessionTime(90)).toBe('1m');
+        expect(formatAverageTime(90)).toBe('1m');
     });
 });
 

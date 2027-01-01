@@ -6,6 +6,8 @@ import type { DailySummary, HistoryCursor, HistoryPage, HistorySession, SessionR
 /** The sessions of one page of the history. */
 export const PAGE_SIZE = 20;
 
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+
 /** The first and last day of a period. An all-time period has no start. */
 interface Bounds {
     start: string | null;
@@ -26,6 +28,19 @@ function inPeriod(records: readonly SessionRecord[], { start, end }: Bounds): Se
         const day = formatLocalDate(record.date);
         return day <= end && (start === null || day >= start);
     });
+}
+
+/**
+ * Return how many days of a period have passed, counting today. The count starts at the first day ever worked, so the
+ * days before it do not lower an average.
+ */
+function countDaysSoFar(records: readonly SessionRecord[], { start, end }: Bounds, today: string): number {
+    const [firstWorked] = records.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date)).sort();
+    if (firstWorked === undefined) return 0;
+    const from = start === null || firstWorked > start ? firstWorked : start;
+    const to = today < end ? today : end;
+    if (from > to) return 0;
+    return Math.round((parseLocalDate(to).getTime() - parseLocalDate(from).getTime()) / MILLISECONDS_PER_DAY) + 1;
 }
 
 /** Return how much of its target a session reached, in percent. */
@@ -91,6 +106,8 @@ export function buildDashboardData(records: readonly SessionRecord[], period: Da
     const groups = totalsBy(sessions, /** Name the trend point of a day. */ (day) => (isDaily ? day : `${day.slice(0, 7)}-01`));
     const totalSeconds = sessions.reduce(/** Add the time worked. */ (sum, record) => sum + record.actualTimeSeconds, 0);
 
+    const daysSoFar = countDaysSoFar(records, bounds, today);
+
     const trend = getBucketStarts(period, anchorDate, sessions).map(/** Describe one point of the trend. */ (start): TrendBucket => {
         const totals = groups.get(start);
         return {
@@ -108,7 +125,7 @@ export function buildDashboardData(records: readonly SessionRecord[], period: Da
             total_time_seconds: totalSeconds,
             total_sessions: sessions.length,
             days_worked: new Set(sessions.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date))).size,
-            average_session_time_seconds: sessions.length > 0 ? Math.round(totalSeconds / sessions.length) : null
+            average_day_time_seconds: daysSoFar > 0 ? Math.round(totalSeconds / daysSoFar) : null
         },
         trend
     };
