@@ -1,7 +1,10 @@
 # ExecutionOS — Changelog
 
-Each version is a meaningful product step. Small fixes and polish get their
-own commits, not their own entry.
+Each version has one entry. Versions are named as `AGENTS.md` says.
+
+## v0.10.1 — Average Time per Day (Jan 1, 2027)
+
+- The Dashboard shows the average time per day instead of per session. Days without work count, so it shows consistency.
 
 ## v0.10 — Phone Redesign (Jan 1, 2027)
 

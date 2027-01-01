@@ -185,9 +185,7 @@ Separate refactoring from unrelated feature work when combining them would make 
 
 ## Git Workflow
 
-- One branch per version or per stage of the roadmap (for example `v0.6` or `stage-5`). The owner merges it into `main` with a pull request, so production only changes at the merge. A release with a version number is tagged (for example `v0.6`). Then the branch is deleted.
-- Hotfixes use short-lived branches merged into `main`.
-- Small changes can be made in the `main` branch.
+- How a change reaches `main`, and how versions are named, is in `AGENTS.md`.
 
 ## Communication
 
