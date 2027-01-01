@@ -3,27 +3,25 @@ export type DashboardPeriod = 'week' | 'month' | 'year' | 'all_time';
 export type DashboardMetric = 'time' | 'sessions' | 'completion';
 
 export interface TrendBucket {
-    bucket_start: string;
-    total_time_seconds: number;
-    total_sessions: number;
-    average_completion_percentage: number | null;
+    bucketStart: string;
+    totalTimeSeconds: number;
+    totalSessions: number;
+    averageCompletionPercentage: number | null;
     /** A day of a week or a month that the streak counted as rest. Months and years have none. */
-    is_rest_day: boolean;
+    isRestDay: boolean;
 }
 
 export interface DashboardData {
     period: {
-        type: DashboardPeriod;
-        anchor_date: string;
-        start_date: string | null;
-        end_date: string;
+        startDate: string | null;
+        endDate: string;
     };
     summary: {
-        total_time_seconds: number;
-        total_sessions: number;
+        totalTimeSeconds: number;
+        totalSessions: number;
         /** The days of the period that have at least one session. */
-        days_worked: number;
-        average_day_time_seconds: number | null;
+        daysWorked: number;
+        averageDayTimeSeconds: number | null;
     };
     trend: TrendBucket[];
 }
@@ -35,15 +33,15 @@ export interface CalendarDay {
     date: string;
     state: CalendarState;
     /** The sessions of that local day, and the time worked in them. */
-    total_sessions: number;
-    total_time_seconds: number;
+    totalSessions: number;
+    totalTimeSeconds: number;
 }
 
 export interface StreakData {
-    current_streak: number;
+    currentStreak: number;
     /** The days with work, ever. */
-    total_worked_days: number;
-    rest_days_remaining_this_week: number;
+    totalWorkedDays: number;
+    restDaysRemaining: number;
     calendar: {
         month: string;
         days: CalendarDay[];

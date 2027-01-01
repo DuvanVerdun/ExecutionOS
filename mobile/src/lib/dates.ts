@@ -71,23 +71,18 @@ export function shiftMonthAnchor(anchorDate: string, direction: number): string 
     return formatLocalDate(date);
 }
 
-/** Convert a session timestamp to a local Date. */
-function getSessionLocalDate(session: { date: string }): Date {
-    return new Date(`${session.date}Z`);
-}
-
 /** Return a session's local calendar date key. */
-export function getSessionLocalDateKey(session: { date: string }): string {
-    return formatLocalDate(getSessionLocalDate(session));
+export function getSessionLocalDateKey(session: { date: Date }): string {
+    return formatLocalDate(session.date);
 }
 
 /** Format a session date for a history card heading. */
-export function formatSessionDateLabel(session: { date: string }): string {
+export function formatSessionDateLabel(session: { date: Date }): string {
     return new Intl.DateTimeFormat(getLocale(), {
         weekday: 'long',
         month: 'long',
         day: 'numeric'
-    }).format(getSessionLocalDate(session));
+    }).format(session.date);
 }
 
 /** Format a calendar date for period navigation. */
@@ -116,7 +111,7 @@ export function formatTrendBucketLabel(bucketStart: string, period: DashboardPer
 }
 
 /** Group sessions by local calendar date. */
-export function groupSessionsByLocalDate<S extends { date: string }>(sessions: S[]): Map<string, S[]> {
+export function groupSessionsByLocalDate<S extends { date: Date }>(sessions: S[]): Map<string, S[]> {
     const groups = new Map<string, S[]>();
     for (const session of sessions) {
         const dateKey = getSessionLocalDateKey(session);

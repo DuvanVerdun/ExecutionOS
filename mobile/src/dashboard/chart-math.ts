@@ -13,12 +13,12 @@ export interface ChartPoint {
 /** Select the numeric value for a trend metric. */
 export function getTrendMetricValue(bucket: TrendBucket, metric: DashboardMetric): number {
     if (metric === 'time') {
-        return bucket.total_time_seconds;
+        return bucket.totalTimeSeconds;
     }
     if (metric === 'completion') {
-        return bucket.average_completion_percentage ?? 0;
+        return bucket.averageCompletionPercentage ?? 0;
     }
-    return bucket.total_sessions;
+    return bucket.totalSessions;
 }
 
 /** Format a trend value for its metric. */

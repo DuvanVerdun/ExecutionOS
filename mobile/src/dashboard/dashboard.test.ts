@@ -55,8 +55,8 @@ describe('refreshing the Dashboard after a delete', () => {
         await deleteSession('s2');
         const seen = await surfacesDuring(() => refreshDashboard('s2'));
         expect(seen).not.toContain('loading');
-        expect(dashboardStore.get().data?.summary.total_sessions).toBe(2);
-        expect(dashboardStore.get().dailySummaries['2026-11-09']?.total_sessions).toBe(2);
+        expect(dashboardStore.get().data?.summary.totalSessions).toBe(2);
+        expect(dashboardStore.get().dailySummaries['2026-11-09']?.totalSessions).toBe(2);
     });
 
     it('loads more pages to keep the list as long as it was', async () => {
@@ -94,7 +94,7 @@ describe('refreshing the Dashboard after a delete', () => {
         fakeFirebase.failNextRead(new Error('offline'));
         await refreshDashboard('s2');
         expect(dashboardStore.get().surface).toBe('data');
-        expect(dashboardStore.get().data?.summary.total_sessions).toBe(3);
+        expect(dashboardStore.get().data?.summary.totalSessions).toBe(3);
     });
 
     it('stops showing that more sessions are loading when the refresh ends', async () => {
@@ -163,6 +163,6 @@ describe('coming back to the Dashboard', () => {
         fakeFirebase.failNextRead(new Error('offline'));
         await loadDashboard();
         expect(dashboardStore.get().surface).toBe('data');
-        expect(dashboardStore.get().data?.summary.total_sessions).toBe(1);
+        expect(dashboardStore.get().data?.summary.totalSessions).toBe(1);
     });
 });

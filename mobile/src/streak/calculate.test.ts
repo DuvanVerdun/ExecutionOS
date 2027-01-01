@@ -38,14 +38,14 @@ describe('the streak calendar', () => {
     it('gives each day its sessions and time, and counts the days worked ever', () => {
         const october = buildStreakData(records, '2026-10-01', '2026-10-29');
         const days = new Map(october.calendar.days.map(/** Name a day by its date. */ (day) => [day.date, day]));
-        expect(days.get('2026-10-27')).toMatchObject({ state: 'work', total_sessions: 2, total_time_seconds: 900 });
-        expect(days.get('2026-10-28')).toMatchObject({ total_sessions: 1, total_time_seconds: 0 });
-        expect(days.get('2026-10-29')).toMatchObject({ state: 'today', total_sessions: 0, total_time_seconds: 0 });
+        expect(days.get('2026-10-27')).toMatchObject({ state: 'work', totalSessions: 2, totalTimeSeconds: 900 });
+        expect(days.get('2026-10-28')).toMatchObject({ totalSessions: 1, totalTimeSeconds: 0 });
+        expect(days.get('2026-10-29')).toMatchObject({ state: 'today', totalSessions: 0, totalTimeSeconds: 0 });
         expect(days.get('2026-10-30')).toMatchObject({ state: 'neutral' });
-        expect(october.total_worked_days).toBe(2);
+        expect(october.totalWorkedDays).toBe(2);
     });
 
     it('counts no days for a new user', () => {
-        expect(buildStreakData([], '2026-10-01', '2026-10-29').total_worked_days).toBe(0);
+        expect(buildStreakData([], '2026-10-01', '2026-10-29').totalWorkedDays).toBe(0);
     });
 });

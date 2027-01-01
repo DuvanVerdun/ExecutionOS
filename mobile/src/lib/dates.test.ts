@@ -66,18 +66,18 @@ describe('shiftMonthAnchor', () => {
 
 describe('session dates (UTC without a Z)', () => {
     it('puts a session on the local day it happened', () => {
-        expect(getSessionLocalDateKey({ date: '2026-11-10T01:30:00' })).toBe('2026-11-09');
+        expect(getSessionLocalDateKey({ date: new Date('2026-11-10T01:30:00Z') })).toBe('2026-11-09');
     });
 
     it('labels a session day for the history cards', () => {
-        expect(formatSessionDateLabel({ date: '2026-11-09T15:00:00' })).toBe('Monday, November 9');
+        expect(formatSessionDateLabel({ date: new Date('2026-11-09T15:00:00Z') })).toBe('Monday, November 9');
     });
 
     it('groups sessions by local day and keeps their order', () => {
         const sessions = [
-            { date: '2026-11-10T05:00:00', id: 1 },
-            { date: '2026-11-10T04:00:00', id: 2 },
-            { date: '2026-11-09T20:00:00', id: 3 }
+            { date: new Date('2026-11-10T05:00:00Z'), id: 1 },
+            { date: new Date('2026-11-10T04:00:00Z'), id: 2 },
+            { date: new Date('2026-11-09T20:00:00Z'), id: 3 }
         ];
         const groups = groupSessionsByLocalDate(sessions);
         expect([...groups.keys()]).toEqual(['2026-11-10', '2026-11-09']);

@@ -17,7 +17,7 @@ const RING_SIZE = 24;
 const MENU_BUTTON_SIZE = 44;
 
 /** The sessions of one local day, and the summary of that day when it has more than one session. */
-export interface DayGroup<S extends { id: string; date: string } = HistorySession> {
+export interface DayGroup<S extends { id: string; date: Date } = HistorySession> {
     dateKey: string;
     sessions: S[];
     summary: DailySummary | undefined;
@@ -27,9 +27,9 @@ export interface DayGroup<S extends { id: string; date: string } = HistorySessio
 function DailySummaryLine({ summary }: { summary: DailySummary }) {
     const t = useT();
     const facts = [
-        t('dashboard.dailySessions', { count: summary.total_sessions }),
-        t('session.focused', { time: formatDurationCompact(summary.total_time_seconds) }),
-        t('dashboard.dailyCompletion', { percentage: Math.round(summary.average_completion_percentage) })
+        t('dashboard.dailySessions', { count: summary.totalSessions }),
+        t('session.focused', { time: formatDurationCompact(summary.totalTimeSeconds) }),
+        t('dashboard.dailyCompletion', { percentage: Math.round(summary.averageCompletionPercentage) })
     ];
     return <Text style={styles.summary}>{facts.join(' · ')}</Text>;
 }
@@ -48,7 +48,7 @@ function SessionCompletion({ percentage }: { percentage: number }) {
 
 interface SessionLineProps {
     mission: string;
-    session: Pick<HistorySession, 'target_time_seconds' | 'actual_time_seconds' | 'percentage_completed'>;
+    session: Pick<HistorySession, 'targetTimeSeconds' | 'actualTimeSeconds' | 'percentageCompleted'>;
     /** The menu of the session, when the user may change it. Its slot keeps its width without one, so the rings line up. */
     menu?: ReactNode;
 }
@@ -61,12 +61,12 @@ function SessionLine({ mission, session, menu }: SessionLineProps) {
             <View style={styles.info}>
                 <Text style={styles.mission}>{mission}</Text>
                 <Text style={styles.times}>
-                    {t('session.focused', { time: formatDurationCompact(session.actual_time_seconds) })}
+                    {t('session.focused', { time: formatDurationCompact(session.actualTimeSeconds) })}
                     {' · '}
-                    {t('session.target', { time: formatDurationCompact(session.target_time_seconds) })}
+                    {t('session.target', { time: formatDurationCompact(session.targetTimeSeconds) })}
                 </Text>
             </View>
-            <SessionCompletion percentage={session.percentage_completed} />
+            <SessionCompletion percentage={session.percentageCompleted} />
             <View style={styles.menuSlot}>{menu}</View>
         </View>
     );
@@ -84,8 +84,8 @@ export function SessionRow({ session }: { session: HistorySession }) {
 }
 
 /** Draw the card of one local day: its date and its summary at the top, then its sessions. `renderSession` draws each session. */
-export function DayCard<S extends { id: string; date: string }>({ group, renderSession }: { group: DayGroup<S>; renderSession: (session: S) => ReactNode }) {
-    const hasSummary = group.summary !== undefined && group.summary.total_sessions > 1;
+export function DayCard<S extends { id: string; date: Date }>({ group, renderSession }: { group: DayGroup<S>; renderSession: (session: S) => ReactNode }) {
+    const hasSummary = group.summary !== undefined && group.summary.totalSessions > 1;
     const firstSession = at(group.sessions, 0);
 
     return (

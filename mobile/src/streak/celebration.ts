@@ -28,8 +28,8 @@ export async function loadStreakCelebration(): Promise<StreakCelebration | null>
     try {
         const result = await fetchStreak(today);
         const day = result.calendar.days.find(/** Find today in the calendar. */ (item) => item.date === today);
-        if (day?.state !== 'work' || day.total_sessions !== 1) return null;
-        return { from: result.current_streak - 1, to: result.current_streak };
+        if (day?.state !== 'work' || day.totalSessions !== 1) return null;
+        return { from: result.currentStreak - 1, to: result.currentStreak };
     } catch (error) {
         console.error('Could not load the streak after the session:', error);
         return null;
