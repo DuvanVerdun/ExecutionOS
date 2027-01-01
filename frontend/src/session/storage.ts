@@ -50,6 +50,15 @@ export function saveActiveSession(session: ActiveSession): void {
     localStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(activeSession));
 }
 
+/** Persist the active session as it is now. A failed save is logged: the session goes on. */
+export function persistActiveSession(): void {
+    try {
+        saveActiveSession(sessionStore.get().active);
+    } catch (error) {
+        console.error('Could not persist the active session:', error);
+    }
+}
+
 /** Restore an eligible active session in a paused state. Only this app writes it, so its shape is trusted. */
 export function loadActiveSession(): boolean {
     const stored = localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);

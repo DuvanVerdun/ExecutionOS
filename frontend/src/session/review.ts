@@ -1,16 +1,17 @@
 import { authStore } from '../auth/state';
 import { loadDashboard, resetDashboardData } from '../dashboard/dashboard';
 import { t } from '../i18n/i18n';
-import { errorCode } from '../lib/errors';
+import { errorCode, isRefusedWrite } from '../lib/errors';
 import { waitForMinimumFeedback } from '../lib/timing';
 import { setFloatingMessage } from '../shared/floating-message';
 import { navigateTo } from '../shared/navigation';
-import { loadStreakCelebration, showStreakCelebration } from '../streak/celebration';
+import { loadStreakCelebration, showStreakCelebration, type StreakCelebration } from '../streak/celebration';
 import type { ScreenName } from '../types/screens';
+import type { SessionSubmission } from '../types/session';
 import { postSession } from './api';
 import { getMissionError } from './plan';
 import { planDraftStore, sessionStore, updateActiveSession } from './state';
-import { clearActiveSession, saveActiveSession, sessionQueue } from './storage';
+import { clearActiveSession, persistActiveSession, sessionQueue } from './storage';
 import { resetSessionState, resumeSession } from './timer';
 import { focusStore, reviewStore } from './ui-state';
 
@@ -31,11 +32,7 @@ export function handleMissionChange(value: string): void {
     if (problem) return;
     const mission = value.trim();
     updateActiveSession({ currentMission: mission });
-    try {
-        saveActiveSession(sessionStore.get().active);
-    } catch (error) {
-        console.error('Could not persist the active session:', error);
-    }
+    persistActiveSession();
 }
 
 /** Clear completed work state and reset mission controls. */
@@ -50,11 +47,84 @@ function resetApp(): void {
     }
 }
 
+/** Return the submission that is waiting to be saved, or make one from the reviewed session. */
+function takeSubmission(): SessionSubmission {
+    const { active, pendingSubmission } = sessionStore.get();
+    const submission = pendingSubmission ?? {
+        submissionId: crypto.randomUUID(),
+        date: new Date().toISOString(),
+        mission: active.currentMission,
+        targetTimeSeconds: active.targetTimeSeconds,
+        actualTimeSeconds: active.actualTimeSeconds
+    };
+    sessionStore.update({ pendingSubmission: submission });
+    persistActiveSession();
+    return submission;
+}
+
+/** Remove a submission from the queue once the server has it. It stays queued if that fails, and saving it again is harmless. */
+async function removeSynced(userId: string, submissionId: string): Promise<void> {
+    try {
+        await sessionQueue.remove(userId, submissionId);
+    } catch (error) {
+        console.error('Could not remove synced session:', error);
+    }
+}
+
+/** What happened to a submission. `stopped` leaves the user on Review, or on the screens of another account. */
+type SendOutcome = 'saved' | 'queued' | 'stopped';
+
+/** Queue a submission and send it to the server. A submission that stays only here explains why under the buttons. */
+async function sendSubmission(userId: string, submission: SessionSubmission): Promise<SendOutcome> {
+    let isQueued = false;
+    try {
+        await sessionQueue.add(userId, submission);
+        isQueued = true;
+    } catch (error) {
+        console.error('Could not queue session:', error);
+    }
+    if (authStore.get().userId !== userId) return 'stopped';
+    try {
+        await postSession(submission, userId);
+    } catch (error) {
+        if (authStore.get().userId !== userId) return 'stopped';
+        console.error('Save error:', error);
+        if (isRefusedWrite(errorCode(error))) {
+            if (isQueued) await sessionQueue.remove(userId, submission.submissionId);
+            sessionStore.update({ pendingSubmission: null });
+            persistActiveSession();
+            reviewStore.update({ saveMessage: t('review.rejected') });
+            return 'stopped';
+        }
+        if (isQueued) return 'queued';
+        reviewStore.update({ saveMessage: t('review.notSaved') });
+        return 'stopped';
+    }
+    if (authStore.get().userId !== userId) return 'stopped';
+    if (isQueued) await removeSynced(userId, submission.submissionId);
+    return 'saved';
+}
+
+/** Leave Review for the Dashboard, through the streak screen when this session made the streak grow. */
+async function openDashboardAfterFinish(isSaved: boolean, celebration: StreakCelebration | null): Promise<void> {
+    resetApp();
+    resetDashboardData();
+    const loadingDashboard = loadDashboard();
+    /** Show the Dashboard, which is already loading, with the outcome of the save. */
+    const showDashboard = (from: ScreenName): void => {
+        navigateTo('dashboard', from);
+        setFloatingMessage(isSaved ? t('session.saved') : t('session.savedOffline'), { saved: isSaved });
+    };
+    if (celebration) showStreakCelebration(celebration, 'review', () => { showDashboard('streak'); });
+    else showDashboard('review');
+    await loadingDashboard;
+}
+
 /** Save or queue the exact submission and show its outcome on Dashboard. */
 export async function handleFinishWork(): Promise<void> {
     if (sessionStore.get().isFinishing) return;
-    const userId = authStore.get().userId;
-    if (userId == null) {
+    const { userId } = authStore.get();
+    if (userId === null) {
         reviewStore.update({ saveMessage: t('review.signInFirst') });
         return;
     }
@@ -64,78 +134,13 @@ export async function handleFinishWork(): Promise<void> {
         finishLabel: sessionStore.get().pendingSubmission ? 'Retrying…' : 'Saving…',
         saveMessage: ''
     });
-    const active = sessionStore.get().active;
-    const submission = sessionStore.get().pendingSubmission ?? {
-        submissionId: crypto.randomUUID(),
-        date: new Date().toISOString(),
-        mission: active.currentMission,
-        targetTimeSeconds: active.targetTimeSeconds,
-        actualTimeSeconds: active.actualTimeSeconds
-    };
-    sessionStore.update({ pendingSubmission: submission });
-    let queued = false;
-    let saved = false;
     try {
-        try {
-            saveActiveSession(sessionStore.get().active);
-        } catch (error) {
-            console.error('Could not persist the active session:', error);
-        }
-        try {
-            await sessionQueue.add(userId, submission);
-            queued = true;
-        } catch (error) {
-            console.error('Could not queue session:', error);
-        }
-        if (authStore.get().userId !== userId) return;
-        try {
-            await postSession(submission, userId);
-            if (authStore.get().userId !== userId) return;
-            saved = true;
-        } catch (error) {
-            if (authStore.get().userId !== userId) return;
-            console.error('Save error:', error);
-            const code = errorCode(error);
-            const rejected = code === 'permission-denied' || code === 'invalid-argument';
-            if (rejected) {
-                if (queued) await sessionQueue.remove(userId, submission.submissionId);
-                sessionStore.update({ pendingSubmission: null });
-                try {
-                    saveActiveSession(sessionStore.get().active);
-                } catch (storageError) {
-                    console.error('Could not update active session:', storageError);
-                }
-                reviewStore.update({ saveMessage: t('review.rejected') });
-                return;
-            }
-            if (!queued) {
-                reviewStore.update({ saveMessage: t('review.notSaved') });
-                return;
-            }
-        }
-        if (saved && queued) {
-            try {
-                await sessionQueue.remove(userId, submission.submissionId);
-            } catch (error) {
-                console.error('Could not remove synced session:', error);
-            }
-        }
-        const celebration = saved ? await loadStreakCelebration() : null;
+        const outcome = await sendSubmission(userId, takeSubmission());
+        if (outcome === 'stopped') return;
+        const celebration = outcome === 'saved' ? await loadStreakCelebration() : null;
         await waitForMinimumFeedback(feedbackStartedAt);
         if (authStore.get().userId !== userId) return;
-        resetApp();
-        resetDashboardData();
-        const loadingDashboard = loadDashboard();
-        /** Show the Dashboard, which is already loading, with the outcome of the save. */
-        const showDashboard = (from: ScreenName): void => {
-            navigateTo('dashboard', from);
-            setFloatingMessage(saved
-                ? t('session.saved')
-                : t('session.savedOffline'), { saved });
-        };
-        if (celebration) showStreakCelebration(celebration, 'review', () => { showDashboard('streak'); });
-        else showDashboard('review');
-        await loadingDashboard;
+        await openDashboardAfterFinish(outcome === 'saved', celebration);
     } catch (error) {
         console.error('Could not finish session:', error);
         reviewStore.update({ saveMessage: t('session.finishFailed') });
