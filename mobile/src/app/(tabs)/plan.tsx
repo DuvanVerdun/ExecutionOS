@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { useBarSpace } from '@/header/bars';
 import { MissionCard } from '@/session/MissionCard';
 import { ScreenFrame } from '@/header/ScreenFrame';
+import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { useStore } from '@/lib/store';
 import { startWork, validateMissionFields, type MissionValidationError } from '@/session/plan';
 import { planDraftStore } from '@/session/state';
@@ -12,6 +13,7 @@ import { planDraftStore } from '@/session/state';
 export default function PlanScreen() {
     const router = useRouter();
     const space = useBarSpace();
+    const spaceBelow = useKeyboardOpen() ? 0 : space.bottom;
     const { mission, targetTime } = useStore(planDraftStore);
     const [error, setError] = useState<MissionValidationError | null>(null);
 
@@ -27,7 +29,7 @@ export default function PlanScreen() {
     return (
         <ScreenFrame tab="plan">
             <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-                <ScrollView contentContainerStyle={[styles.content, { paddingTop: space.top + 16, paddingBottom: space.bottom + 16 }]} keyboardShouldPersistTaps="handled">
+                <ScrollView contentContainerStyle={[styles.content, { paddingTop: space.top + 16, paddingBottom: spaceBelow + 16 }]} keyboardShouldPersistTaps="handled">
                     <MissionCard
                         error={error}
                         mission={mission}
