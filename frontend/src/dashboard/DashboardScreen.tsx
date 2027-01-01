@@ -112,25 +112,25 @@ export function DashboardScreen() {
                                     <div className="dashboard-summary-grid">
                                         <div className="dashboard-summary-card">
                                             <p id="dashboard-total-time-display" className="dashboard-summary-value">
-                                                {formatDurationHoursMinutes(data.summary.total_time_seconds)}
+                                                {formatDurationHoursMinutes(data.summary.totalTimeSeconds)}
                                             </p>
                                             <p className="dashboard-summary-label">{t('review.focused')}</p>
                                         </div>
                                         <div className="dashboard-summary-card">
                                             <p id="dashboard-amount-of-sessions-display" className="dashboard-summary-value">
-                                                {String(data.summary.total_sessions)}
+                                                {String(data.summary.totalSessions)}
                                             </p>
                                             <p className="dashboard-summary-label">{t('review.sessions')}</p>
                                         </div>
                                         <div className="dashboard-summary-card">
                                             <p id="dashboard-days-worked-display" className="dashboard-summary-value">
-                                                {String(data.summary.days_worked)}
+                                                {String(data.summary.daysWorked)}
                                             </p>
                                             <p className="dashboard-summary-label">{t('dashboard.daysWorked')}</p>
                                         </div>
                                         <div className="dashboard-summary-card">
                                             <p id="dashboard-average-day-time-display" className="dashboard-summary-value">
-                                                {data.summary.average_day_time_seconds === null ? '—' : formatAverageTime(data.summary.average_day_time_seconds)}
+                                                {data.summary.averageDayTimeSeconds === null ? '—' : formatAverageTime(data.summary.averageDayTimeSeconds)}
                                             </p>
                                             <p className="dashboard-summary-label">{t('dashboard.averageDayTime')}</p>
                                         </div>

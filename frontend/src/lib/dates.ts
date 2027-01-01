@@ -1,11 +1,6 @@
 import { getLocale } from '../i18n/i18n';
 import type { DashboardPeriod } from '../types/dashboard';
 
-/** Return the browser's resolved time zone. */
-export function getBrowserTimezone(): string {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
-
 /** Format a local calendar date as YYYY-MM-DD. */
 export function formatLocalDate(date: Date): string {
     const year = date.getFullYear();
@@ -30,15 +25,6 @@ export function getDaysInMonth(date: Date): number {
     return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
 }
 
-/** Format a date as its weekday, month and day, like "Thursday, November 12". */
-export function formatLongDate(date: Date): string {
-    return new Intl.DateTimeFormat(getLocale(), {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric'
-    }).format(date);
-}
-
 /** Format a date as a short weekday, month and day, like "Wed, Nov 11". */
 export function formatShortDate(date: Date): string {
     return new Intl.DateTimeFormat(getLocale(), {
@@ -48,23 +34,9 @@ export function formatShortDate(date: Date): string {
     }).format(date);
 }
 
-/** Return how long ago a server timestamp was, in the language the app shows: "2 hr. ago", "hace 2 h". */
-export function formatTimeAgo(serverTime: string, nowMs: number): string {
-    const seconds = Math.max(0, (nowMs - parseServerTime(serverTime)) / 1000);
-    const formatter = new Intl.RelativeTimeFormat(getLocale(), { numeric: 'always', style: 'short' });
-    if (seconds < 3600) return formatter.format(-Math.max(1, Math.floor(seconds / 60)), 'minute');
-    if (seconds < 86400) return formatter.format(-Math.floor(seconds / 3600), 'hour');
-    return formatter.format(-Math.floor(seconds / 86400), 'day');
-}
-
 /** Format the month of a date as its name, like "November". */
 export function formatMonthName(date: Date): string {
     return new Intl.DateTimeFormat(getLocale(), { month: 'long' }).format(date);
-}
-
-/** Format the month of a date as a short name, like "Nov". */
-export function formatShortMonthName(date: Date): string {
-    return new Intl.DateTimeFormat(getLocale(), { month: 'short' }).format(date);
 }
 
 /** Format the month of a date with its year, like "November 2026". */
@@ -111,23 +83,18 @@ export function shiftMonthAnchor(anchorDate: string, direction: number): string 
     return formatLocalDate(date);
 }
 
-/** Convert a session timestamp to a local Date. */
-function getSessionLocalDate(session: { date: string }): Date {
-    return new Date(`${session.date}Z`);
-}
-
 /** Return a session's local calendar date key. */
-export function getSessionLocalDateKey(session: { date: string }): string {
-    return formatLocalDate(getSessionLocalDate(session));
+export function getSessionLocalDateKey(session: { date: Date }): string {
+    return formatLocalDate(session.date);
 }
 
 /** Format a session date for a history card heading. */
-export function formatSessionDateLabel(session: { date: string }): string {
+export function formatSessionDateLabel(session: { date: Date }): string {
     return new Intl.DateTimeFormat(getLocale(), {
         weekday: 'long',
         month: 'long',
         day: 'numeric'
-    }).format(getSessionLocalDate(session));
+    }).format(session.date);
 }
 
 /** Format a calendar date for period navigation. */
@@ -160,7 +127,7 @@ export function formatTrendBucketLabel(bucketStart: string, period: DashboardPer
 }
 
 /** Group sessions by local calendar date. */
-export function groupSessionsByLocalDate<S extends { date: string }>(sessions: S[]): Map<string, S[]> {
+export function groupSessionsByLocalDate<S extends { date: Date }>(sessions: S[]): Map<string, S[]> {
     const groups = new Map<string, S[]>();
     for (const session of sessions) {
         const dateKey = getSessionLocalDateKey(session);
@@ -172,9 +139,4 @@ export function groupSessionsByLocalDate<S extends { date: string }>(sessions: S
         }
     }
     return groups;
-}
-
-/** Parse a server timestamp, which is UTC without a Z. */
-export function parseServerTime(value: string): number {
-    return Date.parse(`${value}Z`);
 }

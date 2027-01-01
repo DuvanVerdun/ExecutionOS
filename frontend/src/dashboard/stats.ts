@@ -111,21 +111,21 @@ export function buildDashboardData(records: readonly SessionRecord[], period: Da
     const trend = getBucketStarts(period, anchorDate, sessions).map(/** Describe one point of the trend. */ (start): TrendBucket => {
         const totals = groups.get(start);
         return {
-            bucket_start: start,
-            total_time_seconds: totals?.seconds ?? 0,
-            total_sessions: totals?.sessions ?? 0,
-            average_completion_percentage: totals ? roundToTenth(totals.completionSum / totals.sessions) : null,
-            is_rest_day: states.get(start) === 'rest'
+            bucketStart: start,
+            totalTimeSeconds: totals?.seconds ?? 0,
+            totalSessions: totals?.sessions ?? 0,
+            averageCompletionPercentage: totals ? roundToTenth(totals.completionSum / totals.sessions) : null,
+            isRestDay: states.get(start) === 'rest'
         };
     });
 
     return {
-        period: { type: period, anchor_date: anchorDate, start_date: bounds.start, end_date: bounds.end },
+        period: { startDate: bounds.start, endDate: bounds.end },
         summary: {
-            total_time_seconds: totalSeconds,
-            total_sessions: sessions.length,
-            days_worked: new Set(sessions.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date))).size,
-            average_day_time_seconds: daysSoFar > 0 ? Math.round(totalSeconds / daysSoFar) : null
+            totalTimeSeconds: totalSeconds,
+            totalSessions: sessions.length,
+            daysWorked: new Set(sessions.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date))).size,
+            averageDayTimeSeconds: daysSoFar > 0 ? Math.round(totalSeconds / daysSoFar) : null
         },
         trend
     };
@@ -133,15 +133,7 @@ export function buildDashboardData(records: readonly SessionRecord[], period: Da
 
 /** Turn a stored session into the one a history list draws. */
 function toHistorySession(record: SessionRecord): HistorySession {
-    return {
-        id: record.id,
-        date: record.date.toISOString().slice(0, -1),
-        mission: record.mission,
-        target_time_seconds: record.targetTimeSeconds,
-        actual_time_seconds: record.actualTimeSeconds,
-        percentage_completed: roundToTenth(completionOf(record)),
-        completion_status: record.actualTimeSeconds >= record.targetTimeSeconds ? 'completed' : 'partial'
-    };
+    return { ...record, percentageCompleted: roundToTenth(completionOf(record)) };
 }
 
 /** Return one page of the history of a period, newest first, with the totals of each day the page shows. */
@@ -156,8 +148,8 @@ export function buildHistoryPage(
         (first, second) => second.date.getTime() - first.date.getTime() || second.id.localeCompare(first.id)
     );
     const after = cursor === null ? sessions : sessions.filter(/** Keep the sessions that come after the cursor. */ (record) => {
-        const date = record.date.toISOString().slice(0, -1);
-        return date < cursor.date || (date === cursor.date && record.id.localeCompare(cursor.id) < 0);
+        const difference = record.date.getTime() - cursor.date.getTime();
+        return difference < 0 || (difference === 0 && record.id.localeCompare(cursor.id) < 0);
     });
     const page = after.slice(0, PAGE_SIZE);
     const shownDays = new Set(page.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date)));
@@ -166,17 +158,16 @@ export function buildHistoryPage(
     for (const [day, totals] of totalsBy(records, /** Group by day. */ (date) => date)) {
         if (!shownDays.has(day)) continue;
         dailySummaries[day] = {
-            total_sessions: totals.sessions,
-            total_time_seconds: totals.seconds,
-            average_completion_percentage: roundToTenth(totals.completionSum / totals.sessions),
-            average_session_time_seconds: Math.round(totals.seconds / totals.sessions)
+            totalSessions: totals.sessions,
+            totalTimeSeconds: totals.seconds,
+            averageCompletionPercentage: roundToTenth(totals.completionSum / totals.sessions)
         };
     }
 
     const last = page[page.length - 1];
     return {
         sessions: page.map(toHistorySession),
-        daily_summaries: dailySummaries,
-        next_cursor: after.length > page.length && last ? { date: last.date.toISOString().slice(0, -1), id: last.id } : null
+        dailySummaries: dailySummaries,
+        nextCursor: after.length > page.length && last ? { date: last.date, id: last.id } : null
     };
 }

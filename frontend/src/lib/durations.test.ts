@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { setLanguage } from '../i18n/i18n';
 import {
     formatAverageTime,
-    formatCountdown,
     formatDuration,
     formatDurationHoursMinutes,
     formatDurationHoursMinutesSeconds,
-    formatSecondsAsHHMM,
     parseHHMMToSeconds
 } from './durations';
 
@@ -70,33 +68,6 @@ describe('formatAverageTime', () => {
 
     it('shows minutes from a minute up', () => {
         expect(formatAverageTime(90)).toBe('1m');
-    });
-});
-
-describe('formatSecondsAsHHMM', () => {
-    it.each([
-        [0, '00:00'],
-        [60, '00:01'],
-        [61, '00:02'],
-        [3600, '01:00'],
-        [5460, '01:31']
-    ])('rounds %i seconds up to %s', (seconds, text) => {
-        expect(formatSecondsAsHHMM(seconds)).toBe(text);
-    });
-
-    it('stops at 99:59', () => {
-        expect(formatSecondsAsHHMM(10_000_000)).toBe('99:59');
-    });
-});
-
-describe('formatCountdown', () => {
-    it.each([
-        [0, '0:00'],
-        [5, '0:05'],
-        [65, '1:05'],
-        [300, '5:00']
-    ])('shows %i seconds as %s', (seconds, text) => {
-        expect(formatCountdown(seconds)).toBe(text);
     });
 });
 

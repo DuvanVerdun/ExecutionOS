@@ -20,8 +20,6 @@
     --button: clamp(1.3rem, 1.4vw, 1.65rem);
     --header: clamp(1.69rem, 1.82vw, 2.15rem);
     --title: clamp(2.2rem, 2.37vw, 2.79rem);
-    --prize: clamp(2.85rem, 3.08vw, 3.63rem);
-    --timer: clamp(6rem, 6.5vw, 7.8rem);
 }
 
 @property --pct {
@@ -248,32 +246,6 @@ button {
 
 .switch-btn:hover {
     filter: brightness(1.1);
-}
-
-.user-icon {
-    box-sizing: border-box;
-    width: clamp(44px, 2.92vw, 56px);
-    height: clamp(44px, 2.92vw, 56px);
-
-    color: var(--color-text);
-
-    z-index: 50;
-
-    border-radius: 50%;
-}
-
-.user-icon:hover {
-    cursor: pointer;
-    filter: brightness(1.1);
-}
-
-.user-icon.is-current {
-    color: var(--color-white);
-}
-
-.user-icon:focus-visible {
-    outline: 2px solid var(--color-text);
-    outline-offset: 4px;
 }
 
 /* loading screen styles */
@@ -2841,10 +2813,6 @@ button {
     outline-offset: 4px;
 }
 
-body[data-screen="room"] .floating-message {
-    top: 24px;
-}
-
 .review-body {
     display: flex;
     flex-direction: column;
@@ -3164,7 +3132,7 @@ body[data-screen="room"] .floating-message {
     }
 }
 
-@keyframes landing-day-summary-in {
+@keyframes day-summary-in {
     from {
         opacity: 0;
         transform: translate(-50%, calc(-100% - 8 * var(--calendar-size-unit) + 10 * var(--calendar-size-unit))) scale(0.9);
@@ -3177,7 +3145,7 @@ body[data-screen="room"] .floating-message {
 
 .streak-day-summary {
     transform-origin: 50% 100%;
-    animation: landing-day-summary-in .15s cubic-bezier(.2, .8, .2, 1) both;
+    animation: day-summary-in .15s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .streak-day-summary.is-leaving {
@@ -3342,8 +3310,7 @@ body[data-screen="room"] .floating-message {
         white-space: nowrap;
     }
 
-    .header-nav-btn[aria-current='page'],
-    .header-nav .user-icon[aria-current='page'] {
+    .header-nav-btn[aria-current='page'] {
         background-color: var(--color-border);
     }
 
@@ -3377,9 +3344,6 @@ body[data-screen="room"] .floating-message {
 
     .streak-day-summary {
         margin-left: var(--tooltip-shift, 0px);
-    }
-
-    .streak-day-summary:not(.landing-day-summary) {
         width: max-content;
         max-width: calc(100vw - 32px);
     }

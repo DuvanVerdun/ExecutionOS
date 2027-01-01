@@ -80,15 +80,15 @@ export function buildStreakData(records: readonly SessionRecord[], anchorDate: s
         return {
             date,
             state: date > today ? 'neutral' : states.get(date) ?? 'neutral',
-            total_sessions: totals.get(date)?.sessions ?? 0,
-            total_time_seconds: totals.get(date)?.seconds ?? 0
+            totalSessions: totals.get(date)?.sessions ?? 0,
+            totalTimeSeconds: totals.get(date)?.seconds ?? 0
         };
     });
 
     return {
-        current_streak: currentStreak,
-        total_worked_days: workDays.size,
-        rest_days_remaining_this_week: restDaysRemaining,
+        currentStreak: currentStreak,
+        totalWorkedDays: workDays.size,
+        restDaysRemaining: restDaysRemaining,
         calendar: { month, days }
     };
 }

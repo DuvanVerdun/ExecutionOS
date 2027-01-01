@@ -72,16 +72,16 @@ export function SessionHistory() {
             <h2 className="dashboard-content-title">{t('dashboard.sessionHistory')}</h2>
             {groups.map(/** Draw the card of one local day. */ ([dateKey, daySessions]) => {
                 const dailySummary = dailySummaries[dateKey];
-                const hasSummary = dailySummary !== undefined && dailySummary.total_sessions > 1;
+                const hasSummary = dailySummary !== undefined && dailySummary.totalSessions > 1;
                 const firstSession = at(daySessions, 0);
                 return (
                     <div key={dateKey} className="dashboard-session-card" id={`session-card-${dateKey}`}>
                         <SessionDayHeader
                             label={formatSessionDateLabel(firstSession)}
                             summary={hasSummary ? [
-                                t('dashboard.dailySessions', { count: dailySummary.total_sessions }),
-                                t('session.focused', { time: formatDurationHoursMinutes(dailySummary.total_time_seconds) }),
-                                t('dashboard.dailyCompletion', { percentage: Math.round(dailySummary.average_completion_percentage) })
+                                t('dashboard.dailySessions', { count: dailySummary.totalSessions }),
+                                t('session.focused', { time: formatDurationHoursMinutes(dailySummary.totalTimeSeconds) }),
+                                t('dashboard.dailyCompletion', { percentage: Math.round(dailySummary.averageCompletionPercentage) })
                             ] : undefined}
                         />
                         {daySessions.map(/** Draw a session and the line above it. */ (session) => (

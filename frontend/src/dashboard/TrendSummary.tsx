@@ -12,18 +12,18 @@ interface TrendSummaryProps {
 /** Draw what the summary card of a chart point says: its date, and what the selected metric holds there. */
 export function TrendSummary({ bucket, period, metric }: TrendSummaryProps) {
     const t = useT();
-    const date = parseLocalDate(bucket.bucket_start);
-    const sessions = bucket.total_sessions === 1 ? t('streak.sessionsOne') : t('streak.sessionsOther', { count: bucket.total_sessions });
-    const focused = t('session.focused', { time: formatDurationHoursMinutes(bucket.total_time_seconds) });
+    const date = parseLocalDate(bucket.bucketStart);
+    const sessions = bucket.totalSessions === 1 ? t('streak.sessionsOne') : t('streak.sessionsOther', { count: bucket.totalSessions });
+    const focused = t('session.focused', { time: formatDurationHoursMinutes(bucket.totalTimeSeconds) });
     let detail: string;
-    if (bucket.is_rest_day) {
+    if (bucket.isRestDay) {
         detail = t('streak.tip.rest');
     } else if (metric === 'time') {
-        detail = bucket.total_sessions > 0 ? `${sessions} · ${focused}` : focused;
+        detail = bucket.totalSessions > 0 ? `${sessions} · ${focused}` : focused;
     } else if (metric === 'completion') {
-        detail = t('dashboard.completionSummary', { percent: Math.round(bucket.average_completion_percentage ?? 0) });
+        detail = t('dashboard.completionSummary', { percent: Math.round(bucket.averageCompletionPercentage ?? 0) });
     } else {
-        detail = bucket.total_sessions > 0 ? sessions : t('streak.noSessions');
+        detail = bucket.totalSessions > 0 ? sessions : t('streak.noSessions');
     }
     return (
         <>

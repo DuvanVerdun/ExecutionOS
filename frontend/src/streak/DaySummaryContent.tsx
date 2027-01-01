@@ -14,8 +14,8 @@ export function DaySummaryContent({ day, detailClassName }: DaySummaryContentPro
     const t = useT();
     let detail: string;
     if (day.state === 'work') {
-        const sessions = day.total_sessions === 1 ? t('streak.sessionsOne') : t('streak.sessionsOther', { count: day.total_sessions });
-        detail = `${sessions} · ${t('session.focused', { time: formatDurationHoursMinutes(day.total_time_seconds) })}`;
+        const sessions = day.totalSessions === 1 ? t('streak.sessionsOne') : t('streak.sessionsOther', { count: day.totalSessions });
+        detail = `${sessions} · ${t('session.focused', { time: formatDurationHoursMinutes(day.totalTimeSeconds) })}`;
     } else if (day.state === 'rest') {
         detail = t('streak.tip.rest');
     } else if (day.state === 'today') {

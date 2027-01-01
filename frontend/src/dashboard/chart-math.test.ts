@@ -12,11 +12,11 @@ import {
 } from './chart-math';
 
 const bucket: TrendBucket = {
-    bucket_start: '2026-11-09',
-    total_time_seconds: 3600,
-    total_sessions: 3,
-    average_completion_percentage: 66.6,
-    is_rest_day: false
+    bucketStart: '2026-11-09',
+    totalTimeSeconds: 3600,
+    totalSessions: 3,
+    averageCompletionPercentage: 66.6,
+    isRestDay: false
 };
 
 /** Make a chart point at a position. */
@@ -32,7 +32,7 @@ describe('getTrendMetricValue', () => {
     });
 
     it('counts a bucket without sessions as 0% completion', () => {
-        expect(getTrendMetricValue({ ...bucket, average_completion_percentage: null }, 'completion')).toBe(0);
+        expect(getTrendMetricValue({ ...bucket, averageCompletionPercentage: null }, 'completion')).toBe(0);
     });
 });
 

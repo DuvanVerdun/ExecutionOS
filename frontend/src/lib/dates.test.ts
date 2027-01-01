@@ -3,7 +3,6 @@ import { setLanguage } from '../i18n/i18n';
 import {
     addDays,
     formatLocalDate,
-    formatLongDate,
     formatMonthAndYear,
     formatMonthName,
     formatPeriodDate,
@@ -15,7 +14,6 @@ import {
     groupSessionsByLocalDate,
     normalizePeriodAnchor,
     parseLocalDate,
-    parseServerTime,
     shiftMonthAnchor,
     shiftPeriodAnchor
 } from './dates';
@@ -67,24 +65,20 @@ describe('shiftMonthAnchor', () => {
     });
 });
 
-describe('server times (UTC without a Z)', () => {
-    it('reads a server time as UTC', () => {
-        expect(parseServerTime('2026-11-09T12:00:00')).toBe(Date.UTC(2026, 10, 9, 12));
-    });
-
+describe('the days of the sessions', () => {
     it('puts a session on the local day it happened', () => {
-        expect(getSessionLocalDateKey({ date: '2026-11-10T01:30:00' })).toBe('2026-11-09');
+        expect(getSessionLocalDateKey({ date: new Date('2026-11-10T01:30:00Z') })).toBe('2026-11-09');
     });
 
     it('labels a session day for the history cards', () => {
-        expect(formatSessionDateLabel({ date: '2026-11-09T15:00:00' })).toBe('Monday, November 9');
+        expect(formatSessionDateLabel({ date: new Date('2026-11-09T15:00:00Z') })).toBe('Monday, November 9');
     });
 
     it('groups sessions by local day and keeps their order', () => {
         const sessions = [
-            { date: '2026-11-10T05:00:00', id: 1 },
-            { date: '2026-11-10T04:00:00', id: 2 },
-            { date: '2026-11-09T20:00:00', id: 3 }
+            { date: new Date('2026-11-10T05:00:00Z'), id: 1 },
+            { date: new Date('2026-11-10T04:00:00Z'), id: 2 },
+            { date: new Date('2026-11-09T20:00:00Z'), id: 3 }
         ];
         const groups = groupSessionsByLocalDate(sessions);
         expect([...groups.keys()]).toEqual(['2026-11-10', '2026-11-09']);
@@ -139,7 +133,6 @@ describe('getDaysInMonth', () => {
 
 describe('the long and short names of a date', () => {
     it('writes the weekday, the month and the day', () => {
-        expect(formatLongDate(new Date(2026, 10, 12))).toBe('Thursday, November 12');
         expect(formatShortDate(new Date(2026, 10, 11))).toBe('Wed, Nov 11');
     });
 
@@ -152,7 +145,6 @@ describe('the long and short names of a date', () => {
 describe('the names of dates in Spanish', () => {
     it('follow the language of the app', () => {
         setLanguage('es');
-        expect(formatLongDate(new Date(2026, 10, 12))).toBe('jueves, 12 de noviembre');
         expect(formatMonthName(new Date(2026, 10, 12))).toBe('noviembre');
         expect(formatMonthAndYear(new Date(2026, 10, 12))).toBe('noviembre de 2026');
         expect(formatTrendBucketLabel('2026-11-09', 'week')).toBe('lun');

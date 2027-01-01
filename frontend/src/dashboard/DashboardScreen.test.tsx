@@ -5,8 +5,8 @@ import { dashboardStore } from './dashboard';
 import { DashboardScreen } from './DashboardScreen';
 
 const DATA: DashboardData = {
-    period: { type: 'week', anchor_date: '2026-11-09', start_date: '2026-11-09', end_date: '2026-11-15' },
-    summary: { total_time_seconds: 5400, total_sessions: 3, days_worked: 2, average_day_time_seconds: 1800 },
+    period: { startDate: '2026-11-09', endDate: '2026-11-15' },
+    summary: { totalTimeSeconds: 5400, totalSessions: 3, daysWorked: 2, averageDayTimeSeconds: 1800 },
     trend: []
 };
 
@@ -32,13 +32,13 @@ describe('the stat cards of the Dashboard', () => {
         [42, '42s'],
         [90, '1m']
     ] as const)('show an average day time of %i seconds as %s', (seconds, text) => {
-        dashboardStore.update({ data: { ...DATA, summary: { ...DATA.summary, average_day_time_seconds: seconds } } });
+        dashboardStore.update({ data: { ...DATA, summary: { ...DATA.summary, averageDayTimeSeconds: seconds } } });
         render(<DashboardScreen />);
         expect(document.getElementById('dashboard-average-day-time-display')).toHaveTextContent(text);
     });
 
     it('show 0 days worked when the period has no sessions', () => {
-        dashboardStore.update({ data: { ...DATA, summary: { ...DATA.summary, total_sessions: 0, days_worked: 0, average_day_time_seconds: null } } });
+        dashboardStore.update({ data: { ...DATA, summary: { ...DATA.summary, totalSessions: 0, daysWorked: 0, averageDayTimeSeconds: null } } });
         render(<DashboardScreen />);
         expect(document.getElementById('dashboard-days-worked-display')).toHaveTextContent('0');
         expect(screen.queryByText('Avg. Completion')).toBeNull();

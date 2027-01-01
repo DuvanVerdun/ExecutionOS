@@ -13,8 +13,8 @@ export type DashboardSurface = 'loading' | 'data' | 'empty' | 'error';
 
 /** The dates of the selected period. An all-time period has no start date. */
 export interface PeriodRange {
-    start_date: string | null;
-    end_date: string;
+    startDate: string | null;
+    endDate: string;
 }
 
 interface DashboardState {
@@ -41,7 +41,7 @@ export const dashboardStore = createStore<DashboardState>({
     period: 'week',
     anchorDates: { week: '', month: '', year: '', all_time: '' },
     metric: 'time',
-    periodRange: { start_date: null, end_date: '' },
+    periodRange: { startDate: null, endDate: '' },
     surface: 'data',
     data: null,
     sessions: [],
@@ -88,13 +88,13 @@ export function resetDashboardData(): void {
 /** Return the dates of the selected period, before the server answers. */
 function getSelectedPeriodRange(): PeriodRange {
     const { period, anchorDates } = dashboardStore.get();
-    if (period === 'all_time') return { start_date: null, end_date: '' };
+    if (period === 'all_time') return { startDate: null, endDate: '' };
     const start = normalizePeriodAnchor(period, anchorDates[period]);
     const end = parseLocalDate(start);
     if (period === 'week') end.setDate(end.getDate() + 6);
     else if (period === 'month') end.setMonth(end.getMonth() + 1, 0);
     else end.setMonth(11, 31);
-    return { start_date: start, end_date: formatLocalDate(end) };
+    return { startDate: start, endDate: formatLocalDate(end) };
 }
 
 /** Fetch and append the next session page for the current period. */
@@ -109,8 +109,8 @@ export async function loadMoreSessions(): Promise<void> {
         const current = dashboardStore.get();
         dashboardStore.update({
             sessions: [...current.sessions, ...result.sessions],
-            dailySummaries: { ...current.dailySummaries, ...result.daily_summaries },
-            nextCursor: result.next_cursor,
+            dailySummaries: { ...current.dailySummaries, ...result.dailySummaries },
+            nextCursor: result.nextCursor,
             paginationMessage: ''
         });
     } catch (error) {
@@ -139,16 +139,16 @@ type SessionList = Pick<DashboardState, 'sessions' | 'dailySummaries' | 'nextCur
 /** Show loaded Dashboard data: the summary and trend, the sessions, and the position of the next page. */
 function showDashboard(dashboardResult: DashboardData, list: SessionList): void {
     const { period, anchorDates } = dashboardStore.get();
-    const nextAnchorDates = period !== 'all_time' && dashboardResult.period.start_date
-        ? { ...anchorDates, [period]: dashboardResult.period.start_date }
+    const nextAnchorDates = period !== 'all_time' && dashboardResult.period.startDate
+        ? { ...anchorDates, [period]: dashboardResult.period.startDate }
         : anchorDates;
     dashboardStore.update({
         data: dashboardResult,
         ...list,
         anchorDates: nextAnchorDates,
         isLoading: false,
-        periodRange: { start_date: dashboardResult.period.start_date, end_date: dashboardResult.period.end_date },
-        surface: dashboardResult.summary.total_sessions === 0 ? 'empty' : 'data',
+        periodRange: { startDate: dashboardResult.period.startDate, endDate: dashboardResult.period.endDate },
+        surface: dashboardResult.summary.totalSessions === 0 ? 'empty' : 'data',
         loadedKey: getSelectionKey()
     });
 }
@@ -174,7 +174,7 @@ export async function loadDashboard(feedbackStartedAt: number | null = null): Pr
     async function fetchFirstSessions(): Promise<SessionList> {
         if (isShowingLoaded) return fetchSessionsAtLeast(period, anchorDate, before.sessions.length);
         const page = await fetchSessionsPage(period, anchorDate);
-        return { sessions: page.sessions, dailySummaries: page.daily_summaries, nextCursor: page.next_cursor };
+        return { sessions: page.sessions, dailySummaries: page.dailySummaries, nextCursor: page.nextCursor };
     }
 
     try {
@@ -211,8 +211,8 @@ async function fetchSessionsAtLeast(period: DashboardPeriod, anchorDate: string,
         const page = await fetchSessionsPage(period, anchorDate, list.nextCursor);
         list = {
             sessions: [...list.sessions, ...page.sessions],
-            dailySummaries: { ...list.dailySummaries, ...page.daily_summaries },
-            nextCursor: page.next_cursor
+            dailySummaries: { ...list.dailySummaries, ...page.dailySummaries },
+            nextCursor: page.nextCursor
         };
     } while (list.nextCursor !== null && list.sessions.length < minimumCount);
     return list;

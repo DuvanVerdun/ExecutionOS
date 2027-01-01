@@ -1,16 +1,7 @@
-export const SCREEN_NAMES = [
-    'loading', 'register', 'login', 'plan', 'focus', 'review', 'streak', 'dashboard', 'settings'
-] as const;
-
-export type ScreenName = typeof SCREEN_NAMES[number];
+export type ScreenName = 'loading' | 'register' | 'login' | 'plan' | 'focus' | 'review' | 'streak' | 'dashboard' | 'settings';
 
 /** Screens with the header and the navigation. Only the mobile layout has a Settings screen. The desktop layout has a menu in the header instead. */
 export type HeaderScreenName = 'plan' | 'dashboard' | 'settings';
-
-/** Report whether a string is the name of a screen. */
-export function isScreenName(value: string | undefined): value is ScreenName {
-    return SCREEN_NAMES.some(/** Compare with one known screen name. */ (name) => name === value);
-}
 
 /** Report whether a string is the name of a screen with a header. */
 export function isHeaderScreenName(value: string | undefined): value is HeaderScreenName {

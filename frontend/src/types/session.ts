@@ -15,12 +15,6 @@ export interface ActiveSession {
     pausedTimeSeconds: number;
 }
 
-/** The part of a session the Focus and Review screens draw. Room sessions use it too. */
-export type DisplaySession = Pick<
-    ActiveSession,
-    'currentMission' | 'targetTimeSeconds' | 'actualTimeSeconds' | 'completionStatus' | 'percentageCompleted'
->;
-
 /** A finished session, exactly as it is sent to the database and kept in the offline queue. */
 export interface SessionSubmission {
     submissionId: string;
@@ -42,36 +36,28 @@ export interface StoredActiveSession {
     pendingSubmission: SessionSubmission | null;
 }
 
-/** A saved session in a history list. */
-export interface HistorySession {
-    id: string;
-    /** UTC time without a Z. */
-    date: string;
-    mission: string;
-    target_time_seconds: number;
-    actual_time_seconds: number;
-    percentage_completed: number;
-    completion_status: CompletionStatus;
+/** A saved session in a history list, with how much of its target it reached. */
+export interface HistorySession extends SessionRecord {
+    percentageCompleted: number;
 }
 
 export interface DailySummary {
-    total_sessions: number;
-    total_time_seconds: number;
-    average_completion_percentage: number;
-    average_session_time_seconds: number;
+    totalSessions: number;
+    totalTimeSeconds: number;
+    averageCompletionPercentage: number;
 }
 
 /** Where the next page of a history list starts. */
 export interface HistoryCursor {
-    date: string;
+    date: Date;
     id: string;
 }
 
 /** One page of the user's own history. */
 export interface HistoryPage {
     sessions: HistorySession[];
-    daily_summaries: Record<string, DailySummary>;
-    next_cursor: HistoryCursor | null;
+    dailySummaries: Record<string, DailySummary>;
+    nextCursor: HistoryCursor | null;
 }
 
 /** A saved session as the database keeps it. */

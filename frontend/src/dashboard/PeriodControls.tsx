@@ -14,12 +14,12 @@ const PERIODS = [
 
 /** Return the text of the period label: a month, a year, a range of days, or nothing for all time. */
 function getPeriodLabel(period: DashboardPeriod, range: PeriodRange): string {
-    if (period === 'all_time' || range.start_date === null) return '';
+    if (period === 'all_time' || range.startDate === null) return '';
     if (period === 'month') {
-        return formatMonthName(parseLocalDate(range.start_date));
+        return formatMonthName(parseLocalDate(range.startDate));
     }
-    if (period === 'year') return String(parseLocalDate(range.start_date).getFullYear());
-    return `${formatPeriodDate(range.start_date)} – ${formatPeriodDate(range.end_date)}`;
+    if (period === 'year') return String(parseLocalDate(range.startDate).getFullYear());
+    return `${formatPeriodDate(range.startDate)} – ${formatPeriodDate(range.endDate)}`;
 }
 
 /** Draw the buttons that move to the previous or next period, and the filter button with the menu of periods. */
@@ -48,7 +48,7 @@ export function PeriodControls() {
                     type="button"
                     id="dashboard-next-period-btn"
                     aria-label={t('dashboard.nextPeriod')}
-                    disabled={isAllTime || periodRange.end_date >= today}
+                    disabled={isAllTime || periodRange.endDate >= today}
                     onClick={() => { void moveDashboardPeriod(1); }}
                 >
                     <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
