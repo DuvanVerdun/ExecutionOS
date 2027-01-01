@@ -331,7 +331,7 @@
     }
 
     .dashboard-loading {
-        --skeleton-summary-row-height: calc(2 * 16px + 28px * 1.15 + 8px + 16px * 1.25);
+        --skeleton-summary-row-height: calc(2 * 1px + 2 * 16px + 28px * 1.15 + 8px + 16px * 1.25);
     }
 
     .dashboard-trend-section {

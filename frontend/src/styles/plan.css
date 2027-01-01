@@ -11,6 +11,7 @@
     min-height: calc(534 * var(--plan-size-unit));
     padding: calc(36 * var(--plan-size-unit)) calc(48 * var(--plan-size-unit));
     gap: calc(36 * var(--plan-size-unit));
+    border: 1px solid var(--color-border);
     border-radius: calc(24 * var(--plan-size-unit));
 }
 

@@ -5,6 +5,11 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — On Android, the header and the navigation are stronger than on the web
+
+They have 5 points more blur and color. The web keeps its own, on desktop and on phones, because only the Android app
+was asked to change. Do not match them again.
+
 ## 2027-01-01 — The code is held to written standards, and the lint enforces what it can
 
 The goal is code as clean as possible. A rule learned while cleaning goes into `engineering-standards.md`, so later

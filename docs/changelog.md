@@ -2,6 +2,12 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.10.3 — Card Borders (Jan 1, 2027)
+
+- The Plan card and the cards of the Dashboard have the same border as the streak calendar.
+- On Android, menus open right under their button instead of too far below it.
+- On Android, the header and the navigation have a little more blur and color.
+
 ## v0.10.2 — Cleanup (Jan 1, 2027)
 
 - No change in how the apps behave. Dead code and the shapes left from the old backend are gone, shared code no longer

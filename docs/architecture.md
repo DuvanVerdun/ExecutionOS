@@ -255,7 +255,8 @@ Layout is fluid: design for a range of windows, not for one. The 1440×1024 canv
 - A blurred element is the shape it draws: never blur a full-width wrapper around a smaller bar.
 - Menus and summary cards take 0.15 s to appear and to leave. `useLeaving` keeps a closed one on screen while it leaves,
   and `PANEL_ANIMATION_MS` is the same time as in the stylesheets.
-- On Android, `BlurBackground` draws the same with `expo-blur`, and `AnimatedPanel` the same movement. A blur shows the
+- On Android, `BlurBackground` draws the same with `expo-blur`, except that the header and the navigation are a little
+  stronger, with a blur of 15 and 40% color. `AnimatedPanel` draws the same movement. A blur shows the
   content of a `BlurTargetView` and must not be inside it: `ScreenFrame` gives the screen, and the calendar gives its
   days to the summary of a day. Android 11 and older show the color without the blur.
 
