@@ -1,6 +1,6 @@
 import { addDays, formatLocalDate, getDaysInMonth, normalizePeriodAnchor, parseLocalDate, shiftPeriodAnchor } from '@/lib/dates';
 import { calculateStreakStates, getWorkDays } from '@/streak/calculate';
-import type { DashboardData, DashboardPeriod, TrendBucket } from '@/types/dashboard';
+import type { DashboardData, DashboardPeriod, PeriodRange, TrendBucket } from '@/types/dashboard';
 import type { DailySummary, HistoryCursor, HistoryPage, HistorySession, SessionRecord } from '@/types/session';
 
 /** The sessions of one page of the history. */
@@ -8,25 +8,19 @@ export const PAGE_SIZE = 20;
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/** The first and last day of a period. An all-time period has no start. */
-interface Bounds {
-    start: string | null;
-    end: string;
-}
-
 /** Return the days that a period covers. An all-time period ends on the anchor date. */
-function getPeriodBounds(period: DashboardPeriod, anchorDate: string): Bounds {
-    if (period === 'all_time') return { start: null, end: anchorDate };
+export function getPeriodBounds(period: DashboardPeriod, anchorDate: string): PeriodRange {
+    if (period === 'all_time') return { startDate: null, endDate: anchorDate };
     const start = normalizePeriodAnchor(period, anchorDate);
     const nextStart = parseLocalDate(shiftPeriodAnchor(period, anchorDate, 1));
-    return { start, end: formatLocalDate(addDays(nextStart, -1)) };
+    return { startDate: start, endDate: formatLocalDate(addDays(nextStart, -1)) };
 }
 
 /** Return the sessions whose local day is inside a period, in the order given. */
-function inPeriod(records: readonly SessionRecord[], { start, end }: Bounds): SessionRecord[] {
+function inPeriod(records: readonly SessionRecord[], { startDate, endDate }: PeriodRange): SessionRecord[] {
     return records.filter(/** Keep the sessions of the period. */ (record) => {
         const day = formatLocalDate(record.date);
-        return day <= end && (start === null || day >= start);
+        return day <= endDate && (startDate === null || day >= startDate);
     });
 }
 
@@ -34,11 +28,11 @@ function inPeriod(records: readonly SessionRecord[], { start, end }: Bounds): Se
  * Return how many days of a period have passed, counting today. The count starts at the first day ever worked, so the
  * days before it do not lower an average.
  */
-function countDaysSoFar(records: readonly SessionRecord[], { start, end }: Bounds, today: string): number {
+function countDaysSoFar(records: readonly SessionRecord[], { startDate, endDate }: PeriodRange, today: string): number {
     const [firstWorked] = records.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date)).sort();
     if (firstWorked === undefined) return 0;
-    const from = start === null || firstWorked > start ? firstWorked : start;
-    const to = today < end ? today : end;
+    const from = startDate === null || firstWorked > startDate ? firstWorked : startDate;
+    const to = today < endDate ? today : endDate;
     if (from > to) return 0;
     return Math.round((parseLocalDate(to).getTime() - parseLocalDate(from).getTime()) / MILLISECONDS_PER_DAY) + 1;
 }
@@ -120,7 +114,7 @@ export function buildDashboardData(records: readonly SessionRecord[], period: Da
     });
 
     return {
-        period: { startDate: bounds.start, endDate: bounds.end },
+        period: bounds,
         summary: {
             totalTimeSeconds: totalSeconds,
             totalSessions: sessions.length,

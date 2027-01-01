@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { MissionCard } from '@/components/MissionCard';
-import { TimeInput } from '@/components/TimeInput';
+import { MissionCard } from '@/session/MissionCard';
+import { TimeInput } from '@/session/TimeInput';
 
 describe('the time field', () => {
     it.each([

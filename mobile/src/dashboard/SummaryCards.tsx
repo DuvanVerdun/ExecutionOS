@@ -1,4 +1,4 @@
-import { StatCards } from '@/components/StatCards';
+import { StatCards } from '@/dashboard/StatCards';
 import { useT } from '@/i18n/i18n';
 import { formatAverageTime, formatDurationHoursMinutes } from '@/lib/durations';
 import type { DashboardData } from '@/types/dashboard';

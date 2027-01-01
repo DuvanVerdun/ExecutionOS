@@ -5,8 +5,8 @@ import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { formatLocalDate, formatMonthName, formatPeriodDate, parseLocalDate } from '@/lib/dates';
 import { useStore } from '@/lib/store';
 import { colors, fonts } from '@/theme';
-import type { DashboardPeriod } from '@/types/dashboard';
-import { changeDashboardPeriod, dashboardStore, moveDashboardPeriod, type PeriodRange } from './dashboard';
+import type { DashboardPeriod, PeriodRange } from '@/types/dashboard';
+import { changeDashboardPeriod, dashboardStore, moveDashboardPeriod } from './dashboard';
 
 const PERIODS = [
     { value: 'week', label: 'dashboard.week' },

@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Button } from '@/components/Button';
-import { ReviewMission } from '@/components/ReviewMission';
+import { ReviewMission } from '@/session/ReviewMission';
 import { useBlockBackButton } from '@/hooks/useBlockBackButton';
 import { useT } from '@/i18n/i18n';
 import { formatDurationHoursMinutesSeconds } from '@/lib/durations';

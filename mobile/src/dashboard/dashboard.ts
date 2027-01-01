@@ -1,18 +1,13 @@
-import { formatLocalDate, normalizePeriodAnchor, parseLocalDate, shiftPeriodAnchor } from '@/lib/dates';
+import { formatLocalDate, normalizePeriodAnchor, shiftPeriodAnchor } from '@/lib/dates';
 import { createStore } from '@/lib/store';
 import { loadStreak } from '@/streak/streak';
-import type { DashboardData, DashboardMetric, DashboardPeriod } from '@/types/dashboard';
+import type { DashboardData, DashboardMetric, DashboardPeriod, PeriodRange } from '@/types/dashboard';
 import type { DailySummary, HistoryCursor, HistorySession } from '@/types/session';
 import { fetchDashboardData, fetchSessionsPage } from './api';
+import { getPeriodBounds } from './stats';
 
 /** What the Dashboard shows below the period controls. */
 export type DashboardSurface = 'loading' | 'data' | 'empty' | 'error';
-
-/** The dates of the selected period. An all-time period has no start date. */
-export interface PeriodRange {
-    startDate: string | null;
-    endDate: string;
-}
 
 interface DashboardState {
     period: DashboardPeriod;
@@ -77,13 +72,7 @@ export function resetDashboardData(): void {
 /** Return the dates of the selected period, before the server answers. */
 function getSelectedPeriodRange(): PeriodRange {
     const { period, anchorDates } = dashboardStore.get();
-    if (period === 'all_time') return { startDate: null, endDate: '' };
-    const start = normalizePeriodAnchor(period, anchorDates[period]);
-    const end = parseLocalDate(start);
-    if (period === 'week') end.setDate(end.getDate() + 6);
-    else if (period === 'month') end.setMonth(end.getMonth() + 1, 0);
-    else end.setMonth(11, 31);
-    return { startDate: start, endDate: formatLocalDate(end) };
+    return period === 'all_time' ? { startDate: null, endDate: '' } : getPeriodBounds(period, anchorDates[period]);
 }
 
 /** Fetch and append the next session page for the current period. */
@@ -141,7 +130,7 @@ function showDashboard(dashboardResult: DashboardData, firstPage: SessionList): 
         ...firstPage,
         anchorDates: nextAnchorDates,
         isLoading: false,
-        periodRange: { startDate: dashboardResult.period.startDate, endDate: dashboardResult.period.endDate },
+        periodRange: dashboardResult.period,
         surface: dashboardResult.summary.totalSessions === 0 ? 'empty' : 'data'
     });
 }

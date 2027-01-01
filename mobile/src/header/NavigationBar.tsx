@@ -3,7 +3,7 @@ import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurBackground } from '@/components/BlurBackground';
-import { NAVIGATION_HEIGHT, NAVIGATION_OFFSET } from '@/components/bars';
+import { NAVIGATION_HEIGHT, NAVIGATION_OFFSET } from '@/header/bars';
 import { DashboardIcon, PlanIcon, SettingsIcon } from '@/components/icons';
 import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { colors } from '@/theme';
