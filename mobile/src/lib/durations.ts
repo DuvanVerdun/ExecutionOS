@@ -48,8 +48,8 @@ export function formatDurationHoursMinutesSeconds(totalSeconds: number): string 
     return `${seconds} ${t('common.secondsLong')}`;
 }
 
-/** Format an average session time. Averages under a minute show seconds. */
-export function formatAverageSessionTime(totalSeconds: number | null): string {
+/** Format an average time. Averages under a minute show seconds. */
+export function formatAverageTime(totalSeconds: number | null): string {
     if (totalSeconds === null) return '0m';
     if (totalSeconds < 60) return `${totalSeconds}s`;
     return formatDurationHoursMinutes(totalSeconds);
