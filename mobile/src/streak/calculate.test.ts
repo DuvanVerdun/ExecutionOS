@@ -45,6 +45,12 @@ describe('the streak calendar', () => {
         expect(october.totalWorkedDays).toBe(2);
     });
 
+    it('gives the whole week of today, also when it started in another month or has days to come', () => {
+        const worked = [session('2026-10-26'), session('2026-10-27'), session('2026-10-29')];
+        expect(buildStreakData(worked, '2026-11-01', '2026-11-01').week).toEqual(['work', 'work', 'rest', 'work', 'rest', 'missed', 'today']);
+        expect(buildStreakData(worked, '2026-10-29', '2026-10-29').week).toEqual(['work', 'work', 'rest', 'work', 'neutral', 'neutral', 'neutral']);
+    });
+
     it('counts no days for a new user', () => {
         expect(buildStreakData([], '2026-10-01', '2026-10-29').totalWorkedDays).toBe(0);
     });

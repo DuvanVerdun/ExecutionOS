@@ -25,12 +25,14 @@ describe('loading the celebration of a saved session', () => {
         workedOn(13);
         workedOn(14);
         workedOn(15);
-        await expect(loadStreakCelebration()).resolves.toEqual({ from: 2, to: 3 });
+        await expect(loadStreakCelebration()).resolves.toEqual({
+            from: 2, to: 3, week: ['neutral', 'neutral', 'neutral', 'neutral', 'work', 'work', 'work']
+        });
     });
 
     it('starts from 0 when the streak began with this session', async () => {
         workedOn(15);
-        await expect(loadStreakCelebration()).resolves.toEqual({ from: 0, to: 1 });
+        await expect(loadStreakCelebration()).resolves.toMatchObject({ from: 0, to: 1 });
     });
 
     it('does not celebrate a second session of the day', async () => {
@@ -54,7 +56,7 @@ describe('the streak screen', () => {
     it('opens from Review with the celebration, and runs what the caller gave when the user continues', () => {
         screenStore.set({ screen: 'review' });
         const onContinue = vi.fn();
-        showStreakCelebration({ from: 19, to: 20 }, 'review', onContinue);
+        showStreakCelebration({ from: 19, to: 20, week: [] }, 'review', onContinue);
         expect(getCurrentScreenName()).toBe('streak');
         expect(streakCelebrationStore.get().celebration).toMatchObject({ from: 19, to: 20 });
         continueFromStreakCelebration();
@@ -65,14 +67,14 @@ describe('the streak screen', () => {
     it('picks the words of the button when it opens, from the pledges that fit the streak', () => {
         screenStore.set({ screen: 'review' });
         vi.spyOn(Math, 'random').mockReturnValue(0);
-        showStreakCelebration({ from: 20, to: 21 }, 'review', vi.fn());
+        showStreakCelebration({ from: 20, to: 21, week: [] }, 'review', vi.fn());
         expect(streakCelebrationStore.get().celebration?.pledge.say(22)).toBe('Day 22 is mine!');
     });
 
     it('continues only once, however many times the button is pressed', () => {
         screenStore.set({ screen: 'review' });
         const onContinue = vi.fn();
-        showStreakCelebration({ from: 0, to: 1 }, 'review', onContinue);
+        showStreakCelebration({ from: 0, to: 1, week: [] }, 'review', onContinue);
         continueFromStreakCelebration();
         continueFromStreakCelebration();
         expect(onContinue).toHaveBeenCalledOnce();

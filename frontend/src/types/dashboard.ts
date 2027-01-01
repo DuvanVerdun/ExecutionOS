@@ -49,4 +49,6 @@ export interface StreakData {
         month: string;
         days: CalendarDay[];
     };
+    /** The state of each day of this week, from Monday to Sunday. */
+    week: CalendarState[];
 }

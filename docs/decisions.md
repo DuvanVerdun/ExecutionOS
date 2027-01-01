@@ -5,6 +5,12 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — The streak flame is our own teal drawing, without a face
+
+It replaces the emoji on the streak screen and in the header, and the button of that screen is teal too. It was chosen
+over three other designs: a ring of the week, a tower of days and a pulse line. Do not bring back an emoji, the red
+flame or a face.
+
 ## 2027-01-01 — On Android, the header and the navigation are stronger than on the web
 
 They have 5 points more blur and color. The web keeps its own, on desktop and on phones, because only the Android app

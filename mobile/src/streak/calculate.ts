@@ -5,6 +5,11 @@ import type { SessionRecord } from '@/types/session';
 /** The rest days a week allows before a day without work is missed. */
 const REST_DAYS_PER_WEEK = 2;
 
+/** Return the Monday of the week of a date. */
+function getMonday(date: Date): Date {
+    return addDays(date, -((date.getDay() + 6) % 7));
+}
+
 interface StreakStates {
     currentStreak: number;
     restDaysRemaining: number;
@@ -29,7 +34,7 @@ export function calculateStreakStates(workDays: ReadonlySet<string>, today: stri
 
     for (let date = parseLocalDate(firstWorkDay); formatLocalDate(date) <= today; date = addDays(date, 1)) {
         const day = formatLocalDate(date);
-        const monday = formatLocalDate(addDays(date, -((date.getDay() + 6) % 7)));
+        const monday = formatLocalDate(getMonday(date));
         if (monday !== week) {
             week = monday;
             restDaysUsed = 0;
@@ -52,6 +57,12 @@ export function calculateStreakStates(workDays: ReadonlySet<string>, today: stri
     return { currentStreak, restDaysRemaining: Math.max(0, REST_DAYS_PER_WEEK - restDaysUsed), states };
 }
 
+/** Return the state of each day of the week of today, from Monday to Sunday. Days outside the streak history are neutral. */
+function getWeekStates(states: ReadonlyMap<string, CalendarState>, today: string): CalendarState[] {
+    const monday = getMonday(parseLocalDate(today));
+    return Array.from({ length: 7 }, /** Return the state of one day. */ (_, index) => states.get(formatLocalDate(addDays(monday, index))) ?? 'neutral');
+}
+
 /** Return the days up to today that have time worked. */
 export function getWorkDays(records: readonly SessionRecord[], today: string): Set<string> {
     const workDays = new Set<string>();
@@ -62,7 +73,7 @@ export function getWorkDays(records: readonly SessionRecord[], today: string): S
     return workDays;
 }
 
-/** Return the streak and the calendar of the month of the anchor date. */
+/** Return the streak, the calendar of the month of the anchor date, and the week of today. */
 export function buildStreakData(records: readonly SessionRecord[], anchorDate: string, today: string): StreakData {
     const workDays = getWorkDays(records, today);
     const { currentStreak, restDaysRemaining, states } = calculateStreakStates(workDays, today);
@@ -89,6 +100,7 @@ export function buildStreakData(records: readonly SessionRecord[], anchorDate: s
         currentStreak: currentStreak,
         totalWorkedDays: workDays.size,
         restDaysRemaining: restDaysRemaining,
-        calendar: { month, days }
+        calendar: { month, days },
+        week: getWeekStates(states, today)
     };
 }

@@ -64,7 +64,7 @@ src/
   dashboard/     api, stats (derives the numbers), dashboard (state and loading flows), chart-math, TrendChart,
                  SummaryCards, SessionHistory, SessionCard, EditMissionModal, DashboardScreen
   streak/        api, calculate (derives the streak), streak (state and loading flows), StreakPopup, celebration,
-                 pledges, StreakScreen
+                 pledges, StreakScreen and its Flame and StreakWeek, FlameIcon
   settings/      SettingsMenu (desktop), SettingsScreen (phones), PasswordModal, password
 ```
 
@@ -109,12 +109,16 @@ area, then `mobile`, which holds the phone layout.
 
 - After a session is saved in Firestore, `loadStreakCelebration` reads the calendar of today. It is
   the first session of the day when today is a `work` day with exactly one session, and the streak grew from
-  `current_streak - 1` to `current_streak`. A session queued offline skips the check.
+  `current_streak - 1` to `current_streak`. A session queued offline skips the check. `week` of the streak data has the
+  state of each day of this week, for the row of days.
 - `review` → `streak` → `dashboard`. The Dashboard loads while the screen plays, and
   the saved message shows when the user leaves it.
 - `pickPledge` picks the button text at random when the screen opens. Each pledge may have `fromStreak`, the first
   streak day it fits.
 - The number rolls place by place from the right (`placesOf`). The timeline is CSS delays, and reduced motion skips it.
+- The flame is an SVG (`Flame`, and `FlameIcon` in the header). On the web the stylesheet moves its shapes with the CSS
+  `d` property. On Android `Animated` does, with the same shapes. A change to a shape goes to both.
+- On the web the screen is one column drawn for 390 by 844, scaled to the window by `--streak-size-unit`.
 
 ## Tab Icon
 

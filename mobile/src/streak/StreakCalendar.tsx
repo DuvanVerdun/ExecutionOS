@@ -16,10 +16,7 @@ import { useStore } from '@/lib/store';
 import { colors, fonts } from '@/theme';
 import type { CalendarDay } from '@/types/dashboard';
 import { loadStreak, shiftStreakMonth, streakStore } from './streak';
-
-const WEEKDAYS = [
-    'streak.monday', 'streak.tuesday', 'streak.wednesday', 'streak.thursday', 'streak.friday', 'streak.saturday', 'streak.sunday'
-] as const satisfies readonly TranslationKey[];
+import { WEEKDAYS } from './weekdays';
 
 const LEGEND = [
     { state: 'work', label: 'streak.legendWork' },

@@ -22,7 +22,9 @@ describe('loading the celebration of a saved session', () => {
         workedOn(13);
         workedOn(14);
         workedOn(15);
-        await expect(loadStreakCelebration()).resolves.toEqual({ from: 2, to: 3 });
+        await expect(loadStreakCelebration()).resolves.toEqual({
+            from: 2, to: 3, week: ['neutral', 'neutral', 'neutral', 'neutral', 'work', 'work', 'work']
+        });
     });
 
     it('does not celebrate a second session of the day', async () => {
@@ -45,7 +47,7 @@ describe('loading the celebration of a saved session', () => {
 describe('leaving the streak screen', () => {
     it('runs what the caller gave, only once', () => {
         const onContinue = jest.fn();
-        showStreakCelebration({ from: 19, to: 20 }, onContinue);
+        showStreakCelebration({ from: 19, to: 20, week: [] }, onContinue);
         continueFromStreakCelebration();
         continueFromStreakCelebration();
         expect(onContinue).toHaveBeenCalledTimes(1);

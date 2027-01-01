@@ -260,13 +260,6 @@
         padding: 14px 12px;
         font-size: 18px;
     }
-
-    .streak-screen {
-        --streak-size-unit: min(0.75px, calc(100vw / 560));
-        --streak-flame-size: calc(200 * var(--streak-size-unit));
-        padding: 24px;
-        overflow: hidden;
-    }
 }
 
 @media (max-width: 950px) {

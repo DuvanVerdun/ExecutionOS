@@ -5,6 +5,8 @@ export const colors = {
     surfaceSelected: '#1c1c1c',
     border: '#333333',
     reward: '#10c9bc',
+    rewardDark: '#0c5a55',
+    rewardLight: '#87e4dd',
     cta: '#ed3535',
     text: '#b8b5b3',
     white: '#ffffff'

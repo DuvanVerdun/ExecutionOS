@@ -6,6 +6,7 @@ import { useT, type TranslationKey } from '../i18n/i18n';
 import { useStore } from '../lib/store';
 import { SettingsIcon } from '../settings/SettingsIcon';
 import { SettingsMenu } from '../settings/SettingsMenu';
+import { FlameIcon } from '../streak/FlameIcon';
 import { StreakPopup } from '../streak/StreakPopup';
 import { closeStreakPopup, streakStore, toggleStreakPopup } from '../streak/streak';
 import { MOBILE_NAVIGATION_SCREENS, NAVIGATION_SCREENS, type HeaderScreenName } from '../types/screens';
@@ -85,7 +86,8 @@ export function Header({ screen, className }: HeaderProps) {
                     aria-expanded={isStreakOpen}
                     onClick={() => { toggleStreakPopup(screen); }}
                 >
-                    {`🔥 ${currentStreak ?? '—'}`}
+                    <FlameIcon />
+                    {currentStreak ?? '—'}
                 </button>
 
                 <div

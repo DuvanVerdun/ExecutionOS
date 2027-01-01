@@ -157,6 +157,9 @@
 }
 
 .streak-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
     /** The padding is paid back by the negative margin, so the button keeps the place it had. */
     padding: 0.35em 0.6em;
     margin: -0.35em -0.6em;
@@ -171,6 +174,10 @@
     white-space: nowrap;
     cursor: pointer;
     transition: background-color .2s ease;
+}
+
+.streak-btn-flame {
+    height: 1.15em;
 }
 
 .streak-btn:hover,

@@ -5,6 +5,9 @@
     --color-surface-selected: #1c1c1c;
     --color-border: #333333;
     --color-reward: #10c9bc;
+    /** the back and the heart of the flame */
+    --color-reward-dark: #0c5a55;
+    --color-reward-light: #87e4dd;
     --color-cta: #ed3535;
     --color-text: #b8b5b3;
     --color-white: #ffffff;

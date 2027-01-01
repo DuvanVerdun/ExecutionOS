@@ -10,10 +10,7 @@ import type { CalendarDay } from '../types/dashboard';
 import type { HeaderScreenName } from '../types/screens';
 import { DaySummaryContent } from './DaySummaryContent';
 import { loadStreak, shiftStreakMonth, streakStore } from './streak';
-
-const WEEKDAYS = [
-    'streak.monday', 'streak.tuesday', 'streak.wednesday', 'streak.thursday', 'streak.friday', 'streak.saturday', 'streak.sunday'
-] as const satisfies readonly TranslationKey[];
+import { WEEKDAYS } from './weekdays';
 
 const LEGEND = [
     { state: 'work', label: 'streak.legendWork' },
