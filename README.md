@@ -6,9 +6,9 @@ I built it to solve my own problem, following plans I had already made. I design
 
 **[Web app](https://executionos-mvp.netlify.app/)** · **[Android app (APK)](https://drive.google.com/file/d/1_kLY7h9Yw1InjCmEK2LFVnrLV0qNXU31/view?usp=sharing)** · Source: [`mobile/`](mobile/)
 
-<img src="docs/images/dashboard.png" alt="ExecutionOS dashboard on desktop" width="100%">
+<img src="docs/images/mobile.webp" alt="ExecutionOS plan, focus timer, review and consistency calendar on Android" width="100%">
 
-<img src="docs/images/mobile.webp" alt="ExecutionOS plan, focus timer and consistency calendar on Android" width="720">
+<img src="docs/images/dashboard.png" alt="ExecutionOS dashboard on desktop" width="100%">
 
 ## What it does
 

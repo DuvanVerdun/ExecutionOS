@@ -5,6 +5,11 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — The README shows four phone screens above the web dashboard
+
+Plan, Focus, Review and the calendar, in one image without the bars of the phone. They follow the product loop. The phone
+Dashboard is left out because the web one below shows the same. The screenshots stay in Spanish, as they were taken.
+
 ## 2027-01-01 — Development happens on Windows, not in WSL
 
 The project moved to a fresh clone on Windows, so the checks run there too. Node is installed directly, without nvm.
