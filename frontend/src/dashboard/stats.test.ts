@@ -32,6 +32,17 @@ describe('the period bounds', () => {
 });
 
 describe('the Dashboard numbers', () => {
+    it.each([
+        ['counting the days without work', 'week', '2026-10-28', '2026-10-30', 1440],
+        ['starting at the first day ever worked', 'month', '2026-10-28', '2026-10-30', 1440],
+        ['up to the end of a past period', 'week', '2026-10-28', '2026-11-20', 1029],
+        ['none before the first day worked', 'week', '2026-10-19', '2026-10-30', null],
+        ['all time up to today', 'all_time', '2026-10-30', '2026-10-30', 1440]
+    ] as const satisfies readonly (readonly [string, DashboardPeriod, string, string, number | null])[])('average the time of a day, %s', (_name, period, anchor, today, average) => {
+        const records = [session('2026-10-26T09:00:00', 3600), session('2026-10-28T12:00:00', 3600)];
+        expect(buildDashboardData(records, period, anchor, today).summary.average_day_time_seconds).toBe(average);
+    });
+
     it('follow the timezone of the user', () => {
         const records = [session('2026-10-27T12:00:00Z', 1800), session('2026-10-28T02:00:00Z', 3600)];
         process.env['TZ'] = 'UTC';
@@ -40,7 +51,7 @@ describe('the Dashboard numbers', () => {
         const inBuenosAires = buildDashboardData(records, 'week', '2026-10-28', '2026-10-28');
 
         for (const result of [inUtc, inBuenosAires]) {
-            expect(result.summary).toMatchObject({ total_time_seconds: 5400, total_sessions: 2, average_session_time_seconds: 2700 });
+            expect(result.summary).toMatchObject({ total_time_seconds: 5400, total_sessions: 2 });
         }
         expect(sessionsPerDay(inUtc)).toEqual({ '2026-10-27': 1, '2026-10-28': 1 });
         expect(sessionsPerDay(inBuenosAires)).toEqual({ '2026-10-27': 2 });

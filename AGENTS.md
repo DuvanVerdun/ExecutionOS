@@ -130,7 +130,7 @@ Do not claim untested behavior works.
 Before answering that a change is done, run the checks CI runs, in WSL Ubuntu, with the Node version of `.nvmrc`
 (`nvm use`):
 
-- Frontend: `npm run typecheck`, `npm run lint`, `npm test`.
+- Frontend: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 - Mobile: `npm run typecheck`, `npm run lint` and `npm test` in `mobile/`.
 - Firestore rules, when they change: `npm test -- <key>` in `firebase/`, after `npm run deploy`.
 
@@ -142,12 +142,36 @@ Use judgment when the problem is a test or the environment, not the code:
 - Never edit, skip, or loosen a test just to make it pass without telling me what and why.
 - If a check can't run, say which one and why. Don't claim it passed.
 
+## Shipping
+
+When I ask for a change, take it all the way to `main`, unless I say otherwise:
+
+1. Make the change.
+2. Try it yourself and run the checks.
+3. If you used a branch, push it, open a pull request, and wait for its checks.
+4. If something fails, fix it and check again.
+5. Once everything passes, commit and push. If you used a branch, merge it.
+6. After the merge, delete the branch, here and on GitHub.
+
+Small changes can go straight to `main`. Then wait for the checks there, and fix what fails.
+
+A push to `main` updates the live web app. Build the Android APK only when I ask.
+
+## Versions
+
+Versions are `MAJOR.MINOR.PATCH`:
+
+- `MAJOR`: a change so big that it is a new product.
+- `MINOR`: a new feature or a redesign.
+- `PATCH`: a fix or a small change, even if it is not a bug.
+
+Name the branch after the version (`0.10.1`). Tag the version with a `v` (`v0.10.1`) after it reaches `main`.
+
 ## Git Safety
 
-Do not commit, push, reset, discard changes, rewrite history, or overwrite
-unrelated work unless I explicitly ask.
+Do not reset, discard changes, rewrite history, or overwrite unrelated work unless I ask.
 
-Before modifying a dirty working tree, understand which changes already existed.
+Before changing files that already have uncommitted changes, understand what they are.
 
 Commit messages are short and title only: one line, no body.
 

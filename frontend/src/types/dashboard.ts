@@ -23,7 +23,7 @@ export interface DashboardData {
         total_sessions: number;
         /** The days of the period that have at least one session. */
         days_worked: number;
-        average_session_time_seconds: number | null;
+        average_day_time_seconds: number | null;
     };
     trend: TrendBucket[];
 }

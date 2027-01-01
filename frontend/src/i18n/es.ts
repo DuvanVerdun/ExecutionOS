@@ -71,7 +71,6 @@ export const es: Partial<Record<TranslationKey, string>> = {
 
     'review.focused': 'Enfocado',
     'review.sessions': 'Sesiones',
-    'review.averageSessionTime': 'Tiempo promedio por sesión',
     'review.target': 'Meta: {time}',
     'review.completed': 'Completado',
     'review.partial': 'Parcial',
@@ -121,6 +120,7 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'dashboard.stats': 'Estadísticas',
     'dashboard.sessionHistory': 'Historial de sesiones',
     'dashboard.daysWorked': 'Días trabajados',
+    'dashboard.averageDayTime': 'Tiempo promedio por día',
     'dashboard.trendChart': 'Tendencia de ejecución',
     'dashboard.completionSummary': '{percent}% de completado',
     'dashboard.unreachable': 'No se pudo conectar con el servidor.',
