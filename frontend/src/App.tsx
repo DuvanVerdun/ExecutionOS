@@ -10,6 +10,7 @@ import { ReviewScreen } from './session/ReviewScreen';
 import { ConfirmModal } from './shared/ConfirmModal';
 import { FloatingMessage } from './shared/FloatingMessage';
 import { screenStore } from './shared/navigation';
+import { SettingsScreen } from './settings/SettingsScreen';
 import { StreakScreen } from './streak/StreakScreen';
 
 /** Draw the screen that shows now, and the parts that every screen shares. */
@@ -30,6 +31,7 @@ export function App() {
             {screen === 'review' && <ReviewScreen />}
             {screen === 'streak' && <StreakScreen />}
             {screen === 'dashboard' && <DashboardScreen />}
+            {screen === 'settings' && <SettingsScreen />}
             <ConfirmModal />
             <FloatingMessage />
         </>

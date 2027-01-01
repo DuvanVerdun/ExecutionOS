@@ -7,18 +7,19 @@ type SwitchHook = (nextScreen: ScreenName, currentScreen: ScreenName) => void;
 /** How each screen is laid out when it shows. */
 export const SCREEN_DISPLAY: Record<ScreenName, string> = {
     loading: 'flex', register: 'grid', login: 'grid',
-    plan: 'flex', focus: 'flex', review: 'grid', streak: 'flex', dashboard: 'flex'
+    plan: 'flex', focus: 'flex', review: 'grid', streak: 'flex', dashboard: 'flex', settings: 'flex'
 };
 
 const ALLOWED_SCREEN_TRANSITIONS: Record<ScreenName, readonly ScreenName[]> = {
     loading: ['register', 'login'],
     register: ['loading', 'login'],
-    login: ['loading', 'register', 'plan', 'focus', 'review', 'streak', 'dashboard'],
-    plan: ['loading', 'register', 'login', 'dashboard'],
+    login: ['loading', 'register', 'plan', 'focus', 'review', 'streak', 'dashboard', 'settings'],
+    plan: ['loading', 'register', 'login', 'dashboard', 'settings'],
     focus: ['loading', 'login', 'register', 'plan', 'review'],
     review: ['loading', 'login', 'register', 'focus'],
     streak: ['review'],
-    dashboard: ['loading', 'register', 'login', 'plan', 'review', 'streak']
+    dashboard: ['loading', 'register', 'login', 'plan', 'review', 'streak', 'settings'],
+    settings: ['loading', 'register', 'login', 'plan', 'dashboard']
 };
 
 /** The screen that shows now. */
