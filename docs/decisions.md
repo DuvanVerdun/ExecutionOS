@@ -5,6 +5,11 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — The code is held to written standards, and the lint enforces what it can
+
+The goal is code as clean as possible. A rule learned while cleaning goes into `engineering-standards.md`, so later
+changes follow it.
+
 ## 2027-01-01 — Every change goes through a branch and a pull request
 
 Small ones too. `main` is what is live, and it requires the checks before anything lands on it.

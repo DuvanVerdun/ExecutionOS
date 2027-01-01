@@ -10,7 +10,10 @@ ExecutionOS is also Product Engineering training. Code that its owner cannot exp
 - Follow the existing pattern. To change a pattern, change it everywhere and say why.
 - One module, one responsibility. If its name needs "and", consider splitting it.
 - Logic does not know how it is drawn. Screens do not decide how data works.
-- Dependencies point one way, as `architecture.md` draws them.
+- Dependencies point one way, as `architecture.md` draws them. The lint fails when they do not: extend the rule when a
+  folder is added, and never switch it off.
+- Shared code knows nothing about features. What only one feature uses lives in that feature.
+- When a lower layer needs something from a higher one, the higher one passes it in.
 - Add an abstraction or a dependency only for a need we have today.
 
 ## Code
@@ -19,9 +22,16 @@ ExecutionOS is also Product Engineering training. Code that its owner cannot exp
 - Each fact has one owner. Do not copy logic inside an app. The copies between web and Android are deliberate, and
   they change together.
 - Make wrong states impossible to write: prefer a type with the valid cases over loose flags.
+- A flow with several outcomes returns them as a type, and each step of a long flow is a function with a name.
+- Data in the code has the code's own shape and types, such as `camelCase` and `Date`. Convert only where outside data
+  enters or leaves, and never keep the shape of a server that is gone.
+- A check or a condition written twice gets a name and one home.
+- A screen file composes its parts. A part with its own state or effects gets its own file.
 - No `any`. `as` only where outside data enters. Zero type errors.
 - Every failed read or write is handled and the user learns about it. Do not swallow errors.
-- Delete dead code, unused styles and unused texts.
+- Delete dead code, unused styles and unused texts. Removing a feature removes all of them, and their tests. Code that
+  only a test uses is dead.
+- Styles live in the file of their area, in `styles/`. A file needs no section headings: if it does, split it.
 
 ## Testing
 
@@ -45,6 +55,7 @@ ExecutionOS is also Product Engineering training. Code that its owner cannot exp
 - Refactor for real friction: repeated bugs, hard testing, mixed responsibilities, duplication, changes that touch too
   much, or a pattern that drifted.
 - Behavior stays the same. Tests keep checking the same things.
+- Prove it when you can. A change that only moves styles builds the same CSS, byte for byte.
 - Small steps that each pass the checks, apart from feature work.
 
 ## Working With AI

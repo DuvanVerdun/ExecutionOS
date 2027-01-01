@@ -217,15 +217,15 @@ Local working context: if `docs/organization/` exists (gitignored), read its
   asked: what was decided, and why. Only give reasons I gave or that you can show.
 - Write docs in short, plain sentences.
 
-When a version ships, the product docs catch up. `product.md`, `architecture.md`, `README.md`, and `changelog.md` are updated, `current-roadmap.md` is reset for the next version, and the shipped idea is removed from `docs/organization/ideas.md`. Plans written in the roadmap during the version move to the file that owns them: architecture plans to `architecture.md`, design plans to the Figma file and `style.css`, product rules to `product.md`.
+When a version ships, the product docs catch up. `product.md`, `architecture.md`, `README.md`, and `changelog.md` are updated, `current-roadmap.md` is reset for the next version, and the shipped idea is removed from `docs/organization/ideas.md`. Plans written in the roadmap during the version move to the file that owns them: architecture plans to `architecture.md`, design plans to the Figma file and `frontend/src/styles/`, product rules to `product.md`.
 
 ## Design and Figma
 
-- Visual truth: `frontend/style.css`. Read it fully before any UI work. Don't copy its values into docs.
+- Visual truth: `frontend/src/styles/`. Read `base.css`, `mobile.css` and the files of the area before any UI work. Don't copy its values into docs.
 - Copy truth: `frontend/src/i18n/` and the Figma file. Don't copy text into docs.
 - Figma file: "ExecutionOS", key `B7vEWYtHv9pK4eK2V5ug6K`. Pages:
   - **Screens:** live reference and current work.
-  - **Foundations:** current tokens and components. Until it is rebuilt, `style.css` wins.
+  - **Foundations:** current tokens and components. Until it is rebuilt, the stylesheets win.
   - **Archive:** old versions. Don't edit.
 - Figma calls are scarce (Starter plan). Call Figma only when I ask. Don't read the file back to check your own work. Write a whole screen per call. Ask for a screenshot instead.
 - Don't invent colors, sizes, radii, or copy. Ask first.

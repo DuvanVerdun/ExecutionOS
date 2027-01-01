@@ -2,6 +2,11 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.10.2 — Cleanup (Jan 1, 2027)
+
+- No change in how the apps behave. Dead code and the shapes left from the old backend are gone, shared code no longer
+  depends on features, the stylesheet is split by area, and the lint keeps the layers.
+
 ## v0.10.1 — Average Time per Day (Jan 1, 2027)
 
 - The Dashboard shows the average time per day instead of per session. Days without work count, so it shows consistency.
