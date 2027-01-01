@@ -135,6 +135,17 @@
     fill: var(--color-reward);
 }
 
+.streak-week-mark.is-work g {
+    transform-origin: 50% 50%;
+}
+
+/** The gray circle that today has until its mark pops in. */
+.is-today .streak-week-mark {
+    overflow: visible;
+    border-radius: 50%;
+    background-color: var(--color-border);
+}
+
 .streak-week-mark.is-work path {
     fill: none;
     stroke: var(--color-page);
@@ -319,7 +330,7 @@
         animation: streak-digit-in .35s ease-out calc(var(--streak-roll-delay) + var(--place) * 0.08s) backwards;
     }
 
-    .is-today .streak-week-mark {
+    .is-today .streak-week-mark g {
         animation: streak-today-pop .5s cubic-bezier(.2, 1.6, .4, 1) var(--streak-today-delay) backwards;
     }
 

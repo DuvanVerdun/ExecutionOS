@@ -8,8 +8,10 @@ function DayMark({ state }: { state: CalendarState | undefined }) {
     if (state === 'work') {
         return (
             <svg className="streak-week-mark is-work" viewBox="0 0 38 38" role="img" aria-label={t('streak.legendWork')}>
-                <circle cx="19" cy="19" r="19" />
-                <path d="M12.5 19.5 17 24l9-9.5" />
+                <g>
+                    <circle cx="19" cy="19" r="19" />
+                    <path d="M12.5 19.5 17 24l9-9.5" />
+                </g>
             </svg>
         );
     }
@@ -27,7 +29,7 @@ function DayMark({ state }: { state: CalendarState | undefined }) {
     );
 }
 
-/** Draw the days of this week, from Monday to Sunday. Today, the last day with work, pops in. */
+/** Draw the days of this week, from Monday to Sunday. Today, the last day with work, is gray until its mark pops in. */
 export function StreakWeek({ week }: { week: readonly CalendarState[] }) {
     const t = useT();
     const today = week.lastIndexOf('work');
