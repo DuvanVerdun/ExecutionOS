@@ -1,6 +1,6 @@
 /**
- * Check the deployed security rules against the real project, with two temporary accounts that it creates and removes.
- * It touches nothing but what belongs to those two accounts.
+ * Check the deployed security rules against the real project, with temporary accounts that it creates and removes.
+ * It touches nothing but what belongs to those accounts.
  *
  *     node test-rules.mjs <service-account-key.json>
  */
@@ -25,6 +25,7 @@ const database = getFirestore(app);
 const password = `Aa1!${randomUUID()}`;
 const accounts = [`${PREFIX}${randomUUID()}`, `${PREFIX}${randomUUID()}`];
 const [mine, theirs] = accounts;
+const reader = `${PREFIX}${randomUUID()}`;
 const session = { date: Timestamp.now(), mission: 'Rules', targetTimeSeconds: 600, actualTimeSeconds: 300 };
 let failures = 0;
 
@@ -54,6 +55,8 @@ try {
         await admin.createUser({ uid, email: `${uid}@example.com`, password });
         await adminDatabase.doc(`users/${uid}/sessions/seed`).create({ ...session, date: AdminTimestamp.now() });
     }
+    await admin.createUser({ uid: reader, email: `${reader}@example.com`, password });
+    await admin.setCustomUserClaims(reader, { readsSessionsOf: mine });
     const own = (id) => doc(database, 'users', mine, 'sessions', id);
     const other = (id) => doc(database, 'users', theirs, 'sessions', id);
 
@@ -78,10 +81,20 @@ try {
     await expect('refused', 'changes the mission of another', () => updateDoc(other('seed'), { mission: 'Changed' }));
     await expect('refused', 'deletes the session of another', () => deleteDoc(other('seed')));
     await expect('allowed', 'deletes own session', () => deleteDoc(own('seed')));
+
+    await signOut(auth);
+    await signInWithEmailAndPassword(auth, `${reader}@example.com`, password);
+
+    await expect('allowed', 'a reader reads the sessions it was given', () => getDocs(collection(database, 'users', mine, 'sessions')));
+    await expect('refused', 'a reader reads other sessions', () => getDocs(collection(database, 'users', theirs, 'sessions')));
+    await expect('refused', 'a reader reads the user document', () => getDoc(doc(database, 'users', mine)));
+    await expect('refused', 'a reader creates a session', () => setDoc(own('reader'), session));
+    await expect('refused', 'a reader changes a mission', () => updateDoc(own('new'), { mission: 'Read' }));
+    await expect('refused', 'a reader deletes a session', () => deleteDoc(own('new')));
 } finally {
     await signOut(auth);
     await terminate(database);
-    for (const uid of accounts) await remove(uid);
+    for (const uid of [...accounts, reader]) await remove(uid);
 }
 
 console.log(failures === 0 ? 'All rules behave as expected.' : `${failures} rules did not behave as expected.`);
