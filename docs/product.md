@@ -185,7 +185,8 @@ Languages: Spanish (the default) and English, chosen in Settings or on Login and
 ## Entry and Settings
 
 - Signed out, the app opens Login, with a link to Register. Both ask for email and password only.
-- A password has 12 or more characters with upper and lower case, a number, and a symbol.
+- A password has 12 or more characters with upper and lower case, a number, and a symbol. Register checks each one while you type.
+- The teal flame stands on both screens. It grows as the form is filled in and hops while it is sent.
 - Settings has the language, change password, and logout. On desktop it is a menu that the gear in the header opens. On
   phones and in the Android app it is a screen, opened from the bottom navigation.
 - Changing the password asks for the current one, and signs you out of your other devices within an hour.

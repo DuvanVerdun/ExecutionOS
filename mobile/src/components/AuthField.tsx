@@ -14,6 +14,10 @@ interface AuthFieldProps {
     /** A hint shown under the field while there is no error. */
     hint?: string;
     isPassword?: boolean;
+    /** True when the value is wrong and something else on the screen says why. */
+    isInvalid?: boolean;
+    /** Where the label goes when the field has focus or text: on its border, or to the top inside a taller field. */
+    raisedLabel?: 'border' | 'inside';
     maxLength?: number;
     keyboardType?: KeyboardTypeOptions;
     returnKeyType?: ReturnKeyTypeOptions;
@@ -21,18 +25,20 @@ interface AuthFieldProps {
     inputRef?: RefObject<TextInputInstance | null>;
 }
 
-/** Draw a form field. Its label sits inside the field, and moves up to the border when the field has focus or text. A label that is too long for the field gets smaller, and never goes under the eye of a password. */
+/** Draw a form field. Its label sits inside the field, and moves up when the field has focus or text. A label that is too long for the field gets smaller, and never goes under the eye of a password. */
 export function AuthField({
-    label, value, onChangeText, error, autoComplete, hint, isPassword = false, maxLength, keyboardType, returnKeyType, onSubmitEditing, inputRef
+    label, value, onChangeText, error, autoComplete, hint, isPassword = false, isInvalid = error !== '', raisedLabel = 'border', maxLength, keyboardType,
+    returnKeyType, onSubmitEditing, inputRef
 }: AuthFieldProps) {
     const t = useT();
     const [isFocused, setIsFocused] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
     const isLabelRaised = isFocused || value !== '';
+    const isTall = raisedLabel === 'inside';
 
     return (
         <View style={styles.field}>
-            <View style={[styles.box, isFocused && styles.boxFocused, error !== '' && styles.boxInvalid]}>
+            <View style={[styles.box, isFocused && styles.boxFocused, isInvalid && styles.boxInvalid]}>
                 <TextInput
                     ref={inputRef}
                     accessibilityLabel={label}
@@ -43,7 +49,7 @@ export function AuthField({
                     maxLength={maxLength}
                     returnKeyType={returnKeyType}
                     secureTextEntry={isPassword && !isVisible}
-                    style={[styles.input, isPassword && styles.passwordInput]}
+                    style={[styles.input, isTall && styles.inputTall, isPassword && styles.passwordInput]}
                     value={value}
                     onBlur={() => { setIsFocused(false); }}
                     onChangeText={onChangeText}
@@ -58,8 +64,9 @@ export function AuthField({
                     style={[
                         styles.label,
                         isLabelRaised ? styles.labelRaised : styles.labelResting,
+                        isTall && (isLabelRaised ? styles.labelRaisedInside : styles.labelRestingTall),
                         isPassword && !isLabelRaised && styles.labelBesideEye,
-                        error !== '' && isFocused && styles.labelInvalid
+                        isInvalid && isFocused && !isTall && styles.labelInvalid
                     ]}
                 >
                     {label}
@@ -105,6 +112,14 @@ const styles = StyleSheet.create({
         fontFamily: fonts.regular,
         fontSize: 20
     },
+    inputTall: {
+        height: 58,
+        paddingTop: 22,
+        paddingBottom: 4,
+        paddingHorizontal: 20,
+        color: colors.white,
+        fontSize: 18
+    },
     passwordInput: {
         paddingRight: 60
     },
@@ -126,6 +141,16 @@ const styles = StyleSheet.create({
         top: -11,
         backgroundColor: colors.surface,
         fontSize: 14
+    },
+    labelRestingTall: {
+        left: 16,
+        fontSize: 18
+    },
+    labelRaisedInside: {
+        top: 6,
+        left: 16,
+        backgroundColor: 'transparent',
+        fontSize: 13
     },
     labelInvalid: {
         color: colors.cta

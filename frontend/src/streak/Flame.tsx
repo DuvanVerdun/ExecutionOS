@@ -9,19 +9,14 @@ const EMBERS = [
     { x: 214, y: 150, radius: 4, delay: 1.7 }
 ] as const;
 
-/** Return the size of the flame for a streak, from 0 to 1. It is small on day 1 and whole from day 10. */
-function getFlameScale(streak: number): number {
-    return Math.min(1, 0.6 + streak * 0.04);
-}
-
-/** Draw the flame of the streak screen. It lights up, hops when the number changes, and keeps burning. The stylesheet moves its shapes. */
-export function Flame({ streak }: { streak: number }) {
+/** Draw the big flame, at a size from 0 to 1. It lights up and keeps burning. The stylesheets move its shapes, and say when it hops. */
+export function Flame({ scale }: { scale: number }) {
     return (
         <svg
             className="streak-flame"
             viewBox="0 0 240 290"
             aria-hidden="true"
-            style={withCssVariables({}, { '--flame-scale': String(getFlameScale(streak)) })}
+            style={withCssVariables({}, { '--flame-scale': String(scale) })}
         >
             <ellipse className="streak-flame-shadow" cx="120" cy="268" rx="84" ry="13" />
             <g className="streak-flame-ignite">
