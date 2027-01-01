@@ -62,7 +62,7 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
     const currentMonth = `${today.slice(0, 7)}-01`;
     const currentBucketStart = period === 'week' || period === 'month' ? today : currentMonth;
     const trend = period === 'year'
-        ? buckets.filter(/** Retain calendar buckets through the current month. */ (bucket) => bucket.bucket_start <= currentMonth)
+        ? buckets.filter(/** Retain calendar buckets through the current month. */ (bucket) => bucket.bucketStart <= currentMonth)
         : buckets;
 
     const svgProps = {
@@ -75,7 +75,7 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
     };
     if (trend.length === 0) return <div ref={plotRef} className="dashboard-trend-plot"><svg {...svgProps} /></div>;
 
-    const plottedBuckets = trend.filter(/** Retain buckets through the current local day. */ (bucket) => bucket.bucket_start <= today);
+    const plottedBuckets = trend.filter(/** Retain buckets through the current local day. */ (bucket) => bucket.bucketStart <= today);
     const values = plottedBuckets.map(/** Extract the selected metric from a plotted bucket. */ (bucket) =>
         getTrendMetricValue(bucket, metric)
     );
@@ -90,13 +90,13 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
         const y = shape.top + plotHeight - (value / maxValue) * plotHeight;
         return { x, y, value, bucket };
     });
-    const points = axisPoints.filter(/** Retain chart points through the current local day. */ (point) => point.bucket.bucket_start <= today);
+    const points = axisPoints.filter(/** Retain chart points through the current local day. */ (point) => point.bucket.bucketStart <= today);
     const labeledPoints = getTrendLabelIndexes(axisPoints.length, period === 'year' ? shape.maxYearLabels : shape.maxLabels).map(
         /** Find the point that gets a label and a vertical gridline. */ (index) => at(axisPoints, index)
     );
     const curvePath = createTrendCurvePath(points);
-    const hoveredPoint = isRevealed ? points.find(/** Find the point under the mouse. */ (point) => point.bucket.bucket_start === hoveredStart) ?? null : null;
-    const summaryPoint = points.find(/** Find the point of the summary card, which stays while the card leaves. */ (point) => point.bucket.bucket_start === shownStart) ?? null;
+    const hoveredPoint = isRevealed ? points.find(/** Find the point under the mouse. */ (point) => point.bucket.bucketStart === hoveredStart) ?? null : null;
+    const summaryPoint = points.find(/** Find the point of the summary card, which stays while the card leaves. */ (point) => point.bucket.bucketStart === shownStart) ?? null;
     const sweepStart = points.length > 0 ? at(points, 0).x : 0;
     const sweepWidth = points.length > 1 ? at(points, points.length - 1).x - sweepStart : 1;
 
@@ -106,7 +106,7 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
         const x = (event.clientX - box.left) / box.width * shape.width;
         const y = (event.clientY - box.top) / box.height * shape.height;
         const isOverPlot = x >= shape.left && x <= shape.left + plotWidth && y >= shape.top && y <= shape.top + plotHeight;
-        setHoveredStart(isOverPlot ? getNearestPoint(points, x)?.bucket.bucket_start ?? null : null);
+        setHoveredStart(isOverPlot ? getNearestPoint(points, x)?.bucket.bucketStart ?? null : null);
     }
 
     return (
@@ -131,7 +131,7 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
                     );
                 })}
                 {axisPoints.map(/** Draw a vertical gridline at every bucket position of the period, labeled or not, including the ones still to come. */ (point) => (
-                    <line key={point.bucket.bucket_start} x1={point.x} x2={point.x} y1={shape.top} y2={shape.top + plotHeight} className="dashboard-trend-gridline" />
+                    <line key={point.bucket.bucketStart} x1={point.x} x2={point.x} y1={shape.top} y2={shape.top + plotHeight} className="dashboard-trend-gridline" />
                 ))}
                 {hoveredPoint && (
                     <line x1={hoveredPoint.x} x2={hoveredPoint.x} y1={shape.top} y2={shape.top + plotHeight} className="dashboard-trend-hover-line" />
@@ -156,11 +156,11 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
                         )}
                         {points.map(/** Draw a plotted point. It appears when the line reaches it. */ (point) => (
                             <circle
-                                key={point.bucket.bucket_start}
+                                key={point.bucket.bucketStart}
                                 cx={point.x}
                                 cy={point.y}
                                 r="4"
-                                className={point.bucket.bucket_start === currentBucketStart ? 'dashboard-trend-point is-current' : 'dashboard-trend-point'}
+                                className={point.bucket.bucketStart === currentBucketStart ? 'dashboard-trend-point is-current' : 'dashboard-trend-point'}
                                 style={withCssVariables({}, { '--sweep': String((point.x - sweepStart) / sweepWidth) })}
                             />
                         ))}
@@ -168,20 +168,20 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
                 )}
                 {labeledPoints.map(/** Draw a label at an eligible bucket position. */ (point) => (
                     <text
-                        key={point.bucket.bucket_start}
+                        key={point.bucket.bucketStart}
                         x={point.x}
                         y={shape.height - 15}
                         textAnchor="middle"
-                        className={point.bucket.bucket_start === currentBucketStart ? 'dashboard-trend-axis-label is-current' : 'dashboard-trend-axis-label'}
+                        className={point.bucket.bucketStart === currentBucketStart ? 'dashboard-trend-axis-label is-current' : 'dashboard-trend-axis-label'}
                     >
-                        {formatTrendBucketLabel(point.bucket.bucket_start, period)}
+                        {formatTrendBucketLabel(point.bucket.bucketStart, period)}
                     </text>
                 ))}
             </svg>
             {summaryPoint && (
                 <div
                     ref={summaryRef}
-                    key={summaryPoint.bucket.bucket_start}
+                    key={summaryPoint.bucket.bucketStart}
                     className={isLeaving ? 'streak-day-summary dashboard-trend-summary is-leaving' : 'streak-day-summary dashboard-trend-summary'}
                     role="tooltip"
                     style={{ left: `${summaryPoint.x / shape.width * 100}%`, top: `${summaryPoint.y / shape.height * 100}%` }}

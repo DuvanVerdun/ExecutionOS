@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { useT } from '@/i18n/i18n';
 import { colors, fonts } from '@/theme';
-import { PencilIcon } from './icons';
+import { PencilIcon } from '@/components/icons';
 
 interface ReviewMissionProps {
     mission: string;

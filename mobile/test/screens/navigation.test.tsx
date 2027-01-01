@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { NavigationBar, type TabName } from '@/components/NavigationBar';
+import { NavigationBar, type TabName } from '@/header/NavigationBar';
 
 const METRICS = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 24, right: 0, bottom: 24, left: 0 } };
 

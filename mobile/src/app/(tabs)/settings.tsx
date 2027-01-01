@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { signOut } from '@/auth/session';
-import { useBarSpace } from '@/components/bars';
+import { useBarSpace } from '@/header/bars';
 import { LanguageIcon } from '@/components/icons';
-import { ScreenFrame } from '@/components/ScreenFrame';
+import { ScreenFrame } from '@/header/ScreenFrame';
 import { confirmAction } from '@/confirm';
 import { languageStore, setLanguage, useT, type Language } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';

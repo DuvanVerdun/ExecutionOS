@@ -1,4 +1,4 @@
-import { StatCards } from '@/components/StatCards';
+import { StatCards } from '@/dashboard/StatCards';
 import { useT } from '@/i18n/i18n';
 import { formatAverageTime, formatDurationHoursMinutes } from '@/lib/durations';
 import type { DashboardData } from '@/types/dashboard';
@@ -9,11 +9,11 @@ export function SummaryCards({ summary }: { summary: DashboardData['summary'] })
     return (
         <StatCards
             cards={[
-                { value: formatDurationHoursMinutes(summary.total_time_seconds), label: t('review.focused') },
-                { value: String(summary.total_sessions), label: t('review.sessions') },
-                { value: String(summary.days_worked), label: t('dashboard.daysWorked') },
+                { value: formatDurationHoursMinutes(summary.totalTimeSeconds), label: t('review.focused') },
+                { value: String(summary.totalSessions), label: t('review.sessions') },
+                { value: String(summary.daysWorked), label: t('dashboard.daysWorked') },
                 {
-                    value: summary.average_day_time_seconds === null ? '—' : formatAverageTime(summary.average_day_time_seconds),
+                    value: summary.averageDayTimeSeconds === null ? '—' : formatAverageTime(summary.averageDayTimeSeconds),
                     label: t('dashboard.averageDayTime')
                 }
             ]}

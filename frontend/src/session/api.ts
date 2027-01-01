@@ -1,5 +1,5 @@
 import { deleteDoc, doc, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
-import { authStore } from '../auth/state';
+import { authStore, requireUserId } from '../auth/state';
 import { REQUEST_TIMEOUT_MS } from '../config';
 import { database } from '../firebase';
 import { withTimeout } from '../lib/timing';
@@ -9,13 +9,6 @@ import { sessionsPath } from './records';
 /** Return the document of a session of an account. */
 function sessionDocument(userId: string, sessionId: string) {
     return doc(database, sessionsPath(userId), sessionId);
-}
-
-/** Return the signed-in account, or fail when there is none. */
-function requireUserId(): string {
-    const { userId } = authStore.get();
-    if (userId === null) throw new Error('Nobody is signed in');
-    return userId;
 }
 
 /** Save a finished session for its owner and wait for the server to accept it. The submission id names the document, so a retry never saves it twice. */

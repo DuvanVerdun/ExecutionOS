@@ -5,8 +5,8 @@ import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { formatLocalDate, formatMonthName, formatPeriodDate, parseLocalDate } from '@/lib/dates';
 import { useStore } from '@/lib/store';
 import { colors, fonts } from '@/theme';
-import type { DashboardPeriod } from '@/types/dashboard';
-import { changeDashboardPeriod, dashboardStore, moveDashboardPeriod, type PeriodRange } from './dashboard';
+import type { DashboardPeriod, PeriodRange } from '@/types/dashboard';
+import { changeDashboardPeriod, dashboardStore, moveDashboardPeriod } from './dashboard';
 
 const PERIODS = [
     { value: 'week', label: 'dashboard.week' },
@@ -17,10 +17,10 @@ const PERIODS = [
 
 /** Return the text of the period label: a month, a year, a range of days, or nothing for all time. */
 function getPeriodLabel(period: DashboardPeriod, range: PeriodRange): string {
-    if (period === 'all_time' || range.start_date === null) return '';
-    if (period === 'month') return formatMonthName(parseLocalDate(range.start_date));
-    if (period === 'year') return String(parseLocalDate(range.start_date).getFullYear());
-    return `${formatPeriodDate(range.start_date)} – ${formatPeriodDate(range.end_date)}`;
+    if (period === 'all_time' || range.startDate === null) return '';
+    if (period === 'month') return formatMonthName(parseLocalDate(range.startDate));
+    if (period === 'year') return String(parseLocalDate(range.startDate).getFullYear());
+    return `${formatPeriodDate(range.startDate)} – ${formatPeriodDate(range.endDate)}`;
 }
 
 /** Draw the buttons that move to the previous or next period, and the filter button with the list of periods. */
@@ -46,8 +46,8 @@ export function PeriodControls() {
                     <Pressable
                         accessibilityLabel={t('dashboard.nextPeriod')}
                         accessibilityRole="button"
-                        disabled={periodRange.end_date >= today}
-                        style={[styles.step, periodRange.end_date >= today && styles.stepDisabled]}
+                        disabled={periodRange.endDate >= today}
+                        style={[styles.step, periodRange.endDate >= today && styles.stepDisabled]}
                         onPress={() => { void moveDashboardPeriod(1); }}
                     >
                         <ChevronRightIcon color={colors.text} />

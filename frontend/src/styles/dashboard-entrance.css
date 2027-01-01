@@ -1,0 +1,30 @@
+/** Dashboard: once the content is ready, its blocks come in one after another from the top. */
+@keyframes content-rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #dashboard-data-container > * {
+        animation: content-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+
+    #dashboard-data-container > :nth-child(2) {
+        animation-delay: 0.08s;
+    }
+
+    #dashboard-data-container > :nth-child(3) {
+        animation-delay: 0.16s;
+    }
+}
+
+.settings-input-container:has(.password-visibility-btn) .input {
+    padding-right: calc(64 * var(--modal-size-unit));
+}
+
+.modal-card .settings-input-container .input,
+.modal-card .auth-field .form-error-message {
+    width: 100%;
+}

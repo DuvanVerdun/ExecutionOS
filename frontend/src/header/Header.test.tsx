@@ -7,7 +7,7 @@ import { authStore } from '../auth/state';
 import { dashboardStore } from '../dashboard/dashboard';
 import type { HeaderScreenName } from '../types/screens';
 import { Header } from './Header';
-import { screenStore } from './navigation';
+import { screenStore } from '../shared/navigation';
 
 beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);

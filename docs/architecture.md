@@ -12,7 +12,7 @@ It says how the code is built today and the rules it follows. The reasons behind
 ### Frontend
 
 - React and TypeScript (strict), built with Vite.
-- One global stylesheet, `style.css`.
+- Global stylesheets in `src/styles/`, one per area. See Styles below.
 - Hosted on Netlify.
 - Build: `npm run build`, output `frontend/dist`.
 - See Frontend Structure below.
@@ -41,7 +41,7 @@ Do not move responsibilities between layers without a concrete reason.
 
 ## Frontend Structure
 
-`frontend/index.html` has one `<div id="root">` and loads `src/main.tsx`, which imports `style.css`.
+`frontend/index.html` has one `<div id="root">` and loads `src/main.tsx`, which imports `styles/index.css`.
 All code lives in `frontend/src/`, one folder per feature.
 
 ```
@@ -55,20 +55,22 @@ src/
   hooks/         shared React hooks
   i18n/          en.ts, es.ts, i18n.ts (see Frontend Texts)
   types/         shared types
-  shared/        navigation (which screen shows), last-screen, floating message, modals, Header, Screen, ProgressRing,
-                 SessionCard, LanguageToggle
+  shared/        navigation (which screen shows), last-screen, floating message, modals, Screen, ProgressRing,
+                 LanguageToggle
+  header/        Header, and moving between its screens
   auth/          state, api, identity, logout, sign-out-watch, AuthShell, Register and Login screens
   session/       state, ui-state, records (live copy of the sessions), api (writes), timer, storage (active session +
                  offline queue), sync, plan, focus, review, MissionCard, Plan, Focus and Review screens
   dashboard/     api, stats (derives the numbers), dashboard (state and loading flows), chart-math, TrendChart,
-                 SessionHistory, DashboardScreen
+                 SummaryCards, SessionHistory, SessionCard, EditMissionModal, DashboardScreen
   streak/        api, calculate (derives the streak), streak (state and loading flows), StreakPopup, celebration,
                  pledges, StreakScreen
   settings/      SettingsMenu (desktop), SettingsScreen (phones), PasswordModal, password
 ```
 
 - **Arrows go down.** `main` → `app` → features → `shared` → the base: `lib`, `hooks`, `i18n`, `types` and `config`.
-  A layer imports from the ones below it, never from above.
+  A layer imports from the ones below it, never from above, and features may use each other. The lint enforces it
+  (`eslint.config.js`). A screen that needs the app layer gets it as a prop, as Login and Register get `onSignedIn`.
 - **Logic and screens are separate.** A feature's logic (`dashboard.ts`, `streak.ts`, ...) is plain
   TypeScript with no React. Its components (`*.tsx`) only draw what the logic holds.
 - **State outside React.** State that must survive a screen change, or that async flows read after
@@ -85,6 +87,11 @@ src/
   Everything else happens in event handlers.
 - **Strict TypeScript.** No `any`. `as` only where database documents and browser storage enter
   (`session/records.ts`, `session/storage.ts`). Lint: `npm run lint` (typescript-eslint strict and the React hooks rules).
+
+## Styles
+
+`styles/index.css` imports the files in order, and the order decides which rule wins a tie: `base`, then one file per
+area, then `mobile`, which holds the phone layout.
 
 ## Screens and Navigation
 
@@ -234,7 +241,7 @@ Layout is fluid: design for a range of windows, not for one. The 1440×1024 canv
 ### Phones
 
 - There is one mobile layout, for windows up to 950 px wide. `MOBILE_MEDIA_QUERY` in `config.ts` and the
-  `@media (max-width: 950px)` blocks under "Mobile Styles" at the end of `style.css` say the same number.
+  `@media (max-width: 950px)` blocks of `styles/mobile.css` say the same number.
   `useIsMobile` reads it in React.
 - The header is flat and full width. Its navigation moves to a floating pill at the bottom, with icons instead of
   text, and Settings is its third button and a screen.
@@ -247,7 +254,7 @@ Layout is fluid: design for a range of windows, not for one. The 1440×1024 canv
   (80%). The desktop header keeps its own.
 - A blurred element is the shape it draws: never blur a full-width wrapper around a smaller bar.
 - Menus and summary cards take 0.15 s to appear and to leave. `useLeaving` keeps a closed one on screen while it leaves,
-  and `PANEL_ANIMATION_MS` is the same time as in `style.css`.
+  and `PANEL_ANIMATION_MS` is the same time as in the stylesheets.
 - On Android, `BlurBackground` draws the same with `expo-blur`, and `AnimatedPanel` the same movement. A blur shows the
   content of a `BlurTargetView` and must not be inside it: `ScreenFrame` gives the screen, and the calendar gives its
   days to the summary of a day. Android 11 and older show the color without the blur.
@@ -272,8 +279,10 @@ src/
   app/           the screens. (auth)/ has login and register. (tabs)/ has plan, dashboard and settings.
                  focus, review and streak sit above the tabs
   components/    shared pieces
+  header/        AppHeader, NavigationBar, and the frame that puts them around a tab
   hooks/ i18n/ lib/ types/   like the web
   auth/ session/ dashboard/ streak/ settings/   one folder per feature, like the web
+                 the layers are those of the web, with components/ in the place of shared/
   firebase.ts config.ts confirm.ts message.ts theme.ts
 ```
 

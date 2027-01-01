@@ -7,7 +7,7 @@ import { streakStore } from './streak';
 
 /** Make a day of November 2026. */
 function day(dayNumber: number, state: CalendarState, totalSessions = 0, totalTimeSeconds = 0): CalendarDay {
-    return { date: `2026-11-${String(dayNumber).padStart(2, '0')}`, state, total_sessions: totalSessions, total_time_seconds: totalTimeSeconds };
+    return { date: `2026-11-${String(dayNumber).padStart(2, '0')}`, state, totalSessions: totalSessions, totalTimeSeconds: totalTimeSeconds };
 }
 
 /** Show a ready calendar of November 2026 with the given days, open on the plan screen. */

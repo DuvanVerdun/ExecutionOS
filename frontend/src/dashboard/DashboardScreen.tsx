@@ -1,11 +1,9 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useT, type TranslationKey } from '../i18n/i18n';
-import { getElement } from '../lib/dom';
-import { formatAverageTime, formatDurationHoursMinutes } from '../lib/durations';
 import { useStore } from '../lib/store';
 import { waitForMinimumFeedback } from '../lib/timing';
 import { syncOfflineWork } from '../session/sync';
-import { Header } from '../shared/Header';
+import { Header } from '../header/Header';
 import { Screen } from '../shared/Screen';
 import type { DashboardMetric } from '../types/dashboard';
 import {
@@ -14,9 +12,11 @@ import {
     handleDashboardToPlan,
     loadDashboard
 } from './dashboard';
+import { BackToStatsButton } from './BackToStatsButton';
 import { FilterMenu } from './FilterMenu';
 import { PeriodControls } from './PeriodControls';
 import { SessionHistory } from './SessionHistory';
+import { SummaryCards } from './SummaryCards';
 import { TrendChart } from './TrendChart';
 
 const METRICS = [
@@ -25,49 +25,13 @@ const METRICS = [
     { value: 'sessions', label: 'dashboard.metricSessions' }
 ] as const satisfies readonly { value: DashboardMetric; label: TranslationKey }[];
 
-/** Return to Stats below the sticky header, respecting reduced motion. */
-function scrollBackToStats(summary: HTMLElement | null): void {
-    if (!summary) return;
-    const header = getElement('.dashboard-header', HTMLElement);
-    const top = window.scrollY + summary.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 24;
-    summary.focus({ preventScroll: true });
-    window.scrollTo({
-        top: Math.max(0, top),
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-    });
-}
-
 /** Draw the Dashboard screen. */
 export function DashboardScreen() {
     const t = useT();
     const { period, metric, surface, data, loadedKey } = useStore(dashboardStore);
     const [isRetrying, setIsRetrying] = useState(false);
-    const [isBackDisabled, setIsBackDisabled] = useState(true);
     const listRef = useRef<HTMLDivElement>(null);
     const summaryRef = useRef<HTMLElement>(null);
-
-    /** Show the shortcut when session history reaches the top of the viewport. */
-    const updateBackToStatsButton = useEffectEvent((): void => {
-        const firstCard = listRef.current?.querySelector('.dashboard-session-card');
-        setIsBackDisabled(
-            !firstCard
-            || firstCard.getClientRects().length === 0
-            || firstCard.getBoundingClientRect().top > 0
-        );
-    });
-
-    useLayoutEffect(() => {
-        updateBackToStatsButton();
-    });
-
-    useEffect(() => {
-        window.addEventListener('scroll', updateBackToStatsButton, { passive: true });
-        window.addEventListener('resize', updateBackToStatsButton);
-        return () => {
-            window.removeEventListener('scroll', updateBackToStatsButton);
-            window.removeEventListener('resize', updateBackToStatsButton);
-        };
-    }, []);
 
     /** Retry queued saves and Dashboard loading with a minimum feedback duration. */
     async function handleRetry(): Promise<void> {
@@ -108,34 +72,7 @@ export function DashboardScreen() {
                     <div id="dashboard-data-container" style={{ display: surface === 'data' ? 'block' : 'none' }}>
                         {data && (
                             <>
-                                <section id="dashboard-summary-container" className="dashboard-weekly-stats-container">
-                                    <div className="dashboard-summary-grid">
-                                        <div className="dashboard-summary-card">
-                                            <p id="dashboard-total-time-display" className="dashboard-summary-value">
-                                                {formatDurationHoursMinutes(data.summary.total_time_seconds)}
-                                            </p>
-                                            <p className="dashboard-summary-label">{t('review.focused')}</p>
-                                        </div>
-                                        <div className="dashboard-summary-card">
-                                            <p id="dashboard-amount-of-sessions-display" className="dashboard-summary-value">
-                                                {String(data.summary.total_sessions)}
-                                            </p>
-                                            <p className="dashboard-summary-label">{t('review.sessions')}</p>
-                                        </div>
-                                        <div className="dashboard-summary-card">
-                                            <p id="dashboard-days-worked-display" className="dashboard-summary-value">
-                                                {String(data.summary.days_worked)}
-                                            </p>
-                                            <p className="dashboard-summary-label">{t('dashboard.daysWorked')}</p>
-                                        </div>
-                                        <div className="dashboard-summary-card">
-                                            <p id="dashboard-average-day-time-display" className="dashboard-summary-value">
-                                                {data.summary.average_day_time_seconds === null ? '—' : formatAverageTime(data.summary.average_day_time_seconds)}
-                                            </p>
-                                            <p className="dashboard-summary-label">{t('dashboard.averageDayTime')}</p>
-                                        </div>
-                                    </div>
-                                </section>
+                                <SummaryCards summary={data.summary} />
 
                                 <section className="dashboard-trend-section">
 
@@ -178,20 +115,7 @@ export function DashboardScreen() {
 
             </div>
 
-            <button
-                type="button"
-                id="dashboard-back-to-stats-btn"
-                className="normal-button dashboard-back-to-stats"
-                aria-label={t('dashboard.backToStats')}
-                title={t('dashboard.backToStats')}
-                aria-hidden={isBackDisabled}
-                disabled={isBackDisabled}
-                onClick={() => { scrollBackToStats(summaryRef.current); }}
-            >
-                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                    <path d="m6 12 6-6 6 6M12 6v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-            </button>
+            <BackToStatsButton listRef={listRef} summaryRef={summaryRef} />
 
         </Screen>
     );

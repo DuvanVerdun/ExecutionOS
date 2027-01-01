@@ -1,6 +1,6 @@
 import { addDays, formatLocalDate, getDaysInMonth, normalizePeriodAnchor, parseLocalDate, shiftPeriodAnchor } from '../lib/dates';
 import { calculateStreakStates, getWorkDays } from '../streak/calculate';
-import type { DashboardData, DashboardPeriod, TrendBucket } from '../types/dashboard';
+import type { DashboardData, DashboardPeriod, PeriodRange, TrendBucket } from '../types/dashboard';
 import type { DailySummary, HistoryCursor, HistoryPage, HistorySession, SessionRecord } from '../types/session';
 
 /** The sessions of one page of the history. */
@@ -8,25 +8,19 @@ export const PAGE_SIZE = 20;
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/** The first and last day of a period. An all-time period has no start. */
-interface Bounds {
-    start: string | null;
-    end: string;
-}
-
 /** Return the days that a period covers. An all-time period ends on the anchor date. */
-function getPeriodBounds(period: DashboardPeriod, anchorDate: string): Bounds {
-    if (period === 'all_time') return { start: null, end: anchorDate };
+export function getPeriodBounds(period: DashboardPeriod, anchorDate: string): PeriodRange {
+    if (period === 'all_time') return { startDate: null, endDate: anchorDate };
     const start = normalizePeriodAnchor(period, anchorDate);
     const nextStart = parseLocalDate(shiftPeriodAnchor(period, anchorDate, 1));
-    return { start, end: formatLocalDate(addDays(nextStart, -1)) };
+    return { startDate: start, endDate: formatLocalDate(addDays(nextStart, -1)) };
 }
 
 /** Return the sessions whose local day is inside a period, in the order given. */
-function inPeriod(records: readonly SessionRecord[], { start, end }: Bounds): SessionRecord[] {
+function inPeriod(records: readonly SessionRecord[], { startDate, endDate }: PeriodRange): SessionRecord[] {
     return records.filter(/** Keep the sessions of the period. */ (record) => {
         const day = formatLocalDate(record.date);
-        return day <= end && (start === null || day >= start);
+        return day <= endDate && (startDate === null || day >= startDate);
     });
 }
 
@@ -34,11 +28,11 @@ function inPeriod(records: readonly SessionRecord[], { start, end }: Bounds): Se
  * Return how many days of a period have passed, counting today. The count starts at the first day ever worked, so the
  * days before it do not lower an average.
  */
-function countDaysSoFar(records: readonly SessionRecord[], { start, end }: Bounds, today: string): number {
+function countDaysSoFar(records: readonly SessionRecord[], { startDate, endDate }: PeriodRange, today: string): number {
     const [firstWorked] = records.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date)).sort();
     if (firstWorked === undefined) return 0;
-    const from = start === null || firstWorked > start ? firstWorked : start;
-    const to = today < end ? today : end;
+    const from = startDate === null || firstWorked > startDate ? firstWorked : startDate;
+    const to = today < endDate ? today : endDate;
     if (from > to) return 0;
     return Math.round((parseLocalDate(to).getTime() - parseLocalDate(from).getTime()) / MILLISECONDS_PER_DAY) + 1;
 }
@@ -111,21 +105,21 @@ export function buildDashboardData(records: readonly SessionRecord[], period: Da
     const trend = getBucketStarts(period, anchorDate, sessions).map(/** Describe one point of the trend. */ (start): TrendBucket => {
         const totals = groups.get(start);
         return {
-            bucket_start: start,
-            total_time_seconds: totals?.seconds ?? 0,
-            total_sessions: totals?.sessions ?? 0,
-            average_completion_percentage: totals ? roundToTenth(totals.completionSum / totals.sessions) : null,
-            is_rest_day: states.get(start) === 'rest'
+            bucketStart: start,
+            totalTimeSeconds: totals?.seconds ?? 0,
+            totalSessions: totals?.sessions ?? 0,
+            averageCompletionPercentage: totals ? roundToTenth(totals.completionSum / totals.sessions) : null,
+            isRestDay: states.get(start) === 'rest'
         };
     });
 
     return {
-        period: { type: period, anchor_date: anchorDate, start_date: bounds.start, end_date: bounds.end },
+        period: bounds,
         summary: {
-            total_time_seconds: totalSeconds,
-            total_sessions: sessions.length,
-            days_worked: new Set(sessions.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date))).size,
-            average_day_time_seconds: daysSoFar > 0 ? Math.round(totalSeconds / daysSoFar) : null
+            totalTimeSeconds: totalSeconds,
+            totalSessions: sessions.length,
+            daysWorked: new Set(sessions.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date))).size,
+            averageDayTimeSeconds: daysSoFar > 0 ? Math.round(totalSeconds / daysSoFar) : null
         },
         trend
     };
@@ -133,15 +127,7 @@ export function buildDashboardData(records: readonly SessionRecord[], period: Da
 
 /** Turn a stored session into the one a history list draws. */
 function toHistorySession(record: SessionRecord): HistorySession {
-    return {
-        id: record.id,
-        date: record.date.toISOString().slice(0, -1),
-        mission: record.mission,
-        target_time_seconds: record.targetTimeSeconds,
-        actual_time_seconds: record.actualTimeSeconds,
-        percentage_completed: roundToTenth(completionOf(record)),
-        completion_status: record.actualTimeSeconds >= record.targetTimeSeconds ? 'completed' : 'partial'
-    };
+    return { ...record, percentageCompleted: roundToTenth(completionOf(record)) };
 }
 
 /** Return one page of the history of a period, newest first, with the totals of each day the page shows. */
@@ -156,8 +142,8 @@ export function buildHistoryPage(
         (first, second) => second.date.getTime() - first.date.getTime() || second.id.localeCompare(first.id)
     );
     const after = cursor === null ? sessions : sessions.filter(/** Keep the sessions that come after the cursor. */ (record) => {
-        const date = record.date.toISOString().slice(0, -1);
-        return date < cursor.date || (date === cursor.date && record.id.localeCompare(cursor.id) < 0);
+        const difference = record.date.getTime() - cursor.date.getTime();
+        return difference < 0 || (difference === 0 && record.id.localeCompare(cursor.id) < 0);
     });
     const page = after.slice(0, PAGE_SIZE);
     const shownDays = new Set(page.map(/** Read the day of a session. */ (record) => formatLocalDate(record.date)));
@@ -166,17 +152,16 @@ export function buildHistoryPage(
     for (const [day, totals] of totalsBy(records, /** Group by day. */ (date) => date)) {
         if (!shownDays.has(day)) continue;
         dailySummaries[day] = {
-            total_sessions: totals.sessions,
-            total_time_seconds: totals.seconds,
-            average_completion_percentage: roundToTenth(totals.completionSum / totals.sessions),
-            average_session_time_seconds: Math.round(totals.seconds / totals.sessions)
+            totalSessions: totals.sessions,
+            totalTimeSeconds: totals.seconds,
+            averageCompletionPercentage: roundToTenth(totals.completionSum / totals.sessions)
         };
     }
 
     const last = page[page.length - 1];
     return {
         sessions: page.map(toHistorySession),
-        daily_summaries: dailySummaries,
-        next_cursor: after.length > page.length && last ? { date: last.date.toISOString().slice(0, -1), id: last.id } : null
+        dailySummaries: dailySummaries,
+        nextCursor: after.length > page.length && last ? { date: last.date, id: last.id } : null
     };
 }

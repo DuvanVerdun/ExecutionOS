@@ -5,9 +5,9 @@ import { useLeaving } from '../hooks/useLeaving';
 import { formatDurationHoursMinutes } from '../lib/durations';
 import { deleteSession } from '../session/api';
 import type { HistorySession } from '../types/session';
-import { confirmAction } from './confirm';
+import { confirmAction } from '../shared/confirm';
 import { EditMissionModal } from './EditMissionModal';
-import { ProgressRing } from './ProgressRing';
+import { ProgressRing } from '../shared/ProgressRing';
 
 /** Draw the header of a day of sessions: its date, and the summary of the day when it has one. */
 export function SessionDayHeader({ label, summary }: { label: string; summary?: readonly string[] | undefined }) {
@@ -42,7 +42,7 @@ interface SessionRowProps {
     isMissionMuted?: boolean;
     /** What goes before the times, such as who worked the session. */
     author?: ReactNode;
-    session: Pick<HistorySession, 'target_time_seconds' | 'actual_time_seconds' | 'percentage_completed'>;
+    session: Pick<HistorySession, 'targetTimeSeconds' | 'actualTimeSeconds' | 'percentageCompleted'>;
     /** The menu of the session, when the user may change it. Its slot keeps its width without one, so the rings line up. */
     menu?: ReactNode;
 }
@@ -56,12 +56,12 @@ export function SessionRow({ mission, isMissionMuted = false, author, session, m
                 <p className={isMissionMuted ? 'dashboard-session-mission is-muted' : 'dashboard-session-mission'}>{mission}</p>
                 <p className="dashboard-session-times">
                     {author}
-                    {t('session.focused', { time: formatDurationHoursMinutes(session.actual_time_seconds) })}
+                    {t('session.focused', { time: formatDurationHoursMinutes(session.actualTimeSeconds) })}
                     {' · '}
-                    {t('session.target', { time: formatDurationHoursMinutes(session.target_time_seconds) })}
+                    {t('session.target', { time: formatDurationHoursMinutes(session.targetTimeSeconds) })}
                 </p>
             </div>
-            <SessionCompletion percentage={session.percentage_completed} />
+            <SessionCompletion percentage={session.percentageCompleted} />
             <div className="dashboard-session-menu-slot">{menu}</div>
         </div>
     );

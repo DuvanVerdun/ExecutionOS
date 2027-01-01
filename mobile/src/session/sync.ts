@@ -1,7 +1,7 @@
 import { authStore } from '@/auth/state';
 import { resetDashboardData } from '@/dashboard/dashboard';
 import { t } from '@/i18n/i18n';
-import { errorCode } from '@/lib/errors';
+import { errorCode, isRefusedWrite } from '@/lib/errors';
 import { showMessage } from '@/message';
 import { loadStreak } from '@/streak/streak';
 import { postSession } from './api';
@@ -36,7 +36,7 @@ export async function syncOfflineWork(): Promise<void> {
         let message = t('sync.waiting');
         if (!queueLoaded) message = t('sync.unreadable');
         else if (code === 'unauthenticated') message = t('sync.signIn');
-        else if (code === 'permission-denied' || code === 'invalid-argument') message = t('sync.needsAttention');
+        else if (isRefusedWrite(code)) message = t('sync.needsAttention');
         showMessage(message);
     } finally {
         isSyncingSessions = false;

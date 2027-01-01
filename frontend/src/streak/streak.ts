@@ -1,4 +1,4 @@
-import { formatLocalDate, parseLocalDate, shiftMonthAnchor } from '../lib/dates';
+import { formatLocalDate, getDaysInMonth, parseLocalDate, shiftMonthAnchor } from '../lib/dates';
 import { createStore } from '../lib/store';
 import type { StreakData } from '../types/dashboard';
 import type { HeaderScreenName } from '../types/screens';
@@ -43,15 +43,13 @@ export function initializeStreakState(): void {
 
 /** Create a neutral placeholder calendar for the month of an anchor date. */
 function createPlaceholderCalendar(anchorDate: string): StreakData['calendar'] {
-    const month = parseLocalDate(anchorDate);
-    const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
     return {
         month: anchorDate.slice(0, 7),
-        days: Array.from({ length: daysInMonth }, /** Create a neutral placeholder for each calendar day. */ (_, index) => ({
+        days: Array.from({ length: getDaysInMonth(parseLocalDate(anchorDate)) }, /** Create a neutral placeholder for each calendar day. */ (_, index) => ({
             date: `${anchorDate.slice(0, 7)}-${String(index + 1).padStart(2, '0')}`,
             state: 'neutral',
-            total_sessions: 0,
-            total_time_seconds: 0
+            totalSessions: 0,
+            totalTimeSeconds: 0
         }))
     };
 }
@@ -69,9 +67,9 @@ export async function loadStreak(): Promise<void> {
         streakStore.update({
             view: 'ready',
             calendar: result.calendar,
-            restDaysRemaining: result.rest_days_remaining_this_week,
-            currentStreak: result.current_streak,
-            totalWorkedDays: result.total_worked_days
+            restDaysRemaining: result.restDaysRemaining,
+            currentStreak: result.currentStreak,
+            totalWorkedDays: result.totalWorkedDays
         });
 
     } catch (error) {

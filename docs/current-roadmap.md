@@ -2,22 +2,13 @@
 
 ## Current State
 
-**v0.10.1 is shipped** (Jan 1, 2027). The web app is in production on Firebase.
+**v0.10.2 is shipped** (Jan 1, 2027). The web app is in production on Firebase.
 
 - What it delivered is in `docs/changelog.md`, the design in `docs/architecture.md`, and behavior in `docs/product.md`.
 
 ## In Progress
 
-**Refactor, not started.** The code is compared to `architecture.md` and `engineering-standards.md`, and brought up to
-them without changing behavior. Its version number is not chosen.
-
-Found so far:
-
-- `shared/` imports from features (`Header`, `SessionCard`, `EditMissionModal`, `header-navigation`), against the
-  layer rule.
-- The Login and Register screens import `app/startup`, also against it.
-- `style.css` is one file of about 3,700 lines.
-- In the Android app, `components/` imports from features too (`AppHeader`, `MissionCard`).
+No version is in progress. While a version is in progress, its plans live in this file.
 
 ## Leftovers
 

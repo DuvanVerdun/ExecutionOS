@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurBackground } from '@/components/BlurBackground';
-import { HEADER_HEIGHT } from '@/components/bars';
+import { HEADER_HEIGHT } from '@/header/bars';
 import { useT } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
 import { loadStreak, streakStore } from '@/streak/streak';

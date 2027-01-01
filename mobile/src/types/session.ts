@@ -42,36 +42,28 @@ export interface StoredActiveSession {
     pendingSubmission: SessionSubmission | null;
 }
 
-/** A saved session in a history list. */
-export interface HistorySession {
-    id: string;
-    /** UTC time without a Z. */
-    date: string;
-    mission: string;
-    target_time_seconds: number;
-    actual_time_seconds: number;
-    percentage_completed: number;
-    completion_status: CompletionStatus;
+/** A saved session in a history list, with how much of its target it reached. */
+export interface HistorySession extends SessionRecord {
+    percentageCompleted: number;
 }
 
 export interface DailySummary {
-    total_sessions: number;
-    total_time_seconds: number;
-    average_completion_percentage: number;
-    average_session_time_seconds: number;
+    totalSessions: number;
+    totalTimeSeconds: number;
+    averageCompletionPercentage: number;
 }
 
 /** Where the next page of the history starts. */
 export interface HistoryCursor {
-    date: string;
+    date: Date;
     id: string;
 }
 
 /** One page of the user's own history. */
 export interface HistoryPage {
     sessions: HistorySession[];
-    daily_summaries: Record<string, DailySummary>;
-    next_cursor: HistoryCursor | null;
+    dailySummaries: Record<string, DailySummary>;
+    nextCursor: HistoryCursor | null;
 }
 
 

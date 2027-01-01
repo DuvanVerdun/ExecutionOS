@@ -42,18 +42,18 @@ interface TrendChartProps {
 /** Draw what the card of a chart point says: its date, and what the selected metric holds there. */
 function TrendSummary({ bucket, period, metric }: { bucket: TrendBucket; period: DashboardPeriod; metric: DashboardMetric }) {
     const t = useT();
-    const date = parseLocalDate(bucket.bucket_start);
-    const sessions = bucket.total_sessions === 1 ? t('streak.sessionsOne') : t('streak.sessionsOther', { count: bucket.total_sessions });
-    const focused = t('session.focused', { time: formatDurationHoursMinutes(bucket.total_time_seconds) });
+    const date = parseLocalDate(bucket.bucketStart);
+    const sessions = bucket.totalSessions === 1 ? t('streak.sessionsOne') : t('streak.sessionsOther', { count: bucket.totalSessions });
+    const focused = t('session.focused', { time: formatDurationHoursMinutes(bucket.totalTimeSeconds) });
     let detail: string;
-    if (bucket.is_rest_day) {
+    if (bucket.isRestDay) {
         detail = t('landing.tip.rest');
     } else if (metric === 'time') {
-        detail = bucket.total_sessions > 0 ? `${sessions} · ${focused}` : focused;
+        detail = bucket.totalSessions > 0 ? `${sessions} · ${focused}` : focused;
     } else if (metric === 'completion') {
-        detail = t('dashboard.completionSummary', { percent: Math.round(bucket.average_completion_percentage ?? 0) });
+        detail = t('dashboard.completionSummary', { percent: Math.round(bucket.averageCompletionPercentage ?? 0) });
     } else {
-        detail = bucket.total_sessions > 0 ? sessions : t('streak.noSessions');
+        detail = bucket.totalSessions > 0 ? sessions : t('streak.noSessions');
     }
     return (
         <>
@@ -71,12 +71,12 @@ export function TrendChart({ buckets, period, metric, selectedStart, onSelect }:
     const currentMonth = `${today.slice(0, 7)}-01`;
     const currentBucketStart = period === 'week' || period === 'month' ? today : currentMonth;
     const trend = period === 'year'
-        ? buckets.filter(/** Retain calendar buckets through the current month. */ (bucket) => bucket.bucket_start <= currentMonth)
+        ? buckets.filter(/** Retain calendar buckets through the current month. */ (bucket) => bucket.bucketStart <= currentMonth)
         : buckets;
     const height = width * HEIGHT / WIDTH;
     const scale = width / WIDTH;
 
-    const plottedBuckets = trend.filter(/** Retain buckets through the current local day. */ (bucket) => bucket.bucket_start <= today);
+    const plottedBuckets = trend.filter(/** Retain buckets through the current local day. */ (bucket) => bucket.bucketStart <= today);
     const values = plottedBuckets.map(/** Extract the selected metric from a plotted bucket. */ (bucket) => getTrendMetricValue(bucket, metric));
     const minimumMax = metric === 'time' ? 3600 : metric === 'completion' ? 100 : 1;
     const maxValue = Math.max(...values, minimumMax);
@@ -87,14 +87,14 @@ export function TrendChart({ buckets, period, metric, selectedStart, onSelect }:
         const y = TOP + PLOT_HEIGHT - (value / maxValue) * PLOT_HEIGHT;
         return { x, y, value, bucket };
     });
-    const points = axisPoints.filter(/** Retain chart points through the current local day. */ (point) => point.bucket.bucket_start <= today);
+    const points = axisPoints.filter(/** Retain chart points through the current local day. */ (point) => point.bucket.bucketStart <= today);
     const labeledPoints = trend.length === 0
         ? []
         : getTrendLabelIndexes(axisPoints.length, period === 'year' ? MAX_YEAR_LABELS : MAX_LABELS).map(
             /** Find the point that gets a label and a vertical gridline. */ (index) => at(axisPoints, index)
         );
     const curvePath = createTrendCurvePath(points);
-    const selected = points.find(/** Find the point that was touched. */ (point) => point.bucket.bucket_start === selectedStart) ?? null;
+    const selected = points.find(/** Find the point that was touched. */ (point) => point.bucket.bucketStart === selectedStart) ?? null;
 
     /** Pick the point closest to the finger while it is over the plot, and none otherwise. The screen does not see this touch, so it does not close the card. */
     function handleTouch(event: GestureResponderEvent): void {
@@ -102,7 +102,7 @@ export function TrendChart({ buckets, period, metric, selectedStart, onSelect }:
         const x = event.nativeEvent.locationX / scale;
         const y = event.nativeEvent.locationY / scale;
         const isOverPlot = x >= LEFT && x <= LEFT + PLOT_WIDTH && y >= TOP && y <= TOP + PLOT_HEIGHT;
-        onSelect(isOverPlot ? getNearestPoint(points, x)?.bucket.bucket_start ?? null : null);
+        onSelect(isOverPlot ? getNearestPoint(points, x)?.bucket.bucketStart ?? null : null);
     }
 
     return (
@@ -128,7 +128,7 @@ export function TrendChart({ buckets, period, metric, selectedStart, onSelect }:
                         );
                     })}
                     {labeledPoints.map(/** Draw a vertical gridline at a labeled bucket position. */ (point) => (
-                        <Line key={point.bucket.bucket_start} x1={point.x} x2={point.x} y1={TOP} y2={TOP + PLOT_HEIGHT} stroke={colors.border} strokeWidth={1} opacity={0.35} />
+                        <Line key={point.bucket.bucketStart} x1={point.x} x2={point.x} y1={TOP} y2={TOP + PLOT_HEIGHT} stroke={colors.border} strokeWidth={1} opacity={0.35} />
                     ))}
                     {selected && <Line x1={selected.x} x2={selected.x} y1={TOP} y2={TOP + PLOT_HEIGHT} stroke={colors.reward} strokeWidth={1.5} />}
                     {curvePath !== '' && (
@@ -147,13 +147,13 @@ export function TrendChart({ buckets, period, metric, selectedStart, onSelect }:
                         </>
                     )}
                     {points.map(/** Draw a plotted point. */ (point) => (
-                        point.bucket.bucket_start === currentBucketStart
-                            ? <Circle key={point.bucket.bucket_start} cx={point.x} cy={point.y} r={4} fill={colors.surface} stroke={colors.reward} strokeWidth={2.5} />
-                            : <Circle key={point.bucket.bucket_start} cx={point.x} cy={point.y} r={4} fill={colors.reward} />
+                        point.bucket.bucketStart === currentBucketStart
+                            ? <Circle key={point.bucket.bucketStart} cx={point.x} cy={point.y} r={4} fill={colors.surface} stroke={colors.reward} strokeWidth={2.5} />
+                            : <Circle key={point.bucket.bucketStart} cx={point.x} cy={point.y} r={4} fill={colors.reward} />
                     ))}
                     {labeledPoints.map(/** Draw a label at an eligible bucket position. */ (point) => (
-                        <SvgText key={point.bucket.bucket_start} x={point.x} y={HEIGHT - 15} textAnchor="middle" fill={point.bucket.bucket_start === currentBucketStart ? colors.white : colors.text} fontFamily={fonts.regular} fontSize={12}>
-                            {formatTrendBucketLabel(point.bucket.bucket_start, period)}
+                        <SvgText key={point.bucket.bucketStart} x={point.x} y={HEIGHT - 15} textAnchor="middle" fill={point.bucket.bucketStart === currentBucketStart ? colors.white : colors.text} fontFamily={fonts.regular} fontSize={12}>
+                            {formatTrendBucketLabel(point.bucket.bucketStart, period)}
                         </SvgText>
                     ))}
                 </Svg>

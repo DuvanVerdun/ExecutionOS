@@ -1,0 +1,280 @@
+.review-screen {
+    box-sizing: border-box;
+    height: auto;
+    min-height: 100dvh;
+    padding: 0 24px;
+    grid-template-rows: minmax(56px, 1fr) auto minmax(56px, 1fr);
+    align-content: stretch;
+    justify-items: center;
+    gap: 0;
+}
+
+.review-screen > .wordmark {
+    align-self: center;
+    font-size: clamp(24px, 4vh, 36px);
+    line-height: 1.2;
+}
+
+.review-container {
+    box-sizing: border-box;
+    width: min(596px, 68dvh, calc(100vw - 48px));
+    min-height: 60dvh;
+    background-color: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: clamp(16px, 4vh, 36px);
+    padding: clamp(24px, 5vh, 48px);
+    border-radius: 24px;
+}
+
+.review-display-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+}
+
+/** The side columns keep the mission centered. A long mission takes their space, and wraps when only the pencil is left. */
+.review-mission {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) minmax(min-content, 1fr);
+    align-items: center;
+    width: 100%;
+    font-size: clamp(18px, calc(4vh - 8px), 30px);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-white);
+}
+
+/** A text box does not grow with its text. This one fills a cell that has the size of a hidden copy of the text. */
+.review-mission-field {
+    display: grid;
+    grid-column: 2;
+}
+
+.review-mission-field::after {
+    content: attr(data-mission) ' ';
+    visibility: hidden;
+}
+
+.review-mission-field::after,
+#review-mission-input {
+    box-sizing: border-box;
+    grid-area: 1 / 1;
+    padding: .15em .5em;
+    border: 1px solid transparent;
+    border-radius: .4em;
+    font: inherit;
+    text-align: center;
+    text-wrap: balance;
+    white-space-collapse: preserve;
+    overflow-wrap: anywhere;
+}
+
+#review-mission-input {
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    outline: none;
+    background: none;
+    color: inherit;
+    resize: none;
+    transition: border-color .1s ease-in;
+}
+
+.review-mission:has(:hover) #review-mission-input:enabled:not(:focus) {
+    border-color: var(--color-border);
+}
+
+#review-mission-input:focus {
+    border-color: var(--color-text);
+}
+
+.review-mission-pencil {
+    display: flex;
+    justify-self: start;
+    padding: .25em;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.review-mission-pencil svg {
+    width: .7em;
+    height: .7em;
+}
+
+#review-mission-input:disabled,
+.review-mission:has(:disabled) .review-mission-pencil {
+    cursor: not-allowed;
+}
+
+.review-mission:has(:disabled) .review-mission-pencil {
+    opacity: .5;
+}
+
+#review-target-time-display {
+    text-align: center;
+    width: 100%;
+    color: var(--color-text);
+    font-size: clamp(18px, 2.8vh, 26px);
+    line-height: 1.3;
+}
+
+.review-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.review-summary > div {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: clamp(24px, 4vh, 36px) clamp(12px, 2vh, 20px);
+    background-color: var(--color-surface-selected);
+    border-radius: 16px;
+}
+
+/** The label sits at the top of each tile, so both labels share a line, and the value is centered in the space below. */
+.review-progress-container,
+.review-time-container {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    align-items: center;
+    gap: 16px;
+}
+
+#review-progress-ring-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    --pct: 0%;
+    background: conic-gradient(var(--color-white) 0%, var(--color-white) var(--pct), var(--color-border) var(--pct), var(--color-border) 100%);
+    
+    transition: --pct 1s linear;
+}
+
+.review-progress-ring-mask {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    height: 80%;
+    border-radius: 50%;
+    background-color: var(--color-surface-selected);
+}
+
+#review-completion-percentage-display,
+#review-completion-status-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-white);
+}
+
+#review-completion-percentage-display {
+    font-size: clamp(14px, 1.8vh, 18px);
+    width: clamp(48px, 7vh, 64px);
+    aspect-ratio: 1;
+    z-index: 1;
+}
+
+#review-completion-status-display {
+    color: var(--color-text);
+    font-size: clamp(16px, 2.3vh, 22px);
+    line-height: 1.4;
+}
+
+.review-time-container {
+    width: 100%;
+    text-align: center;
+}
+
+.review-time-label {
+    font-size: clamp(16px, 2.3vh, 22px);
+    line-height: 1.4;
+}
+
+#review-actual-time-display {
+    width: 100%;
+    text-align: center;
+    color: var(--color-white);
+    font-size: clamp(36px, 6vh, 56px);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.review-button-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    width: 100%;
+}
+
+.review-button-container button {
+    padding: clamp(14px, 2vh, 20px) clamp(20px, 3.4vh, 32px);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: clamp(18px, 2.8vh, 26px);
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+#review-continue-btn {
+    border-width: 1px;
+}
+
+#review-continue-btn,
+#review-finish-btn {
+    transition: filter .15s ease, box-shadow .15s ease;
+}
+
+#review-finish-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+/** The button that moves the session forward is filled and glows: Continue until the goal is reached, then Finish. The other one is an outline. */
+#review-continue-btn.cta-button {
+    border-color: var(--color-cta);
+    background-color: var(--color-cta);
+    color: var(--color-white);
+}
+
+#review-finish-btn:not(.is-glowing) {
+    border: 1px solid var(--color-reward);
+    background-color: var(--color-surface);
+    color: var(--color-reward);
+}
+
+#review-continue-btn.cta-button:not(:disabled) {
+    box-shadow: 0 0 12px rgb(237 53 53 / 35%);
+}
+
+#review-continue-btn.cta-button:hover:not(:disabled) {
+    box-shadow: 0 0 24px rgb(237 53 53 / 55%);
+}
+
+#review-finish-btn.is-glowing:not(:disabled) {
+    box-shadow: 0 0 12px rgb(16 201 188 / 35%);
+}
+
+#review-finish-btn.is-glowing:hover:not(:disabled) {
+    box-shadow: 0 0 24px rgb(16 201 188 / 55%);
+}
+
+.review-button-container button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 4px;
+}

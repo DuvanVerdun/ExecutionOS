@@ -2,8 +2,8 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useT } from '@/i18n/i18n';
 import type { MissionValidationError } from '@/session/plan';
 import { colors, fonts } from '@/theme';
-import { Button } from './Button';
-import { TimeInput } from './TimeInput';
+import { Button } from '@/components/Button';
+import { TimeInput } from '@/session/TimeInput';
 
 interface MissionCardProps {
     mission: string;

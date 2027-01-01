@@ -1,4 +1,4 @@
-import { authStore } from '../auth/state';
+import { requireUserId } from '../auth/state';
 import { formatLocalDate } from '../lib/dates';
 import { loadSessionRecords } from '../session/records';
 import type { DashboardData, DashboardPeriod } from '../types/dashboard';
@@ -7,9 +7,7 @@ import { buildDashboardData, buildHistoryPage } from './stats';
 
 /** Return the sessions of the signed-in account. */
 function loadOwnRecords(): Promise<readonly SessionRecord[]> {
-    const { userId } = authStore.get();
-    if (userId === null) throw new Error('Nobody is signed in');
-    return loadSessionRecords(userId);
+    return loadSessionRecords(requireUserId());
 }
 
 /** Return the summary and trend data of the selected period. */

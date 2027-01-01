@@ -6,12 +6,12 @@ import { TrendChart } from './TrendChart';
 
 /** Make the bucket of a day. */
 function day(bucketStart: string, overrides: Partial<TrendBucket> = {}): TrendBucket {
-    return { bucket_start: bucketStart, total_time_seconds: 0, total_sessions: 0, average_completion_percentage: null, is_rest_day: false, ...overrides };
+    return { bucketStart: bucketStart, totalTimeSeconds: 0, totalSessions: 0, averageCompletionPercentage: null, isRestDay: false, ...overrides };
 }
 
 const WEEK = [
-    day('2026-11-09', { total_time_seconds: 3600, total_sessions: 2, average_completion_percentage: 80 }),
-    day('2026-11-10', { is_rest_day: true }),
+    day('2026-11-09', { totalTimeSeconds: 3600, totalSessions: 2, averageCompletionPercentage: 80 }),
+    day('2026-11-10', { isRestDay: true }),
     day('2026-11-11'),
     day('2026-11-12'),
     day('2026-11-13'),

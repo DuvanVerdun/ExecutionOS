@@ -5,7 +5,7 @@ const CARD_MARGIN_PX = 8;
 
 /**
  * Keep a card that hangs centered above a point inside the window. A point near an edge of a narrow window would push the card out of it, so the card slides back in.
- * The slide is written to `--tooltip-shift`, which only the mobile layout of `style.css` uses.
+ * The slide is written to `--tooltip-shift`, which only the mobile layout of the stylesheets uses.
  */
 export function useKeepInWindow(cardRef: RefObject<HTMLElement | null>): void {
     useLayoutEffect(() => {

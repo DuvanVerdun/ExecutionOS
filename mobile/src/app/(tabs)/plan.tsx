@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
-import { useBarSpace } from '@/components/bars';
-import { MissionCard } from '@/components/MissionCard';
-import { ScreenFrame } from '@/components/ScreenFrame';
+import { useBarSpace } from '@/header/bars';
+import { MissionCard } from '@/session/MissionCard';
+import { ScreenFrame } from '@/header/ScreenFrame';
 import { useStore } from '@/lib/store';
 import { startWork, validateMissionFields, type MissionValidationError } from '@/session/plan';
 import { planDraftStore } from '@/session/state';

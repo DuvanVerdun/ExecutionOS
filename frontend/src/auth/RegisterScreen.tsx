@@ -1,5 +1,4 @@
 import { useRef, useState, type SubmitEvent } from 'react';
-import { routeToInitialScreen } from '../app/startup';
 import { useT } from '../i18n/i18n';
 import { errorCode } from '../lib/errors';
 import { getPasswordError } from '../lib/validation';
@@ -16,7 +15,7 @@ type FieldName = 'email' | 'password';
 const NO_ERRORS: Record<FieldName, string> = { email: '', password: '' };
 
 /** Draw the Register screen. */
-export function RegisterScreen() {
+export function RegisterScreen({ onSignedIn }: { onSignedIn: (from: 'register') => Promise<void> }) {
     const t = useT();
     const { registerEmail, registerPassword } = useStore(authFormStore);
     const [fieldErrors, setFieldErrors] = useState(NO_ERRORS);
@@ -53,7 +52,7 @@ export function RegisterScreen() {
         setIsSubmitting(true);
         try {
             setAuthenticatedUser(await register(email, registerPassword));
-            await routeToInitialScreen('register');
+            await onSignedIn('register');
         } catch (error) {
             const code = errorCode(error);
             if (code === 'auth/email-already-in-use') setGeneralError(t('auth.register.alreadyInUse'));

@@ -3,11 +3,12 @@ import { router } from 'expo-router';
 import { authStore } from '@/auth/state';
 import { resetDashboardData } from '@/dashboard/dashboard';
 import { t } from '@/i18n/i18n';
-import { errorCode } from '@/lib/errors';
+import { errorCode, isRefusedWrite } from '@/lib/errors';
 import { waitForMinimumFeedback } from '@/lib/timing';
 import { showMessage } from '@/message';
 import { loadStreakCelebration, showStreakCelebration } from '@/streak/celebration';
 import { loadStreak } from '@/streak/streak';
+import type { SessionSubmission } from '@/types/session';
 import { postSession } from './api';
 import { getMissionError } from './plan';
 import { planDraftStore, reviewStore, sessionStore, updateActiveSession } from './state';
@@ -49,6 +50,58 @@ export function showFinishMessage(outcome: Exclude<FinishOutcome, 'failed'>): vo
     showMessage(outcome === 'saved' ? t('session.saved') : t('session.savedOffline'), { isSuccess: outcome === 'saved' });
 }
 
+/** Return the submission that is waiting to be saved, or make one from the reviewed session. */
+async function takeSubmission(): Promise<SessionSubmission> {
+    const { active, pendingSubmission } = sessionStore.get();
+    const submission = pendingSubmission ?? {
+        submissionId: randomUUID(),
+        date: new Date().toISOString(),
+        mission: active.currentMission,
+        targetTimeSeconds: active.targetTimeSeconds,
+        actualTimeSeconds: active.actualTimeSeconds
+    };
+    sessionStore.update({ pendingSubmission: submission });
+    await saveActiveSession(sessionStore.get().active);
+    return submission;
+}
+
+/** Remove a submission from the queue once the server has it. It stays queued if that fails, and saving it again is harmless. */
+async function removeSynced(userId: string, submissionId: string): Promise<void> {
+    try {
+        await sessionQueue.remove(userId, submissionId);
+    } catch (error) {
+        console.error('Could not remove synced session:', error);
+    }
+}
+
+/** Queue a submission and send it to the server. A submission that stays only here explains why under the buttons. */
+async function sendSubmission(userId: string, submission: SessionSubmission): Promise<FinishOutcome> {
+    let isQueued = false;
+    try {
+        await sessionQueue.add(userId, submission);
+        isQueued = true;
+    } catch (error) {
+        console.error('Could not queue session:', error);
+    }
+    try {
+        await postSession(submission, userId);
+    } catch (error) {
+        console.error('Save error:', error);
+        if (isRefusedWrite(errorCode(error))) {
+            if (isQueued) await sessionQueue.remove(userId, submission.submissionId);
+            sessionStore.update({ pendingSubmission: null });
+            await saveActiveSession(sessionStore.get().active);
+            reviewStore.update({ saveMessage: t('review.rejected') });
+            return 'failed';
+        }
+        if (isQueued) return 'queued';
+        reviewStore.update({ saveMessage: t('review.notSaved') });
+        return 'failed';
+    }
+    if (isQueued) await removeSynced(userId, submission.submissionId);
+    return 'saved';
+}
+
 /**
  * Save or queue the exact submission, and report what happened. A failed one leaves the work where it was.
  * When the session was the first of the day, the streak celebration is set for the streak screen.
@@ -66,53 +119,11 @@ export async function handleFinishWork(): Promise<FinishOutcome> {
         finishLabel: sessionStore.get().pendingSubmission ? 'Retrying…' : 'Saving…',
         saveMessage: ''
     });
-    const active = sessionStore.get().active;
-    const submission = sessionStore.get().pendingSubmission ?? {
-        submissionId: randomUUID(),
-        date: new Date().toISOString(),
-        mission: active.currentMission,
-        targetTimeSeconds: active.targetTimeSeconds,
-        actualTimeSeconds: active.actualTimeSeconds
-    };
-    sessionStore.update({ pendingSubmission: submission });
     let outcome: FinishOutcome = 'failed';
     try {
-        await saveActiveSession(sessionStore.get().active);
-        let queued = false;
-        try {
-            await sessionQueue.add(userId, submission);
-            queued = true;
-        } catch (error) {
-            console.error('Could not queue session:', error);
-        }
-        let saved = false;
-        try {
-            await postSession(submission, userId);
-            saved = true;
-        } catch (error) {
-            console.error('Save error:', error);
-            const code = errorCode(error);
-            const rejected = code === 'permission-denied' || code === 'invalid-argument';
-            if (rejected) {
-                if (queued) await sessionQueue.remove(userId, submission.submissionId);
-                sessionStore.update({ pendingSubmission: null });
-                await saveActiveSession(sessionStore.get().active);
-                reviewStore.update({ saveMessage: t('review.rejected') });
-                return 'failed';
-            }
-            if (!queued) {
-                reviewStore.update({ saveMessage: t('review.notSaved') });
-                return 'failed';
-            }
-        }
-        if (saved && queued) {
-            try {
-                await sessionQueue.remove(userId, submission.submissionId);
-            } catch (error) {
-                console.error('Could not remove synced session:', error);
-            }
-        }
-        const celebration = saved ? await loadStreakCelebration() : null;
+        const sent = await sendSubmission(userId, await takeSubmission());
+        if (sent === 'failed') return 'failed';
+        const celebration = sent === 'saved' ? await loadStreakCelebration() : null;
         await waitForMinimumFeedback(feedbackStartedAt);
         await resetApp();
         resetDashboardData();
@@ -123,7 +134,7 @@ export async function handleFinishWork(): Promise<FinishOutcome> {
                 showFinishMessage('saved');
             });
         }
-        outcome = saved ? 'saved' : 'queued';
+        outcome = sent;
     } catch (error) {
         console.error('Could not finish session:', error);
         reviewStore.update({ saveMessage: t('session.finishFailed') });

@@ -1,9 +1,9 @@
 import { BlurTargetView } from 'expo-blur';
 import { useRef, type ReactNode } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
-import { AppHeader } from '@/components/AppHeader';
+import { AppHeader } from '@/header/AppHeader';
 import { BlurTargetContext } from '@/components/BlurBackground';
-import { NavigationBar, type TabName } from '@/components/NavigationBar';
+import { NavigationBar, type TabName } from '@/header/NavigationBar';
 import { colors } from '@/theme';
 
 interface ScreenFrameProps {
