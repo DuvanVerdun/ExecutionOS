@@ -68,12 +68,12 @@ export default function RegisterScreen() {
             )}
         >
             <AuthField
-                raisedLabel="inside" label={t('auth.register.emailLabel')} value={email} error={fieldErrors.email} autoComplete="email"
+                isLabelPlaceholder label={t('auth.register.emailLabel')} value={email} error={fieldErrors.email} autoComplete="email"
                 keyboardType="email-address" returnKeyType="next" onSubmitEditing={() => { passwordRef.current?.focus(); }}
                 onChangeText={(value) => { setEmail(value); clearErrorsOf('email'); }}
             />
             <AuthField
-                inputRef={passwordRef} isPassword raisedLabel="inside" label={t('auth.passwordLabel')} value={password} error=""
+                inputRef={passwordRef} isPassword isLabelPlaceholder label={t('auth.passwordLabel')} value={password} error=""
                 isInvalid={fieldErrors.password !== ''} autoComplete="new-password" returnKeyType="go"
                 onSubmitEditing={() => { void handleRegister(); }}
                 onChangeText={(value) => { setPassword(value); clearErrorsOf('password'); }}

@@ -94,8 +94,8 @@ export function DayCard<S extends { id: string; date: Date }>({ group, renderSes
                 <Text style={styles.date}>{formatSessionDateLabel(firstSession)}</Text>
                 {hasSummary && group.summary !== undefined && <DailySummaryLine summary={group.summary} />}
             </View>
-            {group.sessions.map(/** Draw a session and the line above it. */ (session) => (
-                <View key={session.id}>
+            {group.sessions.map(/** Draw a session and the line above it. */ (session, index) => (
+                <View key={session.id} style={index < group.sessions.length - 1 && styles.beforeDivider}>
                     <View style={styles.divider} />
                     {renderSession(session)}
                 </View>
@@ -132,6 +132,9 @@ const styles = StyleSheet.create({
     divider: {
         height: 1,
         backgroundColor: colors.border
+    },
+    beforeDivider: {
+        paddingBottom: 14
     },
     row: {
         flexDirection: 'row',

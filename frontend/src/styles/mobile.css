@@ -215,7 +215,7 @@
         grid-column: 2;
         margin: 0;
         font-size: 30px;
-        text-align: left;
+        text-align: right;
     }
 
     .has-flame-beside .auth-form-column {

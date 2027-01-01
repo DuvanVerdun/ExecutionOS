@@ -121,9 +121,10 @@ const styles = StyleSheet.create({
         lineHeight: 39
     },
     titleBeside: {
-        flexShrink: 1,
+        flex: 1,
         fontSize: 30,
-        lineHeight: 36
+        lineHeight: 36,
+        textAlign: 'right'
     },
     form: {
         gap: 12

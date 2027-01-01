@@ -5,6 +5,11 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — The field names of Login and Register are normal placeholders
+
+They leave when there is text. They do not move to the top border, because the background of the field is not the
+background of the screen, and the name would look weird there. Screen readers still hear the name.
+
 ## 2027-01-01 — Sessions take turns between two Review designs
 
 Both the ring and the sheet over the timer were liked, so both stay. They change with each session instead of with the

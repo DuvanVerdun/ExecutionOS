@@ -16,8 +16,8 @@ interface AuthFieldProps {
     isPassword?: boolean;
     /** True when the value is wrong and something else on the screen says why. */
     isInvalid?: boolean;
-    /** Where the label goes when the field has focus or text: on its border, or to the top inside a taller field. */
-    raisedLabel?: 'border' | 'inside';
+    /** True when the label is a normal placeholder, which leaves when the field has text. Otherwise it moves to the border. */
+    isLabelPlaceholder?: boolean;
     maxLength?: number;
     keyboardType?: KeyboardTypeOptions;
     returnKeyType?: ReturnKeyTypeOptions;
@@ -25,16 +25,15 @@ interface AuthFieldProps {
     inputRef?: RefObject<TextInputInstance | null>;
 }
 
-/** Draw a form field. Its label sits inside the field, and moves up when the field has focus or text. A label that is too long for the field gets smaller, and never goes under the eye of a password. */
+/** Draw a form field. Its label sits inside the field. It is a normal placeholder, or it moves up to the border when the field has focus or text. A label that moves and is too long for the field gets smaller, and never goes under the eye of a password. */
 export function AuthField({
-    label, value, onChangeText, error, autoComplete, hint, isPassword = false, isInvalid = error !== '', raisedLabel = 'border', maxLength, keyboardType,
+    label, value, onChangeText, error, autoComplete, hint, isPassword = false, isInvalid = error !== '', isLabelPlaceholder = false, maxLength, keyboardType,
     returnKeyType, onSubmitEditing, inputRef
 }: AuthFieldProps) {
     const t = useT();
     const [isFocused, setIsFocused] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
     const isLabelRaised = isFocused || value !== '';
-    const isTall = raisedLabel === 'inside';
 
     return (
         <View style={styles.field}>
@@ -47,30 +46,33 @@ export function AuthField({
                     autoCorrect={false}
                     keyboardType={keyboardType}
                     maxLength={maxLength}
+                    placeholder={isLabelPlaceholder ? label : undefined}
+                    placeholderTextColor={colors.text}
                     returnKeyType={returnKeyType}
                     secureTextEntry={isPassword && !isVisible}
-                    style={[styles.input, isTall && styles.inputTall, isPassword && styles.passwordInput]}
+                    style={[styles.input, isLabelPlaceholder && styles.inputTall, isPassword && styles.passwordInput]}
                     value={value}
                     onBlur={() => { setIsFocused(false); }}
                     onChangeText={onChangeText}
                     onFocus={() => { setIsFocused(true); }}
                     onSubmitEditing={onSubmitEditing}
                 />
-                <Text
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.7}
-                    numberOfLines={1}
-                    pointerEvents="none"
-                    style={[
-                        styles.label,
-                        isLabelRaised ? styles.labelRaised : styles.labelResting,
-                        isTall && (isLabelRaised ? styles.labelRaisedInside : styles.labelRestingTall),
-                        isPassword && !isLabelRaised && styles.labelBesideEye,
-                        isInvalid && isFocused && !isTall && styles.labelInvalid
-                    ]}
-                >
-                    {label}
-                </Text>
+                {!isLabelPlaceholder && (
+                    <Text
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.7}
+                        numberOfLines={1}
+                        pointerEvents="none"
+                        style={[
+                            styles.label,
+                            isLabelRaised ? styles.labelRaised : styles.labelResting,
+                            isPassword && !isLabelRaised && styles.labelBesideEye,
+                            isInvalid && isFocused && styles.labelInvalid
+                        ]}
+                    >
+                        {label}
+                    </Text>
+                )}
                 {isPassword && (
                     <Pressable
                         accessibilityLabel={isVisible ? t('auth.hidePassword') : t('auth.showPassword')}
@@ -114,8 +116,7 @@ const styles = StyleSheet.create({
     },
     inputTall: {
         height: 58,
-        paddingTop: 22,
-        paddingBottom: 4,
+        paddingVertical: 0,
         paddingHorizontal: 20,
         color: colors.white,
         fontSize: 18
@@ -141,16 +142,6 @@ const styles = StyleSheet.create({
         top: -11,
         backgroundColor: colors.surface,
         fontSize: 14
-    },
-    labelRestingTall: {
-        left: 16,
-        fontSize: 18
-    },
-    labelRaisedInside: {
-        top: 6,
-        left: 16,
-        backgroundColor: 'transparent',
-        fontSize: 13
     },
     labelInvalid: {
         color: colors.cta

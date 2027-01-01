@@ -2,6 +2,12 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.13.1 — Auth and Session Card Fixes (Jan 1, 2027)
+
+- When the flame is beside the title on Login and Register, the title is aligned to the right.
+- The field names of Login and Register are normal placeholders. They leave when there is text, and no longer move up.
+- In the Android app, the sessions of a day have the same space above and below.
+
 ## v0.13.0 — Review Moves Out of Focus (Jan 1, 2027)
 
 - Review has two new designs, and sessions take turns between them. In one, the ring of Focus shrinks and keeps the time
