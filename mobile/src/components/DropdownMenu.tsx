@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, type HostInstance } from 'react-native';
 import { AnimatedPanel } from '@/components/AnimatedPanel';
 import { BlurBackground } from '@/components/BlurBackground';
@@ -9,6 +9,9 @@ import { colors, fonts } from '@/theme';
 /** The space between the button and its menu, and where the menu comes from: toward the top right. */
 const MENU_GAP = 8;
 const MENU_FROM = { x: 10, y: -10 };
+
+/** The view that fills the phone from its top, under the status bar. `ScreenFrame` gives it, and a menu measures its button from there. */
+export const MenuFrameContext = createContext<RefObject<HostInstance | null>>({ current: null });
 
 /** Where the menu hangs: under the button, and lined up with its right side. */
 interface MenuPosition {
@@ -31,14 +34,20 @@ interface DropdownMenuProps {
 export function DropdownMenu({ label, icon, text, children }: DropdownMenuProps) {
     const t = useT();
     const { width: windowWidth } = useWindowDimensions();
+    const frameRef = useContext(MenuFrameContext);
     const buttonRef = useRef<HostInstance>(null);
     const [position, setPosition] = useState<MenuPosition | null>(null);
     const { shown: shownPosition, isLeaving } = useLeaving(position);
 
-    /** Open the menu under the button. The app draws behind the status bar, so the measure and the window of the menu both start at the top of the phone. */
+    /**
+     * Open the menu under the button. The window of the menu starts at the top of the phone, but a measure can start there or under the
+     * status bar: the installed app and Expo Go differ. The distance from the frame to the button is the same in both.
+     */
     function openMenu(): void {
-        buttonRef.current?.measureInWindow((x, y, width, height) => {
-            setPosition({ top: y + height + MENU_GAP, right: windowWidth - (x + width) });
+        frameRef.current?.measureInWindow((_frameX, frameY) => {
+            buttonRef.current?.measureInWindow((x, y, width, height) => {
+                setPosition({ top: y - frameY + height + MENU_GAP, right: windowWidth - (x + width) });
+            });
         });
     }
 
