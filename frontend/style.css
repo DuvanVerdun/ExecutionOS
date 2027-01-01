@@ -635,7 +635,9 @@ button {
     --header-gap: clamp(24px, 4.166667vw, 96px);
     --header-avatar-size: clamp(28px, 2.5vw, 64px);
     --header-height: clamp(48px, 4.166667vw, 96px);
-    --header-panel-gap: clamp(10px, 0.833333vw, 20px);
+    --header-streak-size: clamp(14px, 1.25vw, 30px);
+    /* The menus hang as far under the header as the streak button ends above its bottom. The button is 1.95 times its font size high. */
+    --header-panel-gap: calc((var(--header-height) - 1.95 * var(--header-streak-size)) / 2 + 1px);
     top: var(--header-offset);
     height: var(--header-height);
     padding: 0 var(--header-padding);
@@ -785,7 +787,8 @@ button {
     background: none;
     color: var(--color-white);
     font-family: inherit;
-    font-size: clamp(14px, 1.25vw, 30px);
+    font-size: var(--header-streak-size);
+    line-height: 1.25;
     font-weight: bold;
     white-space: nowrap;
     cursor: pointer;
@@ -819,13 +822,13 @@ button {
 .dashboard-filter-menu,
 .settings-menu {
     transform-origin: 100% 0;
-    animation: header-panel-in .3s cubic-bezier(.2, .8, .2, 1) both;
+    animation: header-panel-in .15s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 @keyframes header-panel-in {
     from {
         opacity: 0;
-        transform: translateY(-10px) scale(0.9);
+        transform: translate(10px, -10px) scale(0.9);
     }
     to {
         opacity: 1;
@@ -3195,7 +3198,7 @@ body[data-screen="room"] .floating-message {
         --header-height: 56px;
         --header-padding: var(--mobile-header-inset);
         --header-gap: 16px;
-        --header-panel-gap: 8px;
+        --header-streak-size: 18px;
         border-width: 0 0 1px;
         border-radius: 0;
         box-shadow: none;
@@ -3217,7 +3220,6 @@ body[data-screen="room"] .floating-message {
 
     .streak-btn {
         margin: 0;
-        font-size: 18px;
     }
 
     .streak-popup {
@@ -3241,10 +3243,16 @@ body[data-screen="room"] .floating-message {
         padding: 5px;
         border: 1px solid var(--color-border);
         border-radius: 999px;
-        background-color: rgb(20 20 20 / 85%);
-        -webkit-backdrop-filter: blur(16px);
-        backdrop-filter: blur(16px);
         clip-path: inset(0 round 999px);
+    }
+
+    .plan-header::before,
+    .dashboard-header::before,
+    .header-nav,
+    .dashboard-back-to-stats {
+        background-color: rgb(20 20 20 / 30%);
+        -webkit-backdrop-filter: blur(5px);
+        backdrop-filter: blur(5px);
     }
 
     .header-nav-btn {
@@ -3368,6 +3376,10 @@ body[data-screen="room"] .floating-message {
         flex: 1;
         height: auto;
         padding-top: 16px;
+    }
+
+    .plan-time-container h3 {
+        text-align: center;
     }
 
     .plan-input-section {
@@ -3601,5 +3613,36 @@ body[data-screen="room"] .floating-message {
 
     .modal-actions {
         flex-wrap: wrap;
+    }
+
+    /* The password window keeps the same space between its parts: the places for errors take none while empty. */
+    #password-form {
+        padding: 24px;
+        gap: 16px;
+    }
+
+    #password-form .modal-title {
+        font-size: 22px;
+    }
+
+    #password-form .auth-field {
+        gap: 0;
+    }
+
+    #password-form .auth-field-message {
+        min-height: 0;
+    }
+
+    #password-form .auth-password-guidance,
+    #password-form .form-error-message:not(:empty) {
+        margin-top: 6px;
+    }
+
+    #password-form .modal-field-error {
+        min-height: 0;
+    }
+
+    #password-form .modal-field-error:empty {
+        margin-top: -16px;
     }
 }

@@ -7,11 +7,11 @@ import { Screen } from '../shared/Screen';
 import { LanguageIcon } from './LanguageIcon';
 import { PasswordModal } from './PasswordModal';
 
-/** The languages to choose from, each written as its short code. */
+/** The languages to choose from, each written in its own language. */
 const LANGUAGE_OPTIONS = [
-    { language: 'es', code: 'ES' },
-    { language: 'en', code: 'EN' }
-] as const satisfies readonly { language: Language; code: string }[];
+    { language: 'es', name: 'Español' },
+    { language: 'en', name: 'English' }
+] as const satisfies readonly { language: Language; name: string }[];
 
 /** Draw the Settings screen of the mobile layout: the language, the password and the logout. */
 export function SettingsScreen() {
@@ -38,7 +38,7 @@ export function SettingsScreen() {
                                 aria-pressed={option.language === current}
                                 onClick={() => { setLanguage(option.language); }}
                             >
-                                {option.code}
+                                {option.name}
                             </button>
                         ))}
                     </div>

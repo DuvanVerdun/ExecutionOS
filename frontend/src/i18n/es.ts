@@ -185,7 +185,7 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'settings.passwordText': 'Al cambiarla, se cerrarán tus otras sesiones.',
     'settings.currentPassword': 'Contraseña actual',
     'settings.newPassword': 'Nueva contraseña',
-    'settings.confirmPassword': 'Confirmar nueva contraseña',
+    'settings.confirmPassword': 'Confirmar contraseña',
     'settings.currentPasswordRequired': 'Escribe tu contraseña actual.',
     'settings.passwordWrong': 'La contraseña actual no es correcta.',
     'settings.passwordMismatch': 'Las contraseñas no coinciden.',

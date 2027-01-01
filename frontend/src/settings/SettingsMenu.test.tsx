@@ -24,7 +24,7 @@ async function changePassword(current: string, next: string, confirmation: strin
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
     if (current) await userEvent.type(screen.getByLabelText('Current password'), current);
     await userEvent.type(screen.getByLabelText('New password'), next);
-    await userEvent.type(screen.getByLabelText('Confirm new password'), confirmation);
+    await userEvent.type(screen.getByLabelText('Confirm password'), confirmation);
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
 }
 

@@ -25,9 +25,9 @@ describe('the settings screen', () => {
 
     it('changes the language', async () => {
         render(<SettingsScreen />);
-        await userEvent.click(screen.getByRole('button', { name: 'ES' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Español' }));
         expect(languageStore.get().language).toBe('es');
-        expect(screen.getByRole('button', { name: 'ES' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Español' })).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('opens the password modal', async () => {
