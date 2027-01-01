@@ -159,12 +159,12 @@ These boundaries may change if real user evidence creates a reason to change the
 ## Platform
 
 The web app works on desktop and on phones. Design canvas: 1440×1024, for Figma prototypes. Up to 950 px wide it has a
-phone layout, with the navigation at the bottom. See `docs/architecture.md`.
+phone layout, with a floating navigation bar at the bottom: Plan, Dashboard and Settings. See `docs/architecture.md`.
 
 The Android app has everything the web app has. It uses the same account, and it is installed from an
 APK file, not from a store. There is no iPhone app.
 
-Languages: Spanish (the default) and English, chosen in the settings menu or on Login and Register.
+Languages: Spanish (the default) and English, chosen in Settings or on Login and Register.
 
 ## Glossary
 
@@ -180,7 +180,8 @@ Languages: Spanish (the default) and English, chosen in the settings menu or on 
 
 - Signed out, the app opens Login, with a link to Register. Both ask for email and password only.
 - A password has 12 or more characters with upper and lower case, a number, and a symbol.
-- The settings icon in the header opens a menu: language, change password, and logout.
+- Settings has the language, change password, and logout. On desktop it is a menu that the gear in the header opens. On
+  phones and in the Android app it is a screen, opened from the bottom navigation.
 - Changing the password asks for the current one, and signs you out of your other devices within an hour.
 
 ## Android App
@@ -201,8 +202,9 @@ Languages: Spanish (the default) and English, chosen in the settings menu or on 
 ## Editing and Navigation
 
 - The mission of a saved session can be edited from the Dashboard. Times never change.
-- One header on Plan and Dashboard holds the navigation, the streak, and the settings.
-- A reload returns to the last Plan or Dashboard screen, until the tab closes.
+- On desktop, one header on Plan and Dashboard holds the navigation, the streak, and the settings. On phones, the header
+  holds the streak, and the navigation is at the bottom.
+- A reload returns to the last Plan, Dashboard or Settings screen, until the tab closes.
 - Confirmations use one modal, not the browser's popup. Forms (edit mission, change password) open as centered modals, and clicking outside closes them.
 - The tab icon is a ring: whole teal when no session runs, and the progress of the session while one does, with a pause mark when it is paused.
 
