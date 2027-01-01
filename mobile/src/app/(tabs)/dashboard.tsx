@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { BarBlur } from '@/components/BarBlur';
+import { BlurBackground } from '@/components/BlurBackground';
 import { useBarSpace } from '@/components/bars';
 import { Button } from '@/components/Button';
 import { ArrowUpIcon } from '@/components/icons';
@@ -100,7 +100,7 @@ export default function DashboardScreen() {
                     style={[styles.backToStats, { bottom: space.bottom + 16 }]}
                     onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); }}
                 >
-                    <BarBlur />
+                    <BlurBackground />
                     <ArrowUpIcon color={colors.text} />
                 </Pressable>
             )}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BarBlur } from '@/components/BarBlur';
+import { BlurBackground } from '@/components/BlurBackground';
 import { HEADER_HEIGHT } from '@/components/bars';
 import { useT } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
@@ -24,7 +24,7 @@ export function AppHeader() {
 
     return (
         <View style={[styles.header, { height: insets.top + HEADER_HEIGHT, paddingTop: insets.top }]}>
-            <BarBlur />
+            <BlurBackground />
             <Text style={styles.wordmark}>ExecutionOS</Text>
             <Pressable accessibilityLabel={t('header.openStreak')} accessibilityRole="button" style={styles.streakButton} onPress={openCalendar}>
                 <Text style={styles.streak}>{`🔥 ${currentStreak ?? '—'}`}</Text>

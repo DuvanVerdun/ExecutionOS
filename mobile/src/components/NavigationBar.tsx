@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BarBlur } from '@/components/BarBlur';
+import { BlurBackground } from '@/components/BlurBackground';
 import { NAVIGATION_HEIGHT, NAVIGATION_OFFSET } from '@/components/bars';
 import { DashboardIcon, PlanIcon, SettingsIcon } from '@/components/icons';
 import { useT, type PlainTranslationKey } from '@/i18n/i18n';
@@ -36,7 +36,7 @@ export function NavigationBar({ current }: NavigationBarProps) {
 
     return (
         <View accessibilityRole="tablist" style={[styles.bar, { width, left: (windowWidth - width) / 2, bottom: insets.bottom + NAVIGATION_OFFSET }]}>
-            <BarBlur />
+            <BlurBackground />
             {DESTINATIONS.map(/** Draw the button of one screen. */ ({ name, href, title, Icon }) => {
                 const isCurrent = name === current;
                 return (

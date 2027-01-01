@@ -2,7 +2,7 @@ import { BlurTargetView } from 'expo-blur';
 import { useRef, type ReactNode } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
 import { AppHeader } from '@/components/AppHeader';
-import { BlurTargetContext } from '@/components/BarBlur';
+import { BlurTargetContext } from '@/components/BlurBackground';
 import { NavigationBar, type TabName } from '@/components/NavigationBar';
 import { colors } from '@/theme';
 
@@ -22,14 +22,14 @@ export function ScreenFrame({ tab, children, overlay }: ScreenFrameProps) {
     const contentRef = useRef<HostInstance | null>(null);
 
     return (
-        <View style={styles.fill}>
-            <BlurTargetView ref={contentRef} style={styles.fill}>{children}</BlurTargetView>
-            <BlurTargetContext value={contentRef}>
+        <BlurTargetContext value={contentRef}>
+            <View style={styles.fill}>
+                <BlurTargetView ref={contentRef} style={styles.fill}>{children}</BlurTargetView>
                 <AppHeader />
                 <NavigationBar current={tab} />
                 {overlay}
-            </BlurTargetContext>
-        </View>
+            </View>
+        </BlurTargetContext>
     );
 }
 

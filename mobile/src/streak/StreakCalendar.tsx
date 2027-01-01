@@ -1,10 +1,13 @@
+import { BlurTargetView } from 'expo-blur';
 import { useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
+import { AnimatedPanel } from '@/components/AnimatedPanel';
+import { BlurBackground, BlurTargetContext } from '@/components/BlurBackground';
 import { Button } from '@/components/Button';
-import { MenuEntrance } from '@/components/MenuEntrance';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { Pulse } from '@/components/Pulse';
+import { useLeaving } from '@/hooks/useLeaving';
 import { useT, type TranslationKey } from '@/i18n/i18n';
 import { at } from '@/lib/arrays';
 import { formatLocalDate, formatMonthAndYear, formatShortDate, parseLocalDate } from '@/lib/dates';
@@ -38,6 +41,10 @@ interface SelectedDay {
     y: number;
 }
 
+/** Where the calendar and the summary of a day come from: the top right, and below. */
+const CALENDAR_FROM = { x: 10, y: -10 };
+const SUMMARY_FROM = { x: 0, y: 10 };
+
 /** The width and height of the circle of a day. */
 const DAY_SIZE = 40;
 
@@ -45,7 +52,7 @@ const DAY_SIZE = 40;
  * Draw what the summary of a day says: its date, and what it holds. It hangs above the day, like the one of the web.
  * It is centered on the day, but its sides never go past the circles of the first and last columns of the grid.
  */
-function DaySummary({ selected, gridWidth, gridHeight }: { selected: SelectedDay; gridWidth: number; gridHeight: number }) {
+function DaySummary({ selected, isLeaving, gridWidth, gridHeight }: { selected: SelectedDay; isLeaving: boolean; gridWidth: number; gridHeight: number }) {
     const { day, x, y } = selected;
     const t = useT();
     const [width, setWidth] = useState(0);
@@ -66,15 +73,18 @@ function DaySummary({ selected, gridWidth, gridHeight }: { selected: SelectedDay
     return (
         <View
             pointerEvents="none"
-            style={[styles.summary, {
+            style={[styles.summaryPlace, {
                 left: width === 0 ? 0 : Math.min(Math.max(x - width / 2, edge), gridWidth - edge - width),
                 bottom: gridHeight - y + 6,
                 opacity: width === 0 ? 0 : 1
             }]}
             onLayout={(event) => { setWidth(event.nativeEvent.layout.width); }}
         >
-            <Text style={styles.summaryDate}>{formatShortDate(parseLocalDate(day.date))}</Text>
-            <Text style={styles.summaryDetail}>{detail}</Text>
+            <AnimatedPanel from={SUMMARY_FROM} isLeaving={isLeaving} origin="bottom" style={styles.summary}>
+                <BlurBackground />
+                <Text style={styles.summaryDate}>{formatShortDate(parseLocalDate(day.date))}</Text>
+                <Text style={styles.summaryDetail}>{detail}</Text>
+            </AnimatedPanel>
         </View>
     );
 }
@@ -85,6 +95,8 @@ function CalendarBody() {
     const { view, calendar, restDaysRemaining, totalWorkedDays } = useStore(streakStore);
     const [selected, setSelected] = useState<SelectedDay | null>(null);
     const [gridSize, setGridSize] = useState({ width: 0, height: 0 });
+    const { shown: shownDay, isLeaving } = useLeaving(selected);
+    const daysRef = useRef<HostInstance | null>(null);
     const dayLayouts = useRef(new Map<string, { x: number; y: number; width: number }>());
     const isLoading = view === 'loading';
 
@@ -115,37 +127,42 @@ function CalendarBody() {
         <>
             <View
                 accessibilityLabel={isLoading ? t('streak.loading') : undefined}
-                style={styles.grid}
                 onLayout={(event) => { setGridSize(event.nativeEvent.layout); }}
             >
-                {WEEKDAYS.map(/** Draw a weekday heading. */ (weekday) => (
-                    <View key={weekday} style={styles.cell}>
-                        <Text style={styles.weekday}>{t(weekday)}</Text>
-                    </View>
-                ))}
-                {Array.from({ length: emptyCellsBeforeFirstDay }, /** Draw an empty cell before the first day. */ (_, index) => <View key={`empty-${index}`} style={styles.cell} />)}
-                {calendar.days.map(/** Draw a day with its work, rest, today, or neutral state, dimmed when it has not come yet. */ (day) => {
-                    const visualState = getVisualState(day);
-                    return (
-                        <View
-                            key={day.date}
-                            style={styles.cell}
-                            onLayout={(event) => { dayLayouts.current.set(day.date, event.nativeEvent.layout); }}
-                        >
-                            {isLoading ? <Pulse style={[styles.day, styles.dayLoading]} /> : (
-                                <Pressable
-                                    style={({ pressed }) => [styles.day, dayStyles[visualState], (pressed || selected?.day.date === day.date) && highlightedDayStyles[visualState], day.date > today && styles.dayFuture]}
-                                    onPress={() => { toggleSummary(day); }}
-                                >
-                                    <Text style={[styles.dayNumber, visualState === 'work' && styles.dayNumberWork]}>
-                                        {parseLocalDate(day.date).getDate()}
-                                    </Text>
-                                </Pressable>
-                            )}
+                <BlurTargetView ref={daysRef} style={styles.grid}>
+                    {WEEKDAYS.map(/** Draw a weekday heading. */ (weekday) => (
+                        <View key={weekday} style={styles.cell}>
+                            <Text style={styles.weekday}>{t(weekday)}</Text>
                         </View>
-                    );
-                })}
-                {selected !== null && !isLoading && <DaySummary key={selected.day.date} selected={selected} gridWidth={gridSize.width} gridHeight={gridSize.height} />}
+                    ))}
+                    {Array.from({ length: emptyCellsBeforeFirstDay }, /** Draw an empty cell before the first day. */ (_, index) => <View key={`empty-${index}`} style={styles.cell} />)}
+                    {calendar.days.map(/** Draw a day with its work, rest, today, or neutral state, dimmed when it has not come yet. */ (day) => {
+                        const visualState = getVisualState(day);
+                        return (
+                            <View
+                                key={day.date}
+                                style={styles.cell}
+                                onLayout={(event) => { dayLayouts.current.set(day.date, event.nativeEvent.layout); }}
+                            >
+                                {isLoading ? <Pulse style={[styles.day, styles.dayLoading]} /> : (
+                                    <Pressable
+                                        style={({ pressed }) => [styles.day, dayStyles[visualState], (pressed || selected?.day.date === day.date) && highlightedDayStyles[visualState], day.date > today && styles.dayFuture]}
+                                        onPress={() => { toggleSummary(day); }}
+                                    >
+                                        <Text style={[styles.dayNumber, visualState === 'work' && styles.dayNumberWork]}>
+                                            {parseLocalDate(day.date).getDate()}
+                                        </Text>
+                                    </Pressable>
+                                )}
+                            </View>
+                        );
+                    })}
+                </BlurTargetView>
+                {shownDay !== null && !isLoading && (
+                    <BlurTargetContext value={daysRef}>
+                        <DaySummary key={shownDay.day.date} gridHeight={gridSize.height} gridWidth={gridSize.width} isLeaving={isLeaving} selected={shownDay} />
+                    </BlurTargetContext>
+                )}
             </View>
             {isLoading ? <Pulse style={styles.loadingFooter} /> : (
                 <>
@@ -176,13 +193,15 @@ function CalendarBody() {
 export function StreakCalendar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     const t = useT();
     const { calendar } = useStore(streakStore);
+    const { shown: shownCalendar, isLeaving } = useLeaving(isOpen ? true : null);
     const title = calendar.month === '' ? '' : formatMonthAndYear(parseLocalDate(`${calendar.month}-01`));
 
     return (
-        <Modal animationType="none" transparent visible={isOpen} onRequestClose={onClose}>
+        <Modal animationType="none" transparent visible={shownCalendar !== null} onRequestClose={onClose}>
             <SafeAreaView style={styles.overlay}>
                 <Pressable accessibilityLabel={t('header.openStreak')} style={StyleSheet.absoluteFill} onPress={onClose} />
-                <MenuEntrance style={styles.card}>
+                <AnimatedPanel from={CALENDAR_FROM} isLeaving={isLeaving} origin="top right" style={styles.card}>
+                    <BlurBackground />
                     <View style={styles.monthRow}>
                         <Pressable accessibilityLabel={t('streak.previousMonth')} accessibilityRole="button" hitSlop={8} onPress={() => { shiftStreakMonth(-1); }}>
                             <ChevronLeftIcon color={colors.white} />
@@ -193,7 +212,7 @@ export function StreakCalendar({ isOpen, onClose }: { isOpen: boolean; onClose: 
                         </Pressable>
                     </View>
                     <CalendarBody key={calendar.month} />
-                </MenuEntrance>
+                </AnimatedPanel>
             </SafeAreaView>
         </Modal>
     );
@@ -227,7 +246,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: colors.border,
         borderRadius: 24,
-        backgroundColor: colors.surface
+        overflow: 'hidden'
     },
     monthRow: {
         flexDirection: 'row',
@@ -274,14 +293,16 @@ const styles = StyleSheet.create({
     dayNumberWork: {
         color: colors.page
     },
+    summaryPlace: {
+        position: 'absolute'
+    },
     summary: {
-        position: 'absolute',
         alignItems: 'center',
         padding: 12,
         borderWidth: 1,
         borderColor: colors.border,
         borderRadius: 16,
-        backgroundColor: colors.surfaceSelected
+        overflow: 'hidden'
     },
     summaryDate: {
         color: colors.white,
