@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurBackground } from '@/components/BlurBackground';
 import { NAVIGATION_HEIGHT, NAVIGATION_OFFSET } from '@/header/bars';
 import { DashboardIcon, PlanIcon, SettingsIcon } from '@/components/icons';
+import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { colors } from '@/theme';
 
@@ -26,13 +27,16 @@ interface NavigationBarProps {
     current: TabName;
 }
 
-/** Draw the pill that floats at the bottom, with icons only. Each button has the name of its screen for screen readers. */
+/** Draw the pill that floats at the bottom, with icons only. Each button has the name of its screen for screen readers. It hides while the keyboard is open, or it would cover what the user types in. */
 export function NavigationBar({ current }: NavigationBarProps) {
     const t = useT();
     const router = useRouter();
     const insets = useSafeAreaInsets();
+    const isKeyboardOpen = useKeyboardOpen();
     const { width: windowWidth } = useWindowDimensions();
     const width = Math.min(windowWidth * WIDTH_SHARE, MAX_WIDTH);
+
+    if (isKeyboardOpen) return null;
 
     return (
         <View accessibilityRole="tablist" style={[styles.bar, { width, left: (windowWidth - width) / 2, bottom: insets.bottom + NAVIGATION_OFFSET }]}>

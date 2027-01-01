@@ -2,6 +2,10 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.11.4 — No Navigation Over the Keyboard (Jan 1, 2027)
+
+- On Android, the bottom navigation hides while the keyboard is open, so it no longer covers the button of the Plan screen.
+
 ## v0.11.3 — Streak Screen on Desktop (Jan 1, 2027)
 
 - On desktop, the streak screen has its own layout: a big flame on the left, and the number, the week and the button

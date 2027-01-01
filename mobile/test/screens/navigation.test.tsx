@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Keyboard, type KeyboardEventName } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationBar, type TabName } from '@/header/NavigationBar';
 
@@ -27,5 +28,18 @@ describe('the navigation bar', () => {
         expect(router.navigate).not.toHaveBeenCalled();
         await fireEvent.press(screen.getByRole('tab', { name: 'Dashboard' }));
         expect(router.navigate).toHaveBeenCalledWith('/dashboard');
+    });
+
+    it('hides while the keyboard is open', async () => {
+        const listeners = new Map<KeyboardEventName, () => void>();
+        jest.spyOn(Keyboard, 'addListener').mockImplementation((name, listener) => {
+            listeners.set(name, listener as () => void);
+            return { remove: jest.fn() } as unknown as ReturnType<typeof Keyboard.addListener>;
+        });
+        await renderBar('plan');
+        await act(() => { listeners.get('keyboardDidShow')?.(); });
+        expect(screen.queryByRole('tab', { name: 'Plan' })).toBeNull();
+        await act(() => { listeners.get('keyboardDidHide')?.(); });
+        expect(screen.getByRole('tab', { name: 'Plan' })).toBeSelected();
     });
 });

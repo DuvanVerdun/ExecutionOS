@@ -16,6 +16,10 @@ It replaces the emoji on the streak screen and in the header, and the button of 
 over three other designs: a ring of the week, a tower of days and a pulse line. Do not bring back an emoji, the red
 flame or a face.
 
+## 2027-01-01 — On Android, the navigation hides while the keyboard is open
+
+It sat right above the keyboard and covered the button that starts the work.
+
 ## 2027-01-01 — On Android, the header and the navigation are stronger than on the web
 
 They have 5 points more blur and color. The web keeps its own, on desktop and on phones, because only the Android app
