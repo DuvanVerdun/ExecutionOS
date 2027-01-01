@@ -8,10 +8,13 @@
 
 ## In Progress
 
-No version is in progress.
+**v0.10.0: UI redesign, first iteration.** On the `v0.10.0` branch, not pushed. The phone layout of the web app and the Android app:
 
-While a version is in progress, its plans live in this file. At ship, each one moves
-to the doc that owns it.
+- The bottom navigation is a floating pill with icons only, and Settings is its third button.
+- Settings is a screen with the language, the password and the logout. It replaces the header menu.
+- The header is flat and full width, with the same blur as the navigation.
+
+The desktop layout does not change.
 
 ## Leftovers
 
