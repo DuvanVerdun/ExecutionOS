@@ -36,7 +36,7 @@ export function NavigationBar({ current }: NavigationBarProps) {
 
     return (
         <View accessibilityRole="tablist" style={[styles.bar, { width, left: (windowWidth - width) / 2, bottom: insets.bottom + NAVIGATION_OFFSET }]}>
-            <BlurBackground />
+            <BlurBackground isBar />
             {DESTINATIONS.map(/** Draw the button of one screen. */ ({ name, href, title, Icon }) => {
                 const isCurrent = name === current;
                 return (
