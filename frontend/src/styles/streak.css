@@ -130,6 +130,7 @@
 
 .streak-week-mark {
     width: calc(48 * var(--streak-size-unit));
+    overflow: visible;
     fill: var(--color-border);
 }
 
@@ -143,7 +144,6 @@
 
 /** The gray circle that today has until its mark pops in. */
 .is-today .streak-week-mark {
-    overflow: visible;
     border-radius: 50%;
     background-color: var(--color-border);
 }
