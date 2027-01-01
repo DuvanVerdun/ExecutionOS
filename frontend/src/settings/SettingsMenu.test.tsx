@@ -22,6 +22,7 @@ async function openMenu(): Promise<void> {
 /** Fill the three password fields and send them. */
 async function changePassword(current: string, next: string, confirmation: string): Promise<void> {
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    await vi.waitFor(() => { expect(screen.queryByRole('button', { name: 'Logout' })).toBeNull(); });
     if (current) await userEvent.type(screen.getByLabelText('Current password'), current);
     await userEvent.type(screen.getByLabelText('New password'), next);
     await userEvent.type(screen.getByLabelText('Confirm password'), confirmation);

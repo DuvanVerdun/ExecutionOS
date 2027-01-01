@@ -3367,7 +3367,6 @@ body[data-screen="room"] .floating-message {
     }
 
     .streak-popup {
-        --calendar
         --calendar-size-unit: min(0.8px, calc((100vw - 32px) / 460));
         max-height: calc(100dvh - var(--header-height) - var(--mobile-nav-space) - 24px);
     }
