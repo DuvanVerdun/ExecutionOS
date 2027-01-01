@@ -23,7 +23,7 @@ export default function PlanScreen() {
         setError(validationError);
         if (validationError) return;
         startWork(mission, targetTime);
-        router.push('/focus');
+        router.push('/session');
     }
 
     return (

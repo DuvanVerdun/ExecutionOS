@@ -1,5 +1,5 @@
 import { setSignedIn } from '@/auth/state';
-import { checkSavedWork, restoreStore, takeRestoredScreen } from './restore';
+import { checkSavedWork, restoreStore, takeRestoredPhase } from './restore';
 import { reviewStore, sessionStore, updateActiveSession } from './state';
 import { saveActiveSession } from './storage';
 
@@ -16,21 +16,21 @@ beforeEach(() => {
 describe('looking for saved work after a sign-in', () => {
     it('opens no screen when there is none', async () => {
         await checkSavedWork();
-        expect(restoreStore.get()).toEqual({ status: 'done', screen: null });
+        expect(restoreStore.get()).toEqual({ status: 'done', phase: null });
     });
 
     it('opens Focus for a session in progress, only once', async () => {
         await leaveWork();
         await checkSavedWork();
-        expect(takeRestoredScreen()).toBe('focus');
-        expect(takeRestoredScreen()).toBeNull();
+        expect(takeRestoredPhase()).toBe('focus');
+        expect(takeRestoredPhase()).toBeNull();
     });
 
     it('opens Review for a session whose save did not finish', async () => {
         sessionStore.update({ pendingSubmission: { submissionId: 'p', date: '2026-11-09T12:01:00.000Z', mission: 'Write', targetTimeSeconds: 600, actualTimeSeconds: 60 } });
         await leaveWork();
         await checkSavedWork();
-        expect(takeRestoredScreen()).toBe('review');
+        expect(takeRestoredPhase()).toBe('review');
         expect(reviewStore.get().finishLabel).toBe('Try again');
     });
 });

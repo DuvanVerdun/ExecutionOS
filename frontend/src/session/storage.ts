@@ -1,8 +1,9 @@
 import { authStore } from '../auth/state';
-import type { ActiveSession, SessionSubmission, StoredActiveSession } from '../types/session';
+import type { ActiveSession, ReviewDesign, SessionSubmission, StoredActiveSession } from '../types/session';
 import { sessionStore, updateActiveSession } from './state';
 
 const ACTIVE_SESSION_STORAGE_KEY = 'executionOS_activeSession';
+const REVIEW_DESIGN_STORAGE_KEY = 'executionOS_lastReviewDesign';
 
 export const sessionQueue = {
     cap: 15,
@@ -44,6 +45,7 @@ export function saveActiveSession(session: ActiveSession): void {
         startTimestamp: session.startTimestamp,
         pauseStartTimestamp: session.pauseStartTimestamp,
         pausedTimeSeconds: session.pausedTimeSeconds,
+        reviewDesign: session.reviewDesign,
         userId: authStore.get().userId,
         pendingSubmission: sessionStore.get().pendingSubmission
     };
@@ -75,6 +77,7 @@ export function loadActiveSession(): boolean {
         startTimestamp: activeSession.startTimestamp,
         pauseStartTimestamp: activeSession.pauseStartTimestamp,
         pausedTimeSeconds: activeSession.pausedTimeSeconds,
+        reviewDesign: activeSession.reviewDesign ?? 'ring',
         percentageCompleted: Math.floor(actualTimeSeconds / targetTimeSeconds * 100),
         completionStatus: actualTimeSeconds >= targetTimeSeconds ? 'completed' : 'partial'
     });
@@ -90,4 +93,16 @@ export function loadActiveSession(): boolean {
 /** Remove the persisted active session. */
 export function clearActiveSession(): void {
     localStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+}
+
+/** Return the Review design that the last session did not have, and remember it as the last one. Without storage, it is always the ring. */
+export function takeNextReviewDesign(): ReviewDesign {
+    try {
+        const next = localStorage.getItem(REVIEW_DESIGN_STORAGE_KEY) === 'ring' ? 'sheet' : 'ring';
+        localStorage.setItem(REVIEW_DESIGN_STORAGE_KEY, next);
+        return next;
+    } catch (error) {
+        console.error('Could not read or save the last Review design:', error);
+        return 'ring';
+    }
 }

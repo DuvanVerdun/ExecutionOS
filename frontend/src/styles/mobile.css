@@ -203,7 +203,7 @@
         min-height: 0;
     }
 
-    .focus-screen {
+    .focus-layer {
         padding: 16px;
     }
 
@@ -232,33 +232,100 @@
         padding: 18px;
     }
 
-    .review-screen {
-        padding: 0 16px;
+    .review-layer.is-ring {
+        padding: 56px 24px 32px;
     }
 
-    .review-container {
-        width: min(480px, calc(100vw - 32px));
-        padding: 24px 20px;
+    .review-layer > .wordmark {
+        display: none;
     }
 
-    .review-summary > div {
-        padding: 24px 8px;
+    .review-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto 1fr auto;
+        grid-template-areas: 'header' '.' 'ring' 'completion' 'actions';
+        flex: 1;
+        gap: 24px;
+        padding: 0;
     }
 
-    #review-actual-time-display {
-        font-size: min(28px, 7vw);
-        overflow-wrap: normal;
-        text-wrap: balance;
+    .is-ring .review-panel {
+        display: none;
+    }
+
+    .is-ring .review-header {
+        align-items: center;
+        text-align: center;
+    }
+
+    .is-ring .review-mission {
+        grid-template-columns: 1fr minmax(0, auto) minmax(min-content, 1fr);
+        font-size: min(26px, 7vw);
+    }
+
+    .is-ring .review-mission-field::after,
+    .is-ring #review-mission-input {
+        text-align: center;
+    }
+
+    #review-target-time-display,
+    .review-label {
+        font-size: 18px;
+    }
+
+    .review-ring {
+        width: min(272px, 70vw, 40dvh);
+    }
+
+    .is-ring .review-completion {
+        align-self: start;
+        justify-content: center;
+    }
+
+    .is-ring #review-completion-percentage-display {
+        font-size: 28px;
+    }
+
+    .review-layer.is-sheet {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(max-content, 1fr) auto;
+    }
+
+    .review-stage {
+        padding: 32px 24px;
+    }
+
+    .review-stage .review-ring {
+        width: min(240px, 62vw, 28dvh);
+    }
+
+    .review-sheet {
+        --sheet-away: 0, max(560px, 70dvh);
+        gap: 24px;
+        padding: 32px 24px;
+    }
+
+    .is-sheet .review-panel {
+        inset: 0 0 -60px;
+        border-width: 1px 1px 0;
+        border-radius: 28px 28px 0 0;
+    }
+
+    .is-sheet .review-mission {
+        font-size: min(24px, 6.4vw);
     }
 
     .review-button-container {
-        gap: 12px;
+        flex-direction: column;
+    }
+
+    .review-button-container.is-target-reached {
+        flex-direction: column-reverse;
     }
 
     .review-button-container button {
-        flex: 1;
-        padding: 14px 12px;
-        font-size: 18px;
+        flex: none;
+        width: 100%;
     }
 }
 

@@ -33,7 +33,7 @@ export function ReviewMission({ mission, disabled, onChange }: ReviewMissionProp
 
     return (
         <div className="review-mission">
-            <div className="review-mission-field" data-mission={value}>
+            <div className="review-mission-field" data-mission={value} data-shared="mission">
                 <textarea
                     id="review-mission-input" rows={1} maxLength={50} autoComplete="off" aria-label={t('session.edit')}
                     disabled={disabled}
@@ -43,7 +43,7 @@ export function ReviewMission({ mission, disabled, onChange }: ReviewMissionProp
                     onBlur={handleBlur}
                 ></textarea>
             </div>
-            <label className="review-mission-pencil" htmlFor="review-mission-input"><PencilIcon /></label>
+            <label className="review-mission-pencil review-enters" htmlFor="review-mission-input"><PencilIcon /></label>
         </div>
     );
 }

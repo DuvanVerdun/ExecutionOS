@@ -8,6 +8,28 @@ const ARC_DURATION_MS = 1000;
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
+/**
+ * Return how much of a ring its arc fills, from 0 to 1, and whether the session is past its target.
+ * The arc moves to each new value smoothly, except when it starts a new lap, where it begins again from the top.
+ */
+export function useArc(percentage: number): { arc: Animated.Value; isPastTarget: boolean } {
+    const isPastTarget = percentage >= 100;
+    const arcFraction = Math.min(1, Math.max(0, isPastTarget ? percentage - 100 : percentage) / 100);
+    const arc = useAnimatedValue(arcFraction);
+    const wasPastTarget = useRef(isPastTarget);
+
+    useEffect(() => {
+        if (wasPastTarget.current !== isPastTarget) {
+            wasPastTarget.current = isPastTarget;
+            arc.setValue(arcFraction);
+            return;
+        }
+        Animated.timing(arc, { toValue: arcFraction, duration: ARC_DURATION_MS, easing: Easing.linear, useNativeDriver: false }).start();
+    }, [arc, arcFraction, isPastTarget]);
+
+    return { arc, isPastTarget };
+}
+
 interface ProgressRingProps {
     /** The width and height of the ring. */
     size: number;
@@ -21,27 +43,12 @@ interface ProgressRingProps {
     children?: ReactNode;
 }
 
-/**
- * Draw the completion of a session as a ring. Past the target, the ring turns to the second color and a white arc runs around it again.
- * The arc moves to each new value smoothly, except when it starts a new lap, where it begins again from the top.
- */
+/** Draw the completion of a session as a ring. Past the target, the ring turns to the second color and a white arc runs around it again. */
 export function ProgressRing({ size, thickness, percentage, beforeTargetColor, afterTargetColor, children }: ProgressRingProps) {
-    const isPastTarget = percentage >= 100;
+    const { arc, isPastTarget } = useArc(percentage);
     const radius = (size - thickness) / 2;
     const circumference = 2 * Math.PI * radius;
-    const arcFraction = Math.min(1, Math.max(0, isPastTarget ? percentage - 100 : percentage) / 100);
     const center = size / 2;
-    const arc = useAnimatedValue(arcFraction);
-    const wasPastTarget = useRef(isPastTarget);
-
-    useEffect(() => {
-        if (wasPastTarget.current !== isPastTarget) {
-            wasPastTarget.current = isPastTarget;
-            arc.setValue(arcFraction);
-            return;
-        }
-        Animated.timing(arc, { toValue: arcFraction, duration: ARC_DURATION_MS, easing: Easing.linear, useNativeDriver: false }).start();
-    }, [arc, arcFraction, isPastTarget]);
 
     return (
         <View style={[styles.ring, { width: size, height: size }]}>

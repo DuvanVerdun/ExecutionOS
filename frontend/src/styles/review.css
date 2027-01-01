@@ -1,41 +1,11 @@
-.review-screen {
-    box-sizing: border-box;
-    height: auto;
-    min-height: 100dvh;
-    padding: 0 24px;
-    grid-template-rows: minmax(56px, 1fr) auto minmax(56px, 1fr);
-    align-content: stretch;
-    justify-items: center;
-    gap: 0;
-}
-
-.review-screen > .wordmark {
-    align-self: center;
-    font-size: clamp(24px, 4vh, 36px);
-    line-height: 1.2;
-}
-
-.review-container {
-    box-sizing: border-box;
-    width: min(596px, 68dvh, calc(100vw - 48px));
-    min-height: 60dvh;
-    background-color: var(--color-surface);
+.review-header {
+    position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     align-items: center;
-    gap: clamp(16px, 4vh, 36px);
-    padding: clamp(24px, 5vh, 48px);
-    border-radius: 24px;
-}
-
-.review-display-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: start;
-    align-items: center;
-    width: 100%;
     gap: 8px;
+    width: 100%;
+    min-width: 0;
 }
 
 /** The side columns keep the mission centered. A long mission takes their space, and wraps when only the pencil is left. */
@@ -44,7 +14,7 @@
     grid-template-columns: 1fr minmax(0, auto) minmax(min-content, 1fr);
     align-items: center;
     width: 100%;
-    font-size: clamp(18px, calc(4vh - 8px), 30px);
+    font-size: 30px;
     font-weight: 600;
     line-height: 1.3;
     color: var(--color-white);
@@ -65,7 +35,7 @@
 #review-mission-input {
     box-sizing: border-box;
     grid-area: 1 / 1;
-    padding: .15em .5em;
+    padding: .1em .25em;
     border: 1px solid transparent;
     border-radius: .4em;
     font: inherit;
@@ -118,116 +88,109 @@
 }
 
 #review-target-time-display {
-    text-align: center;
-    width: 100%;
     color: var(--color-text);
-    font-size: clamp(18px, 2.8vh, 26px);
-    line-height: 1.3;
+    font-size: 18px;
+    line-height: 1.25;
 }
 
-.review-summary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    width: 100%;
-}
-
-.review-summary > div {
+/** What the card or the sheet is made of, without what is on it: the texts move on their own. */
+.review-panel {
+    position: absolute;
     box-sizing: border-box;
-    min-width: 0;
-    padding: clamp(24px, 4vh, 36px) clamp(12px, 2vh, 20px);
-    background-color: var(--color-surface-selected);
-    border-radius: 16px;
+    inset: 0;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
 }
 
-/** The label sits at the top of each tile, so both labels share a line, and the value is centered in the space below. */
-.review-progress-container,
-.review-time-container {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    justify-items: center;
+.review-ring {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
     align-items: center;
-    gap: 16px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    container-type: inline-size;
 }
 
-#review-progress-ring-container {
+.review-time {
     position: relative;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    border-radius: 50%;
-    --pct: 0%;
-    background: conic-gradient(var(--color-white) 0%, var(--color-white) var(--pct), var(--color-border) var(--pct), var(--color-border) 100%);
-    
-    transition: --pct 1s linear;
-}
-
-.review-progress-ring-mask {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 80%;
-    height: 80%;
-    border-radius: 50%;
-    background-color: var(--color-surface-selected);
-}
-
-#review-completion-percentage-display,
-#review-completion-status-display {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-white);
-}
-
-#review-completion-percentage-display {
-    font-size: clamp(14px, 1.8vh, 18px);
-    width: clamp(48px, 7vh, 64px);
-    aspect-ratio: 1;
-    z-index: 1;
-}
-
-#review-completion-status-display {
-    color: var(--color-text);
-    font-size: clamp(16px, 2.3vh, 22px);
-    line-height: 1.4;
-}
-
-.review-time-container {
-    width: 100%;
-    text-align: center;
-}
-
-.review-time-label {
-    font-size: clamp(16px, 2.3vh, 22px);
-    line-height: 1.4;
+    gap: 4px;
 }
 
 #review-actual-time-display {
-    width: 100%;
-    text-align: center;
     color: var(--color-white);
-    font-size: clamp(36px, 6vh, 56px);
-    line-height: 1.2;
+    font-weight: bold;
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+/** A character of the time is about 0.56em wide, and the text takes up to 80% of the ring. */
+.review-ring #review-actual-time-display {
+    font-size: min(14cqw, calc(80cqw / (var(--characters) * .56)));
+}
+
+.review-label {
+    color: var(--color-text);
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+.review-completion {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+#review-completion-percentage-display {
+    --percentage: var(--reached-percentage);
+    counter-reset: percentage var(--percentage);
+    color: var(--color-white);
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+#review-completion-percentage-display::after {
+    content: counter(percentage) '%' / '';
+}
+
+.review-exact-percentage {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+}
+
+.review-actions {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
 }
 
 .review-button-container {
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 16px;
-    align-items: center;
-    width: 100%;
+    gap: 12px;
 }
 
 .review-button-container button {
-    padding: clamp(14px, 2vh, 20px) clamp(20px, 3.4vh, 32px);
+    box-sizing: border-box;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 60px;
+    padding: 12px;
     border-radius: 12px;
     font-family: inherit;
-    font-size: clamp(18px, 2.8vh, 26px);
+    font-size: 20px;
+    font-weight: 600;
     line-height: 1.3;
     cursor: pointer;
 }
@@ -236,9 +199,189 @@
     border-width: 1px;
 }
 
-#review-continue-btn,
-#review-finish-btn {
-    transition: filter .15s ease, box-shadow .15s ease;
+/** The ring: the card opens around the ring of Focus, which keeps the time inside. */
+.review-layer.is-ring {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    padding: 40px 24px;
+}
+
+.review-layer > .wordmark {
+    font-size: 32px;
+    line-height: 1.25;
+}
+
+.review-card {
+    --card-padding: 56px;
+    --ring-size: min(340px, 50dvh);
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas: 'ring .' 'ring header' 'ring completion' 'ring actions' 'ring .';
+    gap: 0 64px;
+    width: 100%;
+    max-width: 960px;
+    padding: var(--card-padding);
+}
+
+.is-ring .review-panel {
+    border-radius: 24px;
+}
+
+.is-ring .review-header {
+    grid-area: header;
+    align-items: start;
+    gap: 12px;
+}
+
+.is-ring .review-mission {
+    grid-template-columns: 0 minmax(0, auto) minmax(min-content, 1fr);
+    font-size: 34px;
+}
+
+.is-ring .review-mission-field::after,
+.is-ring #review-mission-input {
+    text-align: left;
+}
+
+/** The text of the field lines up with what is under it. */
+@media (min-width: 951px) {
+    .is-ring .review-mission {
+        margin-left: -.25em;
+    }
+
+    .is-ring #review-target-time-display,
+    .is-ring .review-completion .review-label {
+        font-size: 22px;
+    }
+
+    .is-ring .review-completion {
+        margin: 40px 0;
+    }
+}
+
+.is-ring .review-ring {
+    grid-area: ring;
+    align-self: center;
+    justify-self: center;
+}
+
+.is-ring .review-completion {
+    grid-area: completion;
+}
+
+.is-ring #review-completion-percentage-display {
+    font-size: 44px;
+}
+
+.is-ring .review-actions {
+    grid-area: actions;
+}
+
+.review-ring {
+    width: var(--ring-size);
+}
+
+/** The sheet: it comes over the timer, from below on phones and from the right on desktop. */
+.review-layer.is-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 32vw);
+}
+
+.review-stage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.review-stage .review-ring {
+    width: min(480px, 70dvh, 44vw);
+}
+
+.review-check {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke: var(--color-reward);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.review-check path {
+    stroke-dasharray: 100 200;
+}
+
+.review-sheet {
+    --sheet-away: 540px, 0;
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+    padding: 40px;
+}
+
+.is-sheet .review-panel {
+    inset: 0 -60px 0 0;
+    border-width: 0 0 0 1px;
+}
+
+.is-sheet .review-button-container {
+    flex-direction: column;
+}
+
+.is-sheet .review-button-container.is-target-reached {
+    flex-direction: column-reverse;
+}
+
+.is-sheet .review-button-container button {
+    flex: none;
+}
+
+.review-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.review-tile {
+    position: relative;
+    box-sizing: border-box;
+    padding: 20px 12px;
+    container-type: inline-size;
+}
+
+.review-tile::before {
+    position: absolute;
+    box-sizing: border-box;
+    inset: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background-color: var(--color-surface-selected);
+    content: '';
+}
+
+.review-tile .review-completion,
+.review-tile .review-time {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 8px;
+}
+
+.review-tile #review-completion-percentage-display {
+    font-size: 28px;
+}
+
+.review-tile #review-actual-time-display {
+    font-size: min(28px, calc(100cqw / (var(--characters) * .56)));
+    line-height: 35px;
 }
 
 #review-finish-btn:hover:not(:disabled) {
@@ -254,7 +397,7 @@
 
 #review-finish-btn:not(.is-glowing) {
     border: 1px solid var(--color-reward);
-    background-color: var(--color-surface);
+    background-color: transparent;
     color: var(--color-reward);
 }
 

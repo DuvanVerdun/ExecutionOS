@@ -1,5 +1,8 @@
 export type CompletionStatus = 'completed' | 'partial';
 
+/** How the Review screen of a session looks: the ring of Focus with the time inside, or a sheet over it. Sessions take turns. */
+export type ReviewDesign = 'ring' | 'sheet';
+
 /** The session being worked on now (Plan, Focus, Review). */
 export interface ActiveSession {
     currentMission: string;
@@ -13,6 +16,7 @@ export interface ActiveSession {
     /** ISO time, or '' while the timer runs. */
     pauseStartTimestamp: string;
     pausedTimeSeconds: number;
+    reviewDesign: ReviewDesign;
 }
 
 /** The part of a session that the Focus and Review screens draw. Room sessions use it too. */
@@ -38,6 +42,8 @@ export interface StoredActiveSession {
     startTimestamp: string;
     pauseStartTimestamp: string;
     pausedTimeSeconds: number;
+    /** Missing in a session that was saved before version 0.13. */
+    reviewDesign?: ReviewDesign;
     userId: string | null;
     pendingSubmission: SessionSubmission | null;
 }

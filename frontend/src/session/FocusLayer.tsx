@@ -1,42 +1,30 @@
-import { useDocumentEvent } from '../hooks/useDocumentEvent';
 import { useT } from '../i18n/i18n';
 import { formatDuration } from '../lib/durations';
 import { useStore } from '../lib/store';
-import { ProgressRing } from '../shared/ProgressRing';
-import { Screen } from '../shared/Screen';
 import { handlePauseResume, handleStopWork } from './focus';
 import { PauseIcon, PlayIcon, StopIcon } from './FocusIcons';
+import { SessionRing } from './SessionRing';
 import { sessionStore } from './state';
-import { catchUpTimer } from './timer';
 import { focusStore } from './ui-state';
 
-/** Draw the Focus screen. */
-export function FocusScreen() {
+/** Draw the Focus side of the session screen: the ring with the mission and the running time, and the buttons that pause and stop. */
+export function FocusLayer({ isShown }: { isShown: boolean }) {
     const t = useT();
     const session = useStore(sessionStore).active;
     const { pauseLabel } = useStore(focusStore);
     const exactPercentage = session.actualTimeSeconds / session.targetTimeSeconds * 100;
 
-    useDocumentEvent('visibilitychange', /** Bring the timer up to date when the tab is visible again. */ () => {
-        if (!document.hidden) catchUpTimer();
-    });
-
     return (
-        <Screen name="focus" className="focus-screen">
-            <ProgressRing
-                id="focus-timer-ring-container"
-                percentage={exactPercentage}
-                beforeTargetColor="var(--color-white)"
-                afterTargetColor="var(--color-reward)"
-            >
-                <div className="focus-timer-ring-mask"></div>
+        <div className="session-layer focus-layer" inert={!isShown}>
+            <div id="focus-timer-ring-container">
+                <SessionRing percentage={exactPercentage} />
 
                 <div className="focus-display-container">
-                    <p id="focus-mission-display">{session.currentMission}</p>
-                    <p id="focus-target-time-display">{t('review.target', { time: formatDuration(session.targetTimeSeconds) })}</p>
+                    <p id="focus-mission-display" data-shared="mission">{session.currentMission}</p>
+                    <p id="focus-target-time-display" data-shared="target">{t('review.target', { time: formatDuration(session.targetTimeSeconds) })}</p>
                 </div>
 
-                <p id="focus-current-time-display">{formatDuration(session.actualTimeSeconds)}</p>
+                <p id="focus-current-time-display"><span data-shared="time">{formatDuration(session.actualTimeSeconds)}</span></p>
 
                 <div className="focus-button-container">
                     <button
@@ -51,7 +39,7 @@ export function FocusScreen() {
                         <StopIcon />
                     </button>
                 </div>
-            </ProgressRing>
-        </Screen>
+            </div>
+        </div>
     );
 }

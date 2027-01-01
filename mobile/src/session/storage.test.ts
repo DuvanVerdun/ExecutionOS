@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authStore, setSignedIn } from '@/auth/state';
-import type { SessionSubmission } from '@/types/session';
+import type { SessionSubmission, StoredActiveSession } from '@/types/session';
 import { sessionStore, updateActiveSession } from './state';
-import { clearActiveSession, loadActiveSession, saveActiveSession, sessionQueue } from './storage';
+import { clearActiveSession, loadActiveSession, saveActiveSession, sessionQueue, takeNextReviewDesign } from './storage';
 
 /** Make a submission with the given ID. */
 function submission(submissionId: string): SessionSubmission {
@@ -78,6 +78,21 @@ describe('the active session on the phone', () => {
         });
     });
 
+    it('keeps the Review design of the session, and gives the ring to one saved without it', async () => {
+        setSignedIn('u1');
+        updateActiveSession({ targetTimeSeconds: 600, startTimestamp: '2026-11-09T12:00:00.000Z', pauseStartTimestamp: 'x', reviewDesign: 'sheet' });
+        await saveActiveSession(sessionStore.get().active);
+        updateActiveSession({ reviewDesign: 'ring' });
+        await loadActiveSession();
+        expect(sessionStore.get().active.reviewDesign).toBe('sheet');
+
+        const older = JSON.parse(await AsyncStorage.getItem('executionOS_activeSession') ?? '') as StoredActiveSession;
+        delete older.reviewDesign;
+        await AsyncStorage.setItem('executionOS_activeSession', JSON.stringify(older));
+        await loadActiveSession();
+        expect(sessionStore.get().active.reviewDesign).toBe('ring');
+    });
+
     it('works out when a running session stopped, if the app closed while it ran', async () => {
         setSignedIn('u1');
         updateActiveSession({
@@ -112,5 +127,11 @@ describe('the active session on the phone', () => {
         await saveActiveSession(sessionStore.get().active);
         await clearActiveSession();
         expect(await loadActiveSession()).toBe(false);
+    });
+});
+
+describe('takeNextReviewDesign', () => {
+    it('takes turns between the two designs, starting with the ring', async () => {
+        expect([await takeNextReviewDesign(), await takeNextReviewDesign(), await takeNextReviewDesign()]).toEqual(['ring', 'sheet', 'ring']);
     });
 });

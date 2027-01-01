@@ -5,9 +5,8 @@ import { LoginScreen } from './auth/LoginScreen';
 import { RegisterScreen } from './auth/RegisterScreen';
 import { DashboardScreen } from './dashboard/DashboardScreen';
 import { useStore } from './lib/store';
-import { FocusScreen } from './session/FocusScreen';
 import { PlanScreen } from './session/PlanScreen';
-import { ReviewScreen } from './session/ReviewScreen';
+import { SessionScreen } from './session/SessionScreen';
 import { ConfirmModal } from './shared/ConfirmModal';
 import { FloatingMessage } from './shared/FloatingMessage';
 import { screenStore } from './shared/navigation';
@@ -28,8 +27,7 @@ export function App() {
             {screen === 'register' && <RegisterScreen onSignedIn={routeToInitialScreen} />}
             {screen === 'login' && <LoginScreen onSignedIn={routeToInitialScreen} />}
             {screen === 'plan' && <PlanScreen />}
-            {screen === 'focus' && <FocusScreen />}
-            {screen === 'review' && <ReviewScreen />}
+            {(screen === 'focus' || screen === 'review') && <SessionScreen phase={screen} />}
             {screen === 'streak' && <StreakScreen />}
             {screen === 'dashboard' && <DashboardScreen />}
             {screen === 'settings' && <SettingsScreen />}

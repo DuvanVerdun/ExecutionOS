@@ -31,6 +31,12 @@
     initial-value: 0%;
 }
 
+@property --percentage {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+}
+
 @property --ring-pct {
     syntax: '<percentage>';
     inherits: false;
@@ -74,17 +80,13 @@ p, h1, h2, h3 {
 }
 
 .plan-screen,
-.focus-screen,
-.review-screen,
 .dashboard-screen,
 .settings-screen {
     display: none;
 }
 
 .loading-screen,
-.plan-screen,
-.focus-screen,
-.review-screen {
+.plan-screen {
     height: 100vh;
 }
 
