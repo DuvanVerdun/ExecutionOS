@@ -128,8 +128,8 @@ After implementation:
 
 Do not claim untested behavior works.
 
-Before answering that a change is done, run the checks CI runs, in WSL Ubuntu, with the Node version of `.nvmrc`
-(`nvm use`):
+Before answering that a change is done, run the checks CI runs, on Windows, with the Node version of `.nvmrc`
+(check it with `node -v`):
 
 - Frontend: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 - Mobile: `npm run typecheck`, `npm run lint` and `npm test` in `mobile/`.

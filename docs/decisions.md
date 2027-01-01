@@ -5,6 +5,10 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — Development happens on Windows, not in WSL
+
+The project moved to a fresh clone on Windows, so the checks run there too. Node is installed directly, without nvm.
+
 ## 2027-01-01 — The field names of Login and Register are normal placeholders
 
 They leave when there is text. They do not move to the top border, because the background of the field is not the
