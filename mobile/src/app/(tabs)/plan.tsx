@@ -1,17 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppHeader } from '@/components/AppHeader';
+import { useBarSpace } from '@/components/bars';
 import { MissionCard } from '@/components/MissionCard';
+import { ScreenFrame } from '@/components/ScreenFrame';
 import { useStore } from '@/lib/store';
 import { startWork, validateMissionFields, type MissionValidationError } from '@/session/plan';
 import { planDraftStore } from '@/session/state';
-import { colors } from '@/theme';
 
 /** Draw the Plan screen: the mission, the time to focus, and the button that starts the work. */
 export default function PlanScreen() {
     const router = useRouter();
+    const space = useBarSpace();
     const { mission, targetTime } = useStore(planDraftStore);
     const [error, setError] = useState<MissionValidationError | null>(null);
 
@@ -25,10 +25,9 @@ export default function PlanScreen() {
     }
 
     return (
-        <SafeAreaView style={styles.screen}>
-            <AppHeader />
+        <ScreenFrame tab="plan">
             <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-                <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+                <ScrollView contentContainerStyle={[styles.content, { paddingTop: space.top + 16, paddingBottom: space.bottom + 16 }]} keyboardShouldPersistTaps="handled">
                     <MissionCard
                         error={error}
                         mission={mission}
@@ -39,18 +38,17 @@ export default function PlanScreen() {
                     />
                 </ScrollView>
             </KeyboardAvoidingView>
-        </SafeAreaView>
+        </ScreenFrame>
     );
 }
 
 const styles = StyleSheet.create({
     screen: {
-        flex: 1,
-        backgroundColor: colors.page
+        flex: 1
     },
     content: {
         flexGrow: 1,
         justifyContent: 'center',
-        padding: 16
+        paddingHorizontal: 16
     }
 });

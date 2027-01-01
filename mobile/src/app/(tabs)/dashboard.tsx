@@ -1,11 +1,11 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppHeader } from '@/components/AppHeader';
+import { useBarSpace } from '@/components/bars';
 import { Button } from '@/components/Button';
 import { ArrowUpIcon } from '@/components/icons';
 import { OptionMenu } from '@/components/OptionMenu';
+import { ScreenFrame } from '@/components/ScreenFrame';
 import { changeDashboardMetric, dashboardStore, loadDashboard, loadMoreSessions, retryPagination } from '@/dashboard/dashboard';
 import { PeriodControls } from '@/dashboard/PeriodControls';
 import { DayCard, SessionRow, type DayGroup } from '@/dashboard/SessionHistory';
@@ -37,6 +37,7 @@ function Skeleton() {
 export default function DashboardScreen() {
     const t = useT();
     const router = useRouter();
+    const space = useBarSpace();
     const { period, metric, surface, data, sessions, dailySummaries, isLoadingMore, paginationFailed } = useStore(dashboardStore);
     const listRef = useRef<FlatList<DayGroup>>(null);
     const [statsHeight, setStatsHeight] = useState(0);
@@ -89,53 +90,52 @@ export default function DashboardScreen() {
     );
 
     return (
-        <SafeAreaView edges={['top']} style={styles.screen} onTouchStart={() => { setSelectedTrendStart(null); }}>
-            <AppHeader />
-            <FlatList
-                ref={listRef}
-                contentContainerStyle={styles.content}
-                data={groups}
-                keyExtractor={(group) => group.dateKey}
-                ListFooterComponent={
-                    <View style={styles.footer}>
-                        {isLoadingMore && <ActivityIndicator color={colors.text} />}
-                        {paginationFailed && (
-                            <>
-                                <Text style={styles.messageText}>{t('common.moreSessionsFailed')}</Text>
-                                <Button label={t('common.retry')} tone="quiet" onPress={retryPagination} />
-                            </>
-                        )}
-                    </View>
-                }
-                ListHeaderComponent={header}
-                renderItem={({ item }) => <DayCard group={item} renderSession={(session) => <SessionRow session={session} />} />}
-                scrollEventThrottle={100}
-                onEndReached={() => { void loadMoreSessions(); }}
-                onEndReachedThreshold={0.5}
-                onScroll={(event) => { setIsPastStats(event.nativeEvent.contentOffset.y > statsHeight); }}
-            />
-            {isPastStats && (
-                <Pressable
-                    accessibilityLabel={t('dashboard.backToStats')}
-                    accessibilityRole="button"
-                    style={styles.backToStats}
-                    onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); }}
-                >
-                    <ArrowUpIcon color={colors.text} />
-                </Pressable>
-            )}
-        </SafeAreaView>
+        <ScreenFrame tab="dashboard">
+            <View style={styles.screen} onTouchStart={() => { setSelectedTrendStart(null); }}>
+                <FlatList
+                    ref={listRef}
+                    contentContainerStyle={[styles.content, { paddingTop: space.top + 16, paddingBottom: space.bottom + 32 }]}
+                    data={groups}
+                    keyExtractor={(group) => group.dateKey}
+                    ListFooterComponent={
+                        <View style={styles.footer}>
+                            {isLoadingMore && <ActivityIndicator color={colors.text} />}
+                            {paginationFailed && (
+                                <>
+                                    <Text style={styles.messageText}>{t('common.moreSessionsFailed')}</Text>
+                                    <Button label={t('common.retry')} tone="quiet" onPress={retryPagination} />
+                                </>
+                            )}
+                        </View>
+                    }
+                    ListHeaderComponent={header}
+                    renderItem={({ item }) => <DayCard group={item} renderSession={(session) => <SessionRow session={session} />} />}
+                    scrollEventThrottle={100}
+                    onEndReached={() => { void loadMoreSessions(); }}
+                    onEndReachedThreshold={0.5}
+                    onScroll={(event) => { setIsPastStats(event.nativeEvent.contentOffset.y > statsHeight); }}
+                />
+                {isPastStats && (
+                    <Pressable
+                        accessibilityLabel={t('dashboard.backToStats')}
+                        accessibilityRole="button"
+                        style={[styles.backToStats, { bottom: space.bottom + 16 }]}
+                        onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); }}
+                    >
+                        <ArrowUpIcon color={colors.text} />
+                    </Pressable>
+                )}
+            </View>
+        </ScreenFrame>
     );
 }
 
 const styles = StyleSheet.create({
     screen: {
-        flex: 1,
-        backgroundColor: colors.page
+        flex: 1
     },
     content: {
-        padding: 16,
-        paddingBottom: 32
+        paddingHorizontal: 16
     },
     header: {
         gap: 16
@@ -202,7 +202,6 @@ const styles = StyleSheet.create({
     backToStats: {
         position: 'absolute',
         right: 16,
-        bottom: 16,
         alignItems: 'center',
         justifyContent: 'center',
         width: 52,

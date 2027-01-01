@@ -1,15 +1,18 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState, type RefObject } from 'react';
+import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BarBlur } from '@/components/BarBlur';
+import { HEADER_HEIGHT } from '@/components/bars';
 import { useT } from '@/i18n/i18n';
 import { useStore } from '@/lib/store';
-import { SettingsMenu } from '@/settings/SettingsMenu';
 import { loadStreak, streakStore } from '@/streak/streak';
 import { StreakCalendar } from '@/streak/StreakCalendar';
 import { colors, fonts } from '@/theme';
 
-/** Draw the row at the top of the screens: the wordmark, the streak and the settings. Touching the streak opens the consistency calendar. */
-export function AppHeader() {
+/** Draw the bar at the top of the screens, over their content: the wordmark and the streak. Touching the streak opens the consistency calendar. */
+export function AppHeader({ blurTarget }: { blurTarget: RefObject<HostInstance | null> }) {
     const t = useT();
+    const insets = useSafeAreaInsets();
     const { currentStreak } = useStore(streakStore);
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
@@ -20,14 +23,12 @@ export function AppHeader() {
     }
 
     return (
-        <View style={styles.header}>
+        <View style={[styles.header, { height: insets.top + HEADER_HEIGHT, paddingTop: insets.top }]}>
+            <BarBlur target={blurTarget} />
             <Text style={styles.wordmark}>ExecutionOS</Text>
-            <View style={styles.actions}>
-                <Pressable accessibilityLabel={t('header.openStreak')} accessibilityRole="button" style={styles.streakButton} onPress={openCalendar}>
-                    <Text style={styles.streak}>{`🔥 ${currentStreak ?? '—'}`}</Text>
-                </Pressable>
-                <SettingsMenu />
-            </View>
+            <Pressable accessibilityLabel={t('header.openStreak')} accessibilityRole="button" style={styles.streakButton} onPress={openCalendar}>
+                <Text style={styles.streak}>{`🔥 ${currentStreak ?? '—'}`}</Text>
+            </Pressable>
             <StreakCalendar isOpen={isCalendarOpen} onClose={() => { setIsCalendarOpen(false); }} />
         </View>
     );
@@ -35,17 +36,17 @@ export function AppHeader() {
 
 const styles = StyleSheet.create({
     header: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        left: 0,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: 16,
-        paddingVertical: 8,
-        backgroundColor: colors.page
-    },
-    actions: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8
+        borderBottomWidth: 1,
+        borderBottomColor: colors.border,
+        overflow: 'hidden'
     },
     wordmark: {
         color: colors.white,
