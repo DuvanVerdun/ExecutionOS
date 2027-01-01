@@ -131,7 +131,7 @@ Before answering that a change is done, run the checks CI runs, in WSL Ubuntu, w
 (`nvm use`):
 
 - Frontend: `npm run typecheck`, `npm run lint`, `npm test`.
-- Mobile: `npm run typecheck` and `npm run lint` in `mobile/`.
+- Mobile: `npm run typecheck`, `npm run lint` and `npm test` in `mobile/`.
 - Firestore rules, when they change: `npm test -- <key>` in `firebase/`, after `npm run deploy`.
 
 If any fails, fix the cause and rerun. Don't answer until all pass.

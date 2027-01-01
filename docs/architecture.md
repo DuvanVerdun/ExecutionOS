@@ -282,10 +282,11 @@ Firestore remains authoritative.
 then `missed`, which resets the streak. Today without work is `today`. The Dashboard summary has the days worked: the
 distinct local days with a session in the period.
 
-## AccPal
+## Together
 
-AccPal, a private app by the same owner, read finished work time from the old server. That stopped with v0.9, and
-connecting it to Firebase is pending (see the roadmap).
+Together, a private app by the same owner, reads when finished sessions ended and how long they were.
+`firebase/together-key.mjs` gives a person a key to a read-only account, and the security rules let that account read that
+person's sessions and nothing else. Running it again replaces the key.
 
 ## Dynamic DOM
 
@@ -330,7 +331,9 @@ the web app. iPhone and the app stores are not part of it.
 - Expo SDK 58 and React Native, in strict TypeScript. Expo Router: each file in `src/app/` is a screen.
 - A direct-install APK, built by EAS Build: `npm run build:android` (the `preview` profile of `eas.json`).
 - Firebase JavaScript SDK, the same version as the web, so it runs in Expo Go.
-- Checks: `npm run typecheck` and `npm run lint` from `mobile/`, also run by GitHub Actions. There are no mobile tests yet.
+- Checks: `npm run typecheck`, `npm run lint` and `npm test` from `mobile/`, also run by GitHub Actions.
+- Tests run on Jest with `jest-expo`. Logic tests sit next to their code, and screen tests in `mobile/test/screens/`, because
+  every file in `src/app/` is a screen. `mobile/test/firebase.ts` fakes Firebase, so no test reaches the project.
   The typed routes come from `.expo/types`, which `npx expo start` writes.
 
 ### Structure
