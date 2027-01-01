@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../i18n/i18n';
+import { useLeaving } from '../hooks/useLeaving';
 import { formatDurationHoursMinutes } from '../lib/durations';
 import { deleteSession } from '../session/api';
 import type { HistorySession } from '../types/session';
@@ -84,6 +85,7 @@ export function SessionMenu({ sessionId, mission, isOpen, onToggle, onMissionCha
     const [isEditing, setIsEditing] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [hasFailed, setHasFailed] = useState(false);
+    const { shown: shownMenu, isLeaving } = useLeaving(isOpen ? true : null);
 
     /** Delete the session, then reload the Dashboard. */
     async function handleDelete(): Promise<void> {
@@ -109,7 +111,7 @@ export function SessionMenu({ sessionId, mission, isOpen, onToggle, onMissionCha
             >
                 more_vert
             </span>
-            <div className="dashboard-session-menu" style={isOpen ? { display: 'flex' } : undefined}>
+            <div className={isLeaving ? 'dashboard-session-menu is-leaving' : 'dashboard-session-menu'} style={shownMenu ? { display: 'flex' } : undefined}>
                 <button
                     className="dashboard-session-menu-btn"
                     disabled={isDeleting}

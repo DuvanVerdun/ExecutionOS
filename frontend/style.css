@@ -8,7 +8,7 @@
     --color-cta: #ed3535;
     --color-text: #b8b5b3;
     --color-white: #ffffff;
-    --color-menu-selected: color-mix(in srgb, var(--color-page) 70%, var(--color-surface));
+    --color-glass: rgb(20 20 20 / 35%);
 
     /* shadow of the app header and of every menu that hangs from it */
     --shadow-raised: 0 6px 16px rgb(0 0 0 / 35%);
@@ -825,6 +825,26 @@ button {
     animation: header-panel-in .15s cubic-bezier(.2, .8, .2, 1) both;
 }
 
+/* What closes leaves the way it came, and can no longer be clicked. */
+.streak-popup.is-leaving,
+.dashboard-session-menu.is-leaving,
+.dashboard-filter-menu.is-leaving,
+.settings-menu.is-leaving {
+    animation: header-panel-out .15s cubic-bezier(.4, 0, .8, .2) both;
+    pointer-events: none;
+}
+
+@keyframes header-panel-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translate(10px, -10px) scale(0.9);
+    }
+}
+
 @keyframes header-panel-in {
     from {
         opacity: 0;
@@ -840,7 +860,11 @@ button {
     .streak-popup,
     .dashboard-session-menu,
     .dashboard-filter-menu,
-    .settings-menu {
+    .settings-menu,
+    .streak-popup.is-leaving,
+    .dashboard-session-menu.is-leaving,
+    .dashboard-filter-menu.is-leaving,
+    .settings-menu.is-leaving {
         animation: none;
     }
 }
@@ -2173,7 +2197,7 @@ button {
 }
 
 .dashboard-filter-menu button[aria-checked='true'] {
-    background-color: var(--color-menu-selected);
+    background-color: rgb(255 255 255 / 8%);
     color: var(--color-white);
 }
 
@@ -2526,7 +2550,6 @@ button {
 
     .plan-header::before,
     .dashboard-header::before,
-    .streak-popup,
     .floating-message {
         background-color: rgb(20 20 20 / 85%);
         -webkit-backdrop-filter: blur(16px);
@@ -2833,12 +2856,24 @@ body[data-screen="room"] .floating-message {
         -webkit-backdrop-filter: blur(4px);
         backdrop-filter: blur(4px);
     }
+}
 
-    .streak-day-summary {
-        background-color: rgb(28 28 28 / 85%);
-        -webkit-backdrop-filter: blur(16px);
-        backdrop-filter: blur(16px);
-    }
+/* The menus, the calendar and the summary cards let what is behind them show through, blurred. So do the parts of the menus. */
+.streak-popup,
+.dashboard-session-menu,
+.dashboard-filter-menu,
+.settings-menu,
+.streak-day-summary {
+    background-color: var(--color-glass);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.settings-menu-row,
+.settings-menu .settings-menu-btn,
+.dashboard-session-menu-btn,
+.dashboard-filter-menu button {
+    background-color: rgb(11 11 11 / 35%);
 }
 
 /* Streak Screen Styles
@@ -3135,11 +3170,27 @@ body[data-screen="room"] .floating-message {
 
 .streak-day-summary {
     transform-origin: 50% 100%;
-    animation: landing-day-summary-in .3s cubic-bezier(.2, .8, .2, 1) both;
+    animation: landing-day-summary-in .15s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.streak-day-summary.is-leaving {
+    animation: day-summary-out .15s cubic-bezier(.4, 0, .8, .2) both;
+}
+
+@keyframes day-summary-out {
+    from {
+        opacity: 1;
+        transform: translate(-50%, calc(-100% - 8 * var(--calendar-size-unit))) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate(-50%, calc(-100% - 8 * var(--calendar-size-unit) + 10 * var(--calendar-size-unit))) scale(0.9);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .streak-day-summary {
+    .streak-day-summary,
+    .streak-day-summary.is-leaving {
         animation: none;
         transition: none;
     }
@@ -3250,9 +3301,9 @@ body[data-screen="room"] .floating-message {
     .dashboard-header::before,
     .header-nav,
     .dashboard-back-to-stats {
-        background-color: rgb(20 20 20 / 30%);
-        -webkit-backdrop-filter: blur(5px);
-        backdrop-filter: blur(5px);
+        background-color: var(--color-glass);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
     }
 
     .header-nav-btn {

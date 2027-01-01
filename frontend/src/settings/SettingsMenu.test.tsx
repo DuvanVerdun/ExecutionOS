@@ -42,7 +42,7 @@ describe('the settings menu', () => {
         expect(screen.getByRole('button', { name: 'Change password' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument();
         await userEvent.keyboard('{Escape}');
-        expect(screen.queryByRole('button', { name: 'Logout' })).toBeNull();
+        await vi.waitFor(() => { expect(screen.queryByRole('button', { name: 'Logout' })).toBeNull(); });
     });
 
     it('changes the language', async () => {

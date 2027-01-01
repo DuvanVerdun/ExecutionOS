@@ -1,6 +1,7 @@
 import { useRef, type ReactElement } from 'react';
 import { useDocumentEvent } from '../hooks/useDocumentEvent';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useLeaving } from '../hooks/useLeaving';
 import { useT, type TranslationKey } from '../i18n/i18n';
 import { useStore } from '../lib/store';
 import { SettingsIcon } from '../settings/SettingsIcon';
@@ -43,6 +44,7 @@ export function Header({ screen, className }: HeaderProps) {
     const streakButtonRef = useRef<HTMLButtonElement>(null);
     const streakPopupRef = useRef<HTMLDivElement>(null);
     const isStreakOpen = openStreakScreen === screen;
+    const { shown: shownPopup, isLeaving } = useLeaving(isStreakOpen ? true : null);
 
     useDocumentEvent('click', /** Close the consistency calendar on outside clicks. */ (event) => {
         if (openStreakScreen === null) return;
@@ -89,8 +91,8 @@ export function Header({ screen, className }: HeaderProps) {
                 <div
                     ref={streakPopupRef}
                     id={`${screen}-streak-popup`}
-                    className="streak-popup"
-                    style={{ display: isStreakOpen ? 'block' : 'none' }}
+                    className={isLeaving ? 'streak-popup is-leaving' : 'streak-popup'}
+                    style={{ display: shownPopup ? 'block' : 'none' }}
                 >
                     <StreakPopup screen={screen} />
                 </div>

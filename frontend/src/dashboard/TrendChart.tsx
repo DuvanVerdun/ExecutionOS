@@ -1,6 +1,7 @@
 import { useRef, useState, type MouseEvent } from 'react';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useKeepInWindow } from '../hooks/useKeepInWindow';
+import { useLeaving } from '../hooks/useLeaving';
 import { useRevealedWhenInView } from '../hooks/useRevealedWhenInView';
 import { useT } from '../i18n/i18n';
 import { at } from '../lib/arrays';
@@ -56,6 +57,7 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
     const plotWidth = shape.width - shape.left - shape.right;
     const plotHeight = shape.height - shape.top - shape.bottom;
     const [hoveredStart, setHoveredStart] = useState<string | null>(null);
+    const { shown: shownStart, isLeaving } = useLeaving(isRevealed ? hoveredStart : null);
     const today = formatLocalDate(new Date());
     const currentMonth = `${today.slice(0, 7)}-01`;
     const currentBucketStart = period === 'week' || period === 'month' ? today : currentMonth;
@@ -94,6 +96,7 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
     );
     const curvePath = createTrendCurvePath(points);
     const hoveredPoint = isRevealed ? points.find(/** Find the point under the mouse. */ (point) => point.bucket.bucket_start === hoveredStart) ?? null : null;
+    const summaryPoint = points.find(/** Find the point of the summary card, which stays while the card leaves. */ (point) => point.bucket.bucket_start === shownStart) ?? null;
     const sweepStart = points.length > 0 ? at(points, 0).x : 0;
     const sweepWidth = points.length > 1 ? at(points, points.length - 1).x - sweepStart : 1;
 
@@ -175,15 +178,15 @@ export function TrendChart({ buckets, period, metric }: TrendChartProps) {
                     </text>
                 ))}
             </svg>
-            {hoveredPoint && (
+            {summaryPoint && (
                 <div
                     ref={summaryRef}
-                    key={hoveredPoint.bucket.bucket_start}
-                    className="streak-day-summary dashboard-trend-summary"
+                    key={summaryPoint.bucket.bucket_start}
+                    className={isLeaving ? 'streak-day-summary dashboard-trend-summary is-leaving' : 'streak-day-summary dashboard-trend-summary'}
                     role="tooltip"
-                    style={{ left: `${hoveredPoint.x / shape.width * 100}%`, top: `${hoveredPoint.y / shape.height * 100}%` }}
+                    style={{ left: `${summaryPoint.x / shape.width * 100}%`, top: `${summaryPoint.y / shape.height * 100}%` }}
                 >
-                    <TrendSummary bucket={hoveredPoint.bucket} period={period} metric={metric} />
+                    <TrendSummary bucket={summaryPoint.bucket} period={period} metric={metric} />
                 </div>
             )}
         </div>

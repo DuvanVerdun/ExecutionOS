@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { CalendarDay, CalendarState } from '../types/dashboard';
 import { StreakPopup } from './StreakPopup';
 import { streakStore } from './streak';
@@ -103,7 +103,7 @@ describe('the summary card of a day', () => {
         render(<StreakPopup screen="plan" />);
         await userEvent.hover(circle(2));
         await userEvent.unhover(circle(2));
-        expect(screen.queryByRole('tooltip')).toBeNull();
+        await vi.waitFor(() => { expect(screen.queryByRole('tooltip')).toBeNull(); });
     });
 
     it('follows the mouse from one day to the next', async () => {
