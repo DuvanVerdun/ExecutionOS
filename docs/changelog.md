@@ -2,6 +2,21 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.13.0 — Review Moves Out of Focus (Jan 1, 2027)
+
+- Review has two new designs, and sessions take turns between them. In one, the ring of Focus shrinks and keeps the time
+  inside. In the other, a sheet comes over the timer, and the ring gets bold.
+- Focus turns into Review, and back, with an animation that carries the ring, the mission, the target and the time. On
+  desktop and on phones, in the web and the Android app.
+- When the target was reached, waves and sparks leave the ring, and the sheet design draws a check inside it.
+
+## v0.12.0 — Flame on Login and Register (Jan 1, 2027)
+
+- Login and Register have a new design, with the teal flame. It grows as the form is filled in and hops while it is sent. On desktop it stands beside the form.
+- On phones, the flame is above the form. When the keyboard leaves little height, it moves to the left of the title. The button
+  stays above the keyboard, unless the height is too short for the form, and then the page scrolls.
+- Register checks each password requirement while you type.
+
 ## v0.11.4 — No Navigation Over the Keyboard (Jan 1, 2027)
 
 - On Android, the bottom navigation hides while the keyboard is open, so it no longer covers the button of the Plan screen.

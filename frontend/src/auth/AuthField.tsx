@@ -51,6 +51,7 @@ export function AuthField({
                         type="button"
                         className="password-visibility-btn"
                         aria-label={isVisible ? t('auth.hidePassword') : t('auth.showPassword')}
+                        onMouseDown={(event) => { event.preventDefault(); }}
                         onClick={() => { setIsVisible(!isVisible); }}
                     >
                         <svg

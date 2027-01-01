@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, type TextInputInstance } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { login } from '@/auth/api';
+import { AuthScreen } from '@/auth/AuthScreen';
+import { getLoginProgress } from '@/auth/progress';
 import { AuthField } from '@/components/AuthField';
-import { AuthScreen } from '@/components/AuthScreen';
 import { Button } from '@/components/Button';
 import { useT } from '@/i18n/i18n';
 import { errorCode } from '@/lib/errors';
@@ -43,25 +44,31 @@ export default function LoginScreen() {
     }
 
     return (
-        <AuthScreen title={t('auth.login.title')}>
+        <AuthScreen
+            title={t('auth.login.title')} progress={getLoginProgress(email, password)} isSubmitting={isSubmitting}
+            footer={(
+                <Pressable accessibilityRole="link" style={styles.switchArea} onPress={() => { router.replace('/register'); }}>
+                    <Text style={[styles.switch, styles.switchAction]}>{t('auth.login.switchToRegister')}</Text>
+                </Pressable>
+            )}
+        >
             <AuthField
-                label={t('auth.login.emailLabel')} value={email} error={emailError} autoComplete="email"
+                raisedLabel="inside" label={t('auth.login.emailLabel')} value={email} error={emailError} autoComplete="email"
                 keyboardType="email-address" returnKeyType="next" onSubmitEditing={() => { passwordRef.current?.focus(); }}
                 onChangeText={(value) => { setEmail(value); setEmailError(''); setGeneralError(''); }}
             />
             <AuthField
-                inputRef={passwordRef} isPassword label={t('auth.passwordLabel')} value={password} error={passwordError}
+                inputRef={passwordRef} isPassword raisedLabel="inside" label={t('auth.passwordLabel')} value={password} error={passwordError}
                 autoComplete="current-password" returnKeyType="go" onSubmitEditing={() => { void handleLogin(); }}
                 onChangeText={(value) => { setPassword(value); setPasswordError(''); setGeneralError(''); }}
             />
             {generalError !== '' && <Text style={styles.error}>{generalError}</Text>}
-            <Button
-                disabled={isSubmitting} label={isSubmitting ? t('auth.login.submitting') : t('auth.login.submit')}
-                onPress={() => { void handleLogin(); }}
-            />
-            <Pressable accessibilityRole="link" onPress={() => { router.replace('/register'); }}>
-                <Text style={styles.switch}>{t('auth.login.switchToRegister')}</Text>
-            </Pressable>
+            <View style={styles.submit}>
+                <Button
+                    disabled={isSubmitting} label={isSubmitting ? t('auth.login.submitting') : t('auth.login.submit')}
+                    onPress={() => { void handleLogin(); }}
+                />
+            </View>
         </AuthScreen>
     );
 }
@@ -70,14 +77,24 @@ const styles = StyleSheet.create({
     error: {
         color: colors.cta,
         fontFamily: fonts.regular,
-        fontSize: 16,
-        lineHeight: 22
+        fontSize: 15,
+        lineHeight: 20
+    },
+    submit: {
+        marginTop: 8
+    },
+    switchArea: {
+        justifyContent: 'center',
+        minHeight: 44
     },
     switch: {
         color: colors.text,
         fontFamily: fonts.regular,
-        fontSize: 18,
-        textAlign: 'center',
+        fontSize: 17,
+        textAlign: 'center'
+    },
+    switchAction: {
+        color: colors.white,
         textDecorationLine: 'underline'
     }
 });

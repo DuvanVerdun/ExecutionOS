@@ -24,6 +24,11 @@ function placesOf(from: number, to: number): Place[] {
     });
 }
 
+/** Return the size of the flame for a streak, from 0 to 1. It is small on day 1 and whole from day 10. */
+function getFlameScale(streak: number): number {
+    return Math.min(1, 0.6 + streak * 0.04);
+}
+
 /** Draw the streak number. Each digit that changes rolls up, the units first and the next places an instant after. */
 function StreakNumber({ from, to }: { from: number; to: number }) {
     return (
@@ -49,7 +54,7 @@ export function StreakScreen() {
     return (
         <Screen name="streak" className="streak-screen">
             <div className="streak-celebration">
-                <Flame streak={to} />
+                <Flame scale={getFlameScale(to)} />
                 <div className="streak-details">
                     <StreakNumber from={from} to={to} />
                     <p className="streak-label">{to === 1 ? t('streak.celebration.dayOne') : t('streak.celebration.dayOther')}</p>

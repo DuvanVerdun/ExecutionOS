@@ -294,11 +294,11 @@
         animation: streak-ignite .8s cubic-bezier(.2, 1.4, .3, 1) .2s backwards;
     }
 
-    .streak-flame-hop {
+    .streak-screen .streak-flame-hop {
         animation: streak-hop .8s ease-out var(--streak-hop-delay);
     }
 
-    .streak-flame-shadow {
+    .streak-screen .streak-flame-shadow {
         animation: streak-hop-shadow .8s ease-out var(--streak-hop-delay);
     }
 

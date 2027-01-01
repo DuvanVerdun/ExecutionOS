@@ -58,9 +58,10 @@ src/
   shared/        navigation (which screen shows), last-screen, floating message, modals, Screen, ProgressRing,
                  LanguageToggle
   header/        Header, and moving between its screens
-  auth/          state, api, identity, logout, sign-out-watch, AuthShell, Register and Login screens
+  auth/          state, api, identity, logout, sign-out-watch, progress, layout, AuthShell, Register and Login screens
   session/       state, ui-state, records (live copy of the sessions), api (writes), timer, storage (active session +
-                 offline queue), sync, plan, focus, review, MissionCard, Plan, Focus and Review screens
+                 offline queue), sync, plan, focus, review, MissionCard, Plan screen, SessionScreen
+                 (Focus and Review), SessionRing, transition
   dashboard/     api, stats (derives the numbers), dashboard (state and loading flows), chart-math, TrendChart,
                  SummaryCards, SessionHistory, SessionCard, EditMissionModal, DashboardScreen
   streak/        api, calculate (derives the streak), streak (state and loading flows), StreakPopup, celebration,
@@ -105,6 +106,20 @@ area, then `mobile`, which holds the phone layout.
 - Reaching `login`, `register`, or `loading` clears the Dashboard data and stops listening to the sessions
   (`app/hooks.ts`).
 
+## Focus and Review
+
+- `focus` and `review` are two screens of `screenStore`, but `SessionScreen` draws both as two layers, `FocusLayer` and
+  `ReviewLayer`. Only the layer that shows can be used. The other one is `inert`, with its own layout.
+- Both layers have the ring, the mission, the target and the time. When the screen changes, `transition.ts` measures each
+  one in both layers and moves it from one place to the other. `styles/session.css` moves what only one layer has.
+  With reduced motion nothing moves.
+- `reviewDesign` of the active session says how its Review looks: `ring` or `sheet`. `takeNextReviewDesign` gives a new
+  session the design that the last one did not have. The last design is saved on the device, and the session keeps its
+  own in the saved work.
+- On Android, `app/session.tsx` is one route for both, and its `phase` parameter opens it on Review. `SharedPart` moves
+  what both layers have, `Entering` what only one has, and `motion.ts` has the curves. The sizes, delays and curves are
+  those of the web, so change them in both.
+
 ## Streak Screen
 
 - After a session is saved in Firestore, `loadStreakCelebration` reads the calendar of today. It is
@@ -121,6 +136,16 @@ area, then `mobile`, which holds the phone layout.
 - On desktop the flame stands beside the rest, drawn for 1440 by 800. On phones the screen is one column, drawn for 390
   by 844. `--streak-size-unit` scales both to the window. The Android app draws the phone column with the same sizes and
   scales it whole, so change the sizes in both.
+
+## Login and Register
+
+- `AuthShell` on the web and `AuthScreen` on Android draw the header, the flame and the title around a form. The flame is
+  the one of the streak screen. `auth/progress.ts` says how much of the form is filled in, which is the size of the flame.
+- On phones, `auth/layout.ts` chooses the layout from the height the keyboard leaves and the measured height of the form:
+  the flame above the title, beside it, or beside it without the header. It is the same file in both apps. Its heights are
+  drawn by `styles/mobile.css` and by the styles of `AuthScreen`, so change them together.
+- On the web the keyboard covers the page without resizing it. `useAuthLayout` follows `visualViewport`, and the page is fixed
+  to that visible part. On Android `KeyboardAvoidingView` leaves that height.
 
 ## Tab Icon
 
@@ -286,7 +311,7 @@ the web app. iPhone and the app stores are not part of it.
 ```
 src/
   app/           the screens. (auth)/ has login and register. (tabs)/ has plan, dashboard and settings.
-                 focus, review and streak sit above the tabs
+                 session (Focus and Review) and streak sit above the tabs
   components/    shared pieces
   header/        AppHeader, NavigationBar, and the frame that puts them around a tab
   hooks/ i18n/ lib/ types/   like the web
