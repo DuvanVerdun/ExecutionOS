@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { handleLogout } from '../auth/logout';
 import { useDocumentEvent } from '../hooks/useDocumentEvent';
+import { useLeaving } from '../hooks/useLeaving';
 import { useT } from '../i18n/i18n';
 import { LanguageToggle } from '../shared/LanguageToggle';
 import type { HeaderScreenName } from '../types/screens';
@@ -14,6 +15,7 @@ export function SettingsMenu({ screen }: { screen: HeaderScreenName }) {
     const [isOpen, setIsOpen] = useState(false);
     const [isChangingPassword, setIsChangingPassword] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
+    const { shown: shownMenu, isLeaving } = useLeaving(isOpen ? true : null);
 
     useDocumentEvent('click', /** Close the menu on outside clicks. */ (event) => {
         const container = containerRef.current;
@@ -36,8 +38,8 @@ export function SettingsMenu({ screen }: { screen: HeaderScreenName }) {
             >
                 <SettingsIcon />
             </button>
-            {isOpen && (
-                <div className="settings-menu">
+            {shownMenu && (
+                <div className={isLeaving ? 'settings-menu is-leaving' : 'settings-menu'}>
                     <div className="settings-menu-row">
                         <span>{t('settings.language')}</span>
                         <LanguageToggle />

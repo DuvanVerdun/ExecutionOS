@@ -18,7 +18,7 @@ jest.mock('firebase/auth', () => require('./firebase').authModule);
 jest.mock('firebase/firestore', () => require('./firebase').firestoreModule);
 jest.mock('expo-crypto', () => ({ randomUUID: () => require('node:crypto').randomUUID() }));
 jest.mock('expo-router', () => {
-    const router = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
+    const router = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), dismissTo: jest.fn(), navigate: jest.fn() };
     return { router, useRouter: () => router, useFocusEffect: jest.fn() };
 });
 jest.mock('expo-notifications', () => ({

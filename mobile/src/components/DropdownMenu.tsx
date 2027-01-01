@@ -1,10 +1,14 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, View, type HostInstance } from 'react-native';
+import { Modal, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, type HostInstance } from 'react-native';
+import { AnimatedPanel } from '@/components/AnimatedPanel';
+import { BlurBackground } from '@/components/BlurBackground';
+import { useLeaving } from '@/hooks/useLeaving';
 import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { colors, fonts } from '@/theme';
 
-/** The space between the button and its menu. */
+/** The space between the button and its menu, and where the menu comes from: toward the top right. */
 const MENU_GAP = 8;
+const MENU_FROM = { x: 10, y: -10 };
 
 /** Where the menu hangs: under the button, and lined up with its right side. */
 interface MenuPosition {
@@ -29,6 +33,7 @@ export function DropdownMenu({ label, icon, text, children }: DropdownMenuProps)
     const { width: windowWidth } = useWindowDimensions();
     const buttonRef = useRef<HostInstance>(null);
     const [position, setPosition] = useState<MenuPosition | null>(null);
+    const { shown: shownPosition, isLeaving } = useLeaving(position);
 
     /** Open the menu under the button. The measure leaves out the status bar, and the window of the menu starts above it, so the bar is added back. */
     function openMenu(): void {
@@ -55,12 +60,13 @@ export function DropdownMenu({ label, icon, text, children }: DropdownMenuProps)
                 {text !== undefined && <Text style={styles.value}>{text}</Text>}
                 {icon}
             </Pressable>
-            <Modal animationType="fade" statusBarTranslucent transparent visible={position !== null} onRequestClose={closeMenu}>
+            <Modal animationType="none" statusBarTranslucent transparent visible={shownPosition !== null} onRequestClose={closeMenu}>
                 <Pressable accessibilityLabel={t(label)} style={StyleSheet.absoluteFill} onPress={closeMenu} />
-                {position !== null && (
-                    <View accessibilityRole="menu" style={[styles.menu, position]}>
+                {shownPosition !== null && (
+                    <AnimatedPanel accessibilityRole="menu" from={MENU_FROM} isLeaving={isLeaving} origin="top right" style={[styles.menu, shownPosition]}>
+                        <BlurBackground />
                         {children(closeMenu)}
-                    </View>
+                    </AnimatedPanel>
                 )}
             </Modal>
         </>
@@ -121,16 +127,16 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: colors.border,
         borderRadius: 24,
-        backgroundColor: colors.surface
+        overflow: 'hidden'
     },
     item: {
         paddingVertical: 14,
         paddingHorizontal: 24,
         borderRadius: 16,
-        backgroundColor: colors.page
+        backgroundColor: 'rgba(11, 11, 11, 0.35)'
     },
     itemSelected: {
-        backgroundColor: colors.menuSelected
+        backgroundColor: 'rgba(255, 255, 255, 0.08)'
     },
     itemLabel: {
         color: colors.text,

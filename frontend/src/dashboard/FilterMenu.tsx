@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useDocumentEvent } from '../hooks/useDocumentEvent';
+import { useLeaving } from '../hooks/useLeaving';
 import { useT, type PlainTranslationKey } from '../i18n/i18n';
 
 interface FilterMenuProps<Value extends string> {
@@ -15,6 +16,7 @@ export function FilterMenu<Value extends string>({ label, options, selected, onS
     const t = useT();
     const [isOpen, setIsOpen] = useState(false);
     const filterRef = useRef<HTMLDivElement>(null);
+    const { shown: shownMenu, isLeaving } = useLeaving(isOpen ? true : null);
     const selectedLabel = t(options.find((option) => option.value === selected)?.label ?? label);
 
     useDocumentEvent('click', /** Close the menu when a click occurs outside it. */ (event) => {
@@ -35,8 +37,8 @@ export function FilterMenu<Value extends string>({ label, options, selected, onS
                 <span>{selectedLabel}</span>
                 <span className="material-symbols-outlined" aria-hidden="true">expand_more</span>
             </button>
-            {isOpen && (
-                <div className="dashboard-filter-menu" role="menu" aria-label={t(label)}>
+            {shownMenu && (
+                <div className={isLeaving ? 'dashboard-filter-menu is-leaving' : 'dashboard-filter-menu'} role="menu" aria-label={t(label)}>
                     {options.map(/** Draw the button of one option. The selected one is checked. */ (option) => (
                         <button
                             key={option.value}

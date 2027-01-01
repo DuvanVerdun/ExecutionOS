@@ -22,9 +22,10 @@ async function openMenu(): Promise<void> {
 /** Fill the three password fields and send them. */
 async function changePassword(current: string, next: string, confirmation: string): Promise<void> {
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    await vi.waitFor(() => { expect(screen.queryByRole('button', { name: 'Logout' })).toBeNull(); });
     if (current) await userEvent.type(screen.getByLabelText('Current password'), current);
     await userEvent.type(screen.getByLabelText('New password'), next);
-    await userEvent.type(screen.getByLabelText('Confirm new password'), confirmation);
+    await userEvent.type(screen.getByLabelText('Confirm password'), confirmation);
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
 }
 
@@ -42,7 +43,7 @@ describe('the settings menu', () => {
         expect(screen.getByRole('button', { name: 'Change password' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument();
         await userEvent.keyboard('{Escape}');
-        expect(screen.queryByRole('button', { name: 'Logout' })).toBeNull();
+        await vi.waitFor(() => { expect(screen.queryByRole('button', { name: 'Logout' })).toBeNull(); });
     });
 
     it('changes the language', async () => {

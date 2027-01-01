@@ -86,6 +86,7 @@ describe('hovering the chart', () => {
         const plot = renderRevealedWeek('time');
         hoverAt(plot, 70);
         fireEvent.mouseLeave(plot);
+        act(() => { vi.advanceTimersByTime(150); });
         expect(screen.queryByRole('tooltip')).toBeNull();
     });
 

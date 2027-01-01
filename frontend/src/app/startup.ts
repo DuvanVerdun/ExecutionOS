@@ -50,12 +50,13 @@ export async function retryInitialization(): Promise<void> {
 
 /** Open the screen that the user had before a reload. Open Plan when there is none. */
 async function openLastScreen(userId: string, currentScreen: ScreenName): Promise<void> {
-    if (loadLastScreen(userId) === 'dashboard') {
+    const lastScreen = loadLastScreen(userId);
+    if (lastScreen === 'dashboard') {
         await goToHeaderScreen('dashboard', currentScreen);
-    } else {
-        navigateTo('plan', currentScreen);
-        await loadStreak();
+        return;
     }
+    navigateTo(lastScreen ?? 'plan', currentScreen);
+    await loadStreak();
 }
 
 /** Restore work or retry a pending Finish after authentication. Nobody signed in sees Login. */

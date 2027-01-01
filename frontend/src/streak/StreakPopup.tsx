@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useKeepInWindow } from '../hooks/useKeepInWindow';
+import { useLeaving } from '../hooks/useLeaving';
 import { useT, type TranslationKey } from '../i18n/i18n';
 import { at } from '../lib/arrays';
 import { formatLocalDate, formatMonthAndYear, parseLocalDate } from '../lib/dates';
@@ -31,12 +32,12 @@ interface HoveredDay {
  * Draw the summary card of a day: its sessions and its time.
  * It is drawn in the page body, because the calendar popup clips and blurs everything inside it.
  */
-function DaySummaryCard({ hovered }: { hovered: HoveredDay }) {
+function DaySummaryCard({ hovered, isLeaving }: { hovered: HoveredDay; isLeaving: boolean }) {
     const { day } = hovered;
     const cardRef = useRef<HTMLDivElement>(null);
     useKeepInWindow(cardRef);
     return createPortal(
-        <div ref={cardRef} className="streak-day-summary" role="tooltip" style={{ left: hovered.x, top: hovered.y }}>
+        <div ref={cardRef} className={isLeaving ? 'streak-day-summary is-leaving' : 'streak-day-summary'} role="tooltip" style={{ left: hovered.x, top: hovered.y }}>
             <DaySummaryContent day={day} detailClassName="streak-day-summary-detail" />
         </div>,
         document.body
@@ -48,6 +49,7 @@ export function StreakPopup({ screen }: { screen: HeaderScreenName }) {
     const t = useT();
     const { view, calendar, restDaysRemaining, totalWorkedDays, openScreen } = useStore(streakStore);
     const [hovered, setHovered] = useState<HoveredDay | null>(null);
+    const { shown: shownDay, isLeaving } = useLeaving(openScreen === screen ? hovered : null);
     if (view === 'idle') return null;
 
     const isLoading = view === 'loading';
@@ -105,7 +107,7 @@ export function StreakPopup({ screen }: { screen: HeaderScreenName }) {
                     );
                 })}
             </div>
-            {hovered !== null && openScreen === screen && <DaySummaryCard key={hovered.day.date} hovered={hovered} />}
+            {shownDay !== null && <DaySummaryCard key={shownDay.day.date} hovered={shownDay} isLeaving={isLeaving} />}
             {isLoading ? (
                 <div className="dashboard-skeleton streak-calendar-loading-footer" aria-hidden="true" />
             ) : (

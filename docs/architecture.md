@@ -67,7 +67,7 @@ src/
                  SessionHistory, DashboardScreen
   streak/        api, calculate (derives the streak), streak (state and loading flows), StreakPopup, celebration,
                  pledges, StreakScreen
-  settings/      SettingsMenu, PasswordModal, password
+  settings/      SettingsMenu (desktop), SettingsScreen (phones), PasswordModal, password
 ```
 
 - **Arrows go down.** `main` → `app` → features → `shared` → `lib` and `config`.
@@ -89,7 +89,7 @@ src/
 
 ## Screens and Navigation
 
-- Screens: `loading`, `register`, `login`, `plan`, `focus`, `review`, `streak`, `dashboard`.
+- Screens: `loading`, `register`, `login`, `plan`, `focus`, `review`, `streak`, `dashboard`, `settings` (phones only).
   There is no URL router. `screenStore` holds the screen, and `navigateTo` only follows the transitions
   that `shared/navigation.ts` allows.
 - **Startup** (`app/startup.ts`): waits for Firebase to restore the sign-in. Not signed in goes to `login`. Signed in
@@ -144,7 +144,8 @@ its next tick. `public/favicon.svg` is the idle ring, and `favicon.png` is the f
 - Components call `useT()`, so they redraw when the language changes. Plain code (logic
   files) imports `t`.
 - **The language.** Spanish is the default. `setLanguage` saves it in `localStorage` (`executionOS_language`)
-  and sets `<html lang>`. The settings menu and the Login and Register screens have the language choice (`shared/LanguageToggle.tsx`).
+  and sets `<html lang>`. Settings and the Login and Register screens have the language choice (`shared/LanguageToggle.tsx`
+  on the desktop menu, Login and Register).
 - Plurals use two keys (`…One`, `…Other`) and the code picks one.
 - **Dates and units.** `lib/dates.ts` formats dates with `Intl` and `getLocale()` (`es` or `en-US`).
   `lib/durations.ts` takes the units `min` and `seg` from keys (`common.minutesShort`, `common.secondsLong`).
@@ -320,8 +321,21 @@ development-environment accidents.
 - There is one mobile layout, for windows up to 950 px wide. `MOBILE_MEDIA_QUERY` in `config.ts` and the
   `@media (max-width: 950px)` blocks under "Mobile Styles" at the end of `style.css` say the same number.
   `useIsMobile` reads it in React.
-- The header navigation moves to a bar at the bottom, with icons instead of text.
+- The header is flat and full width. Its navigation moves to a floating pill at the bottom, with icons instead of
+  text, and Settings is its third button and a screen.
 - Desktop must stay as it is. A change for phones goes inside those blocks.
+
+## Blur and Menus
+
+- What floats over the page lets it show through, blurred by 10 px. The phone header, navigation and button back to the
+  top use `--color-glass-bar` (35% color). Menus, the calendar, summary cards, modals and messages use `--color-glass`
+  (80%). The desktop header keeps its own.
+- A blurred element is the shape it draws: never blur a full-width wrapper around a smaller bar.
+- Menus and summary cards take 0.15 s to appear and to leave. `useLeaving` keeps a closed one on screen while it leaves,
+  and `PANEL_ANIMATION_MS` is the same time as in `style.css`.
+- On Android, `BlurBackground` draws the same with `expo-blur`, and `AnimatedPanel` the same movement. A blur shows the
+  content of a `BlurTargetView` and must not be inside it: `ScreenFrame` gives the screen, and the calendar gives its
+  days to the summary of a day. Android 11 and older show the color without the blur.
 
 ## Mobile App
 
@@ -340,7 +354,7 @@ the web app. iPhone and the app stores are not part of it.
 
 ```
 src/
-  app/           the screens. (auth)/ has login and register. (tabs)/ has plan and dashboard.
+  app/           the screens. (auth)/ has login and register. (tabs)/ has plan, dashboard and settings.
                  focus, review and streak sit above the tabs
   components/    shared pieces
   hooks/ i18n/ lib/ types/   like the web
@@ -350,7 +364,8 @@ src/
 
 - **The web is the reference.** The logic of each feature is a copy of the web's, with the same file names. It is
   plain TypeScript, and state lives in the same small store (`lib/store.ts`). Only what a phone changes is different.
-- **Navigation** is Expo Router. The tabs sit under a stack. Signed-in screens and signed-out screens are
+- **Navigation** is Expo Router. The tabs sit under a stack. The library's tab bar is hidden: `ScreenFrame` draws the
+  header and `NavigationBar` over each tab's content, so both can blur it. Signed-in screens and signed-out screens are
   separate groups (`Stack.Protected`), so a lost sign-in leaves the signed-in screens at once. On Focus, Review and the
   streak screen, the Android back button does nothing, so work is never left running behind another screen.
 - **Saved work** is in AsyncStorage: the sign-in, the active session, the offline queue and the language. A session

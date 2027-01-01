@@ -168,7 +168,7 @@ export const en = {
     'settings.passwordText': 'Changing it signs you out of your other devices.',
     'settings.currentPassword': 'Current password',
     'settings.newPassword': 'New password',
-    'settings.confirmPassword': 'Confirm new password',
+    'settings.confirmPassword': 'Confirm password',
     'settings.currentPasswordRequired': 'Enter your current password.',
     'settings.passwordWrong': 'The current password is not correct.',
     'settings.passwordMismatch': "The passwords don't match.",

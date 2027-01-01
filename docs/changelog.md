@@ -3,6 +3,13 @@
 Each version is a meaningful product step. Small fixes and polish get their
 own commits, not their own entry.
 
+## v0.10 — Phone Redesign (Jan 1, 2027)
+
+- On phones, the bottom navigation is a floating pill with icons only, and Settings is its third button and its own screen.
+- The phone header is flat and full width.
+- Menus, the calendar and its day summary let the page show through, blurred, and animate as they open and close.
+- The password window and the time question look tidier on phones.
+
 ## v0.9 — Firebase (Dec 31, 2026)
 
 - Accounts and data moved to Firebase, with the existing users, passwords and sessions.

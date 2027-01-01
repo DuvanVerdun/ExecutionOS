@@ -8,7 +8,9 @@
     --color-cta: #ed3535;
     --color-text: #b8b5b3;
     --color-white: #ffffff;
-    --color-menu-selected: color-mix(in srgb, var(--color-page) 70%, var(--color-surface));
+    /* what lets the page show through, blurred: the bars of the phone layout and its button back to the top, and everything else */
+    --color-glass-bar: rgb(20 20 20 / 35%);
+    --color-glass: rgb(20 20 20 / 80%);
 
     /* shadow of the app header and of every menu that hangs from it */
     --shadow-raised: 0 6px 16px rgb(0 0 0 / 35%);
@@ -73,7 +75,8 @@ p, h1, h2, h3 {
 .plan-screen,
 .focus-screen,
 .review-screen,
-.dashboard-screen {
+.dashboard-screen,
+.settings-screen {
     display: none;
 }
 
@@ -634,7 +637,9 @@ button {
     --header-gap: clamp(24px, 4.166667vw, 96px);
     --header-avatar-size: clamp(28px, 2.5vw, 64px);
     --header-height: clamp(48px, 4.166667vw, 96px);
-    --header-panel-gap: clamp(10px, 0.833333vw, 20px);
+    --header-streak-size: clamp(14px, 1.25vw, 30px);
+    /* The menus hang as far under the header as the streak button ends above its bottom. The button is 1.95 times its font size high. */
+    --header-panel-gap: calc((var(--header-height) - 1.95 * var(--header-streak-size)) / 2 + 1px);
     top: var(--header-offset);
     height: var(--header-height);
     padding: 0 var(--header-padding);
@@ -775,8 +780,7 @@ button {
     cursor: default;
 }
 
-#plan-streak-btn,
-#dashboard-streak-btn {
+.streak-btn {
     /* The padding is paid back by the negative margin, so the button keeps the place it had. */
     padding: 0.35em 0.6em;
     margin: -0.35em -0.6em;
@@ -785,22 +789,20 @@ button {
     background: none;
     color: var(--color-white);
     font-family: inherit;
-    font-size: clamp(14px, 1.25vw, 30px);
+    font-size: var(--header-streak-size);
+    line-height: 1.25;
     font-weight: bold;
     white-space: nowrap;
     cursor: pointer;
     transition: background-color .2s ease;
 }
 
-#plan-streak-btn:hover,
-#dashboard-streak-btn:hover,
-#plan-streak-btn[aria-expanded='true'],
-#dashboard-streak-btn[aria-expanded='true'] {
+.streak-btn:hover,
+.streak-btn[aria-expanded='true'] {
     background-color: var(--color-surface-selected);
 }
 
-#plan-streak-popup,
-#dashboard-streak-popup {
+.streak-popup {
     --calendar-size-unit: clamp(0.625px, 0.052083333vw, 1.25px);
     position: absolute;
     top: calc(100% + var(--header-panel-gap));
@@ -817,19 +819,38 @@ button {
 }
 
 /* The streak calendar and every menu grow out of their top right corner when they open. */
-#plan-streak-popup,
-#dashboard-streak-popup,
+.streak-popup,
 .dashboard-session-menu,
 .dashboard-filter-menu,
 .settings-menu {
     transform-origin: 100% 0;
-    animation: header-panel-in .3s cubic-bezier(.2, .8, .2, 1) both;
+    animation: header-panel-in .15s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+/* What closes leaves the way it came, and can no longer be clicked. */
+.streak-popup.is-leaving,
+.dashboard-session-menu.is-leaving,
+.dashboard-filter-menu.is-leaving,
+.settings-menu.is-leaving {
+    animation: header-panel-out .15s cubic-bezier(.4, 0, .8, .2) both;
+    pointer-events: none;
+}
+
+@keyframes header-panel-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translate(10px, -10px) scale(0.9);
+    }
 }
 
 @keyframes header-panel-in {
     from {
         opacity: 0;
-        transform: translateY(-10px) scale(0.9);
+        transform: translate(10px, -10px) scale(0.9);
     }
     to {
         opacity: 1;
@@ -838,17 +859,19 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #plan-streak-popup,
-    #dashboard-streak-popup,
+    .streak-popup,
     .dashboard-session-menu,
     .dashboard-filter-menu,
-    .settings-menu {
+    .settings-menu,
+    .streak-popup.is-leaving,
+    .dashboard-session-menu.is-leaving,
+    .dashboard-filter-menu.is-leaving,
+    .settings-menu.is-leaving {
         animation: none;
     }
 }
 
-#plan-streak-popup,
-#dashboard-streak-popup,
+.streak-popup,
 .dashboard-session-menu,
 .dashboard-filter-menu,
 .settings-menu {
@@ -1136,6 +1159,89 @@ button {
 
 #plan-start-work-btn:hover:not(:disabled) {
     box-shadow: 0 0 calc(24 * var(--plan-size-unit)) rgb(237 53 53 / 55%);
+}
+
+/* Settings Screen Styles
+   Only the mobile layout has this screen. */
+
+.settings-screen {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    justify-content: flex-start;
+}
+
+.settings-content {
+    display: flex;
+    flex-direction: column;
+    width: min(480px, calc(100vw - 32px));
+    gap: 16px;
+}
+
+.settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 24px;
+    background-color: var(--color-surface);
+}
+
+.settings-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.settings-card-badge {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--color-surface-selected);
+    color: var(--color-white);
+}
+
+.settings-card-badge svg {
+    width: 22px;
+    height: 22px;
+}
+
+.settings-card-title {
+    color: var(--color-white);
+    font-size: 20px;
+    line-height: 1.25;
+}
+
+.settings-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.settings-option {
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background-color: var(--color-page);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1.25;
+    cursor: pointer;
+}
+
+.settings-option[aria-pressed='true'] {
+    border-color: var(--color-white);
+    background-color: var(--color-surface-selected);
+    color: var(--color-white);
+}
+
+.settings-card .settings-menu-btn {
+    font-size: 18px;
+    text-align: center;
 }
 
 /* Focus Screen Styles */
@@ -2093,7 +2199,7 @@ button {
 }
 
 .dashboard-filter-menu button[aria-checked='true'] {
-    background-color: var(--color-menu-selected);
+    background-color: rgb(255 255 255 / 8%);
     color: var(--color-white);
 }
 
@@ -2445,11 +2551,14 @@ button {
     }
 
     .plan-header::before,
-    .dashboard-header::before,
-    #plan-streak-popup,
-    #dashboard-streak-popup,
-    .floating-message {
+    .dashboard-header::before {
         background-color: rgb(20 20 20 / 85%);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+    }
+
+    .floating-message {
+        background-color: var(--color-glass);
         -webkit-backdrop-filter: blur(16px);
         backdrop-filter: blur(16px);
     }
@@ -2745,7 +2854,7 @@ body[data-screen="room"] .floating-message {
 
 @supports (backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px)) {
     .modal-card {
-        background-color: rgb(20 20 20 / 85%);
+        background-color: var(--color-glass);
         -webkit-backdrop-filter: blur(16px);
         backdrop-filter: blur(16px);
     }
@@ -2754,12 +2863,24 @@ body[data-screen="room"] .floating-message {
         -webkit-backdrop-filter: blur(4px);
         backdrop-filter: blur(4px);
     }
+}
 
-    .streak-day-summary {
-        background-color: rgb(28 28 28 / 85%);
-        -webkit-backdrop-filter: blur(16px);
-        backdrop-filter: blur(16px);
-    }
+/* The menus, the calendar and the summary cards let what is behind them show through, blurred. So do the parts of the menus. */
+.streak-popup,
+.dashboard-session-menu,
+.dashboard-filter-menu,
+.settings-menu,
+.streak-day-summary {
+    background-color: var(--color-glass);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.settings-menu-row,
+.settings-menu .settings-menu-btn,
+.dashboard-session-menu-btn,
+.dashboard-filter-menu button {
+    background-color: rgb(11 11 11 / 35%);
 }
 
 /* Streak Screen Styles
@@ -3056,11 +3177,27 @@ body[data-screen="room"] .floating-message {
 
 .streak-day-summary {
     transform-origin: 50% 100%;
-    animation: landing-day-summary-in .3s cubic-bezier(.2, .8, .2, 1) both;
+    animation: landing-day-summary-in .15s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.streak-day-summary.is-leaving {
+    animation: day-summary-out .15s cubic-bezier(.4, 0, .8, .2) both;
+}
+
+@keyframes day-summary-out {
+    from {
+        opacity: 1;
+        transform: translate(-50%, calc(-100% - 8 * var(--calendar-size-unit))) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate(-50%, calc(-100% - 8 * var(--calendar-size-unit) + 10 * var(--calendar-size-unit))) scale(0.9);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .streak-day-summary {
+    .streak-day-summary,
+    .streak-day-summary.is-leaving {
         animation: none;
         transition: none;
     }
@@ -3106,28 +3243,32 @@ body[data-screen="room"] .floating-message {
 
 @media (max-width: 950px) {
     :root {
-        --mobile-nav-height: 64px;
-        --mobile-header-space: 84px;
-        --mobile-pill-inset: 28px;
+        --mobile-nav-height: 56px;
+        --mobile-nav-offset: 12px;
+        --mobile-nav-space: calc(var(--mobile-nav-height) + var(--mobile-nav-offset));
+        --mobile-header-space: 68px;
+        --mobile-header-inset: 16px;
     }
 
     .plan-header,
     .dashboard-header {
-        --header-offset: 12px;
+        --header-offset: 0px;
         --header-height: 56px;
-        --header-padding: var(--mobile-pill-inset);
+        --header-padding: var(--mobile-header-inset);
         --header-gap: 16px;
-        --header-avatar-size: 32px;
-        --header-panel-gap: min(12.8px, calc((100vw - 32px) / 28.75));
+        --header-streak-size: 18px;
+        border-width: 0 0 1px;
+        border-radius: 0;
+        box-shadow: none;
     }
 
     .plan-header {
-        left: 16px;
-        width: calc(100% - 32px);
+        left: 0;
+        width: 100%;
     }
 
     .dashboard-header {
-        width: calc(100% - 32px);
+        width: 100%;
     }
 
     .plan-header .wordmark,
@@ -3135,28 +3276,46 @@ body[data-screen="room"] .floating-message {
         font-size: 20px;
     }
 
-    #plan-streak-btn,
-    #dashboard-streak-btn {
+    .streak-btn {
         margin: 0;
-        font-size: 18px;
     }
 
+    .streak-popup {
+        right: var(--mobile-header-inset);
+    }
+
+    /* The blur is on the bar itself, and the bar is clipped to its own shape, so no strip of blur can show beside it. */
     .header-nav {
         position: fixed;
         z-index: 10;
         right: 0;
-        bottom: 0;
+        bottom: var(--mobile-nav-offset);
         left: 0;
         box-sizing: border-box;
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        width: min(80%, 320px);
         height: var(--mobile-nav-height);
-        padding: 8px 16px;
-        border-top: 1px solid var(--color-border);
-        background-color: rgb(20 20 20 / 85%);
-        -webkit-backdrop-filter: blur(16px);
-        backdrop-filter: blur(16px);
+        margin: 0 auto;
+        padding: 5px;
+        border: 1px solid var(--color-border);
+        border-radius: 999px;
+        clip-path: inset(0 round 999px);
+    }
+
+    .plan-header::before,
+    .dashboard-header::before,
+    .header-nav {
+        background-color: var(--color-glass-bar);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+
+    .dashboard-back-to-stats {
+        background-color: var(--color-glass-bar);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
     }
 
     .header-nav-btn {
@@ -3165,7 +3324,7 @@ body[data-screen="room"] .floating-message {
         place-items: center;
         padding: 0;
         margin: 0;
-        border-radius: 12px;
+        border-radius: 999px;
     }
 
     .header-nav-icon {
@@ -3185,26 +3344,31 @@ body[data-screen="room"] .floating-message {
 
     .header-nav-btn[aria-current='page'],
     .header-nav .user-icon[aria-current='page'] {
-        background-color: var(--color-surface-selected);
+        background-color: var(--color-border);
     }
 
     .plan-screen,
-    .dashboard-screen {
+    .dashboard-screen,
+    .settings-screen {
         box-sizing: border-box;
-        padding-bottom: calc(var(--mobile-nav-height) + 24px);
+        padding-bottom: calc(var(--mobile-nav-space) + 24px);
+    }
+
+    .settings-screen {
+        gap: 16px;
+        padding-top: var(--mobile-header-space);
     }
 
     .dashboard-back-to-stats {
         right: 16px;
-        bottom: calc(var(--mobile-nav-height) + 16px);
+        bottom: calc(var(--mobile-nav-space) + 16px);
         width: 48px;
         height: 48px;
     }
 
-    #plan-streak-popup,
-    #dashboard-streak-popup {
+    .streak-popup {
         --calendar-size-unit: min(0.8px, calc((100vw - 32px) / 460));
-        max-height: calc(100dvh - var(--header-offset) - var(--header-height) - var(--mobile-nav-height) - 32px);
+        max-height: calc(100dvh - var(--header-height) - var(--mobile-nav-space) - 24px);
     }
 
     .streak-day-summary {
@@ -3229,10 +3393,10 @@ body[data-screen="room"] .floating-message {
 @media (max-width: 950px) {
 
     .auth-header {
-        width: calc(100% - 32px);
+        width: 100%;
         height: 56px;
-        margin-top: 12px;
-        padding: 0 var(--mobile-pill-inset);
+        margin-top: 0;
+        padding: 0 var(--mobile-header-inset);
     }
 
     .auth-body {
@@ -3274,6 +3438,10 @@ body[data-screen="room"] .floating-message {
         flex: 1;
         height: auto;
         padding-top: 16px;
+    }
+
+    .plan-time-container h3 {
+        text-align: center;
     }
 
     .plan-input-section {
@@ -3508,16 +3676,35 @@ body[data-screen="room"] .floating-message {
     .modal-actions {
         flex-wrap: wrap;
     }
-}
 
-@media (max-width: 362px) {
-    :root {
-        --mobile-pill-inset: 20px;
+    /* The password window keeps the same space between its parts: the places for errors take none while empty. */
+    #password-form {
+        padding: 24px;
+        gap: 16px;
     }
-}
 
-@media (max-width: 340px) {
-    :root {
-        --mobile-pill-inset: 12px;
+    #password-form .modal-title {
+        font-size: 22px;
+    }
+
+    #password-form .auth-field {
+        gap: 0;
+    }
+
+    #password-form .auth-field-message {
+        min-height: 0;
+    }
+
+    #password-form .auth-password-guidance,
+    #password-form .form-error-message:not(:empty) {
+        margin-top: 6px;
+    }
+
+    #password-form .modal-field-error {
+        min-height: 0;
+    }
+
+    #password-form .modal-field-error:empty {
+        margin-top: -16px;
     }
 }
