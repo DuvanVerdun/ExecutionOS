@@ -1,9 +1,10 @@
-/** The screen that celebrates the first session of the day. It is one tall column, drawn for a 390 by 844 window and scaled
-   to fit any other. Everything comes in on one timeline: the flame lights up, the number rolls and the flame hops, then
-   today in the week, the two lines of the message, and the button last. */
+/** The screen that celebrates the first session of the day. On desktop the flame stands beside the rest, drawn for a 1440 by
+   800 window. The phone layout is one tall column. Both scale to fit the window. Everything comes in on one timeline: the
+   flame lights up, the number rolls and the flame hops, then today in the week, the two lines of the message, and the
+   button last. */
 
 .streak-screen {
-    --streak-size-unit: max(0.7px, min(1.25px, calc(100vw / 390), calc(100dvh / 844)));
+    --streak-size-unit: max(0.6px, min(1.6px, calc(100vw / 1440), calc(100dvh / 800)));
     --streak-roll-delay: 0.9s;
     --streak-hop-delay: 1.1s;
     --streak-today-delay: 1.5s;
@@ -14,20 +15,22 @@
 }
 
 .streak-celebration {
-    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: calc(96 * var(--streak-size-unit));
+}
+
+.streak-details {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    width: calc(390 * var(--streak-size-unit));
-    height: calc(844 * var(--streak-size-unit));
-    padding: calc(40 * var(--streak-size-unit)) calc(24 * var(--streak-size-unit)) calc(32 * var(--streak-size-unit));
-    text-align: center;
+    align-items: flex-start;
+    width: calc(480 * var(--streak-size-unit));
 }
 
 /** The flame grows with the streak from its base, and keeps the same room on the screen. */
 .streak-flame {
-    width: calc(240 * var(--streak-size-unit));
-    height: calc(290 * var(--streak-size-unit));
+    width: calc(440 * var(--streak-size-unit));
+    height: calc(532 * var(--streak-size-unit));
     overflow: visible;
     transform: scale(var(--flame-scale));
     transform-origin: 50% 100%;
@@ -65,9 +68,8 @@
 
 .streak-number {
     display: flex;
-    margin-top: calc(16 * var(--streak-size-unit));
     color: var(--color-reward);
-    font-size: calc(128 * var(--streak-size-unit));
+    font-size: calc(200 * var(--streak-size-unit));
     font-weight: bold;
     font-variant-numeric: tabular-nums;
     line-height: 1.05;
@@ -89,7 +91,7 @@
 }
 
 .streak-label {
-    font-size: calc(28 * var(--streak-size-unit));
+    font-size: calc(36 * var(--streak-size-unit));
     line-height: 1.25;
 }
 
@@ -97,17 +99,17 @@
     display: flex;
     flex-direction: column;
     gap: calc(4 * var(--streak-size-unit));
-    margin-top: auto;
+    margin-top: calc(32 * var(--streak-size-unit));
     color: var(--color-white);
-    font-size: calc(19 * var(--streak-size-unit));
+    font-size: calc(24 * var(--streak-size-unit));
     line-height: 1.35;
 }
 
 .streak-week {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    display: flex;
+    justify-content: space-between;
     width: 100%;
-    margin: auto 0;
+    margin: calc(40 * var(--streak-size-unit)) 0;
     padding: 0;
     list-style: none;
 }
@@ -117,7 +119,7 @@
     flex-direction: column;
     align-items: center;
     gap: calc(8 * var(--streak-size-unit));
-    font-size: calc(14 * var(--streak-size-unit));
+    font-size: calc(18 * var(--streak-size-unit));
     line-height: 1.25;
 }
 
@@ -127,7 +129,7 @@
 }
 
 .streak-week-mark {
-    width: calc(38 * var(--streak-size-unit));
+    width: calc(48 * var(--streak-size-unit));
     fill: var(--color-border);
 }
 
@@ -163,14 +165,13 @@
 
 .streak-continue-btn {
     width: 100%;
-    min-height: calc(60 * var(--streak-size-unit));
-    padding: calc(12 * var(--streak-size-unit));
+    padding: calc(18 * var(--streak-size-unit));
     border: none;
     border-radius: calc(12 * var(--streak-size-unit));
     background-color: var(--color-reward);
     color: var(--color-page);
     font-family: inherit;
-    font-size: calc(20 * var(--streak-size-unit));
+    font-size: calc(24 * var(--streak-size-unit));
     font-weight: bold;
     line-height: 1.25;
     cursor: pointer;

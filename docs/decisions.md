@@ -5,6 +5,11 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — Phone designs look the same on the web and in the Android app
+
+They are one product on a phone. A change to a phone screen goes to both. The stronger header and navigation of the Android app stay as
+the one exception.
+
 ## 2027-01-01 — The streak flame is our own teal drawing, without a face
 
 It replaces the emoji on the streak screen and in the header, and the button of that screen is teal too. It was chosen
