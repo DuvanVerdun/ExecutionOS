@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, View, type HostInstance } from 'react-native';
+import { Modal, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, type HostInstance } from 'react-native';
+import { MenuEntrance } from '@/components/MenuEntrance';
 import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { colors, fonts } from '@/theme';
 
@@ -55,12 +56,12 @@ export function DropdownMenu({ label, icon, text, children }: DropdownMenuProps)
                 {text !== undefined && <Text style={styles.value}>{text}</Text>}
                 {icon}
             </Pressable>
-            <Modal animationType="fade" statusBarTranslucent transparent visible={position !== null} onRequestClose={closeMenu}>
+            <Modal animationType="none" statusBarTranslucent transparent visible={position !== null} onRequestClose={closeMenu}>
                 <Pressable accessibilityLabel={t(label)} style={StyleSheet.absoluteFill} onPress={closeMenu} />
                 {position !== null && (
-                    <View accessibilityRole="menu" style={[styles.menu, position]}>
+                    <MenuEntrance accessibilityRole="menu" style={[styles.menu, position]}>
                         {children(closeMenu)}
-                    </View>
+                    </MenuEntrance>
                 )}
             </Modal>
         </>

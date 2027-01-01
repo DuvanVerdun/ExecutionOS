@@ -9,7 +9,7 @@ const METRICS = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top:
 async function renderBar(current: TabName): Promise<void> {
     await render(
         <SafeAreaProvider initialMetrics={METRICS}>
-            <NavigationBar blurTarget={{ current: null }} current={current} />
+            <NavigationBar current={current} />
         </SafeAreaProvider>
     );
 }

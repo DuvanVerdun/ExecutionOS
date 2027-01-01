@@ -11,11 +11,11 @@ import { showMessage } from '@/message';
 import { PasswordModal } from '@/settings/PasswordModal';
 import { colors, fonts } from '@/theme';
 
-/** The languages to choose from, each written as its short code. */
+/** The languages to choose from, each written in its own language. */
 const LANGUAGE_OPTIONS = [
-    { language: 'es', code: 'ES' },
-    { language: 'en', code: 'EN' }
-] as const satisfies readonly { language: Language; code: string }[];
+    { language: 'es', name: 'Español' },
+    { language: 'en', name: 'English' }
+] as const satisfies readonly { language: Language; name: string }[];
 
 /** Draw the Settings screen: the language, the password and the logout. */
 export default function SettingsScreen() {
@@ -51,7 +51,7 @@ export default function SettingsScreen() {
                                     style={[styles.option, isSelected && styles.optionSelected]}
                                     onPress={() => { void setLanguage(option.language); }}
                                 >
-                                    <Text style={[styles.label, isSelected && styles.labelSelected]}>{option.code}</Text>
+                                    <Text style={[styles.label, isSelected && styles.labelSelected]}>{option.name}</Text>
                                 </Pressable>
                             );
                         })}

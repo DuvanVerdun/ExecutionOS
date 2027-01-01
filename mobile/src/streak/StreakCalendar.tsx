@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { Button } from '@/components/Button';
+import { MenuEntrance } from '@/components/MenuEntrance';
 import { Pulse } from '@/components/Pulse';
 import { useT, type TranslationKey } from '@/i18n/i18n';
 import { at } from '@/lib/arrays';
@@ -178,10 +179,10 @@ export function StreakCalendar({ isOpen, onClose }: { isOpen: boolean; onClose: 
     const title = calendar.month === '' ? '' : formatMonthAndYear(parseLocalDate(`${calendar.month}-01`));
 
     return (
-        <Modal animationType="fade" transparent visible={isOpen} onRequestClose={onClose}>
+        <Modal animationType="none" transparent visible={isOpen} onRequestClose={onClose}>
             <SafeAreaView style={styles.overlay}>
                 <Pressable accessibilityLabel={t('header.openStreak')} style={StyleSheet.absoluteFill} onPress={onClose} />
-                <View style={styles.card}>
+                <MenuEntrance style={styles.card}>
                     <View style={styles.monthRow}>
                         <Pressable accessibilityLabel={t('streak.previousMonth')} accessibilityRole="button" hitSlop={8} onPress={() => { shiftStreakMonth(-1); }}>
                             <ChevronLeftIcon color={colors.white} />
@@ -192,7 +193,7 @@ export function StreakCalendar({ isOpen, onClose }: { isOpen: boolean; onClose: 
                         </Pressable>
                     </View>
                     <CalendarBody key={calendar.month} />
-                </View>
+                </MenuEntrance>
             </SafeAreaView>
         </Modal>
     );

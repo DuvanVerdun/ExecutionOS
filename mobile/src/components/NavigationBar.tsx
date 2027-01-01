@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import type { ComponentType, RefObject } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View, type HostInstance } from 'react-native';
+import type { ComponentType } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarBlur } from '@/components/BarBlur';
 import { NAVIGATION_HEIGHT, NAVIGATION_OFFSET } from '@/components/bars';
@@ -24,12 +24,10 @@ const MAX_WIDTH = 320;
 interface NavigationBarProps {
     /** The screen that shows. */
     current: TabName;
-    /** The content that the bar blurs. */
-    blurTarget: RefObject<HostInstance | null>;
 }
 
 /** Draw the pill that floats at the bottom, with icons only. Each button has the name of its screen for screen readers. */
-export function NavigationBar({ current, blurTarget }: NavigationBarProps) {
+export function NavigationBar({ current }: NavigationBarProps) {
     const t = useT();
     const router = useRouter();
     const insets = useSafeAreaInsets();
@@ -38,7 +36,7 @@ export function NavigationBar({ current, blurTarget }: NavigationBarProps) {
 
     return (
         <View accessibilityRole="tablist" style={[styles.bar, { width, left: (windowWidth - width) / 2, bottom: insets.bottom + NAVIGATION_OFFSET }]}>
-            <BarBlur target={blurTarget} />
+            <BarBlur />
             {DESTINATIONS.map(/** Draw the button of one screen. */ ({ name, href, title, Icon }) => {
                 const isCurrent = name === current;
                 return (

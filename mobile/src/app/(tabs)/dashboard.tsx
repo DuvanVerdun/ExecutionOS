@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BarBlur } from '@/components/BarBlur';
 import { useBarSpace } from '@/components/bars';
 import { Button } from '@/components/Button';
 import { ArrowUpIcon } from '@/components/icons';
@@ -90,7 +91,20 @@ export default function DashboardScreen() {
     );
 
     return (
-        <ScreenFrame tab="dashboard">
+        <ScreenFrame
+            tab="dashboard"
+            overlay={isPastStats && (
+                <Pressable
+                    accessibilityLabel={t('dashboard.backToStats')}
+                    accessibilityRole="button"
+                    style={[styles.backToStats, { bottom: space.bottom + 16 }]}
+                    onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); }}
+                >
+                    <BarBlur />
+                    <ArrowUpIcon color={colors.text} />
+                </Pressable>
+            )}
+        >
             <View style={styles.screen} onTouchStart={() => { setSelectedTrendStart(null); }}>
                 <FlatList
                     ref={listRef}
@@ -115,16 +129,6 @@ export default function DashboardScreen() {
                     onEndReachedThreshold={0.5}
                     onScroll={(event) => { setIsPastStats(event.nativeEvent.contentOffset.y > statsHeight); }}
                 />
-                {isPastStats && (
-                    <Pressable
-                        accessibilityLabel={t('dashboard.backToStats')}
-                        accessibilityRole="button"
-                        style={[styles.backToStats, { bottom: space.bottom + 16 }]}
-                        onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); }}
-                    >
-                        <ArrowUpIcon color={colors.text} />
-                    </Pressable>
-                )}
             </View>
         </ScreenFrame>
     );
@@ -209,6 +213,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: colors.border,
         borderRadius: 26,
-        backgroundColor: colors.surface
+        overflow: 'hidden'
     }
 });

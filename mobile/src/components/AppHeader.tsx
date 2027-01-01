@@ -1,5 +1,5 @@
-import { useState, type RefObject } from 'react';
-import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarBlur } from '@/components/BarBlur';
 import { HEADER_HEIGHT } from '@/components/bars';
@@ -10,7 +10,7 @@ import { StreakCalendar } from '@/streak/StreakCalendar';
 import { colors, fonts } from '@/theme';
 
 /** Draw the bar at the top of the screens, over their content: the wordmark and the streak. Touching the streak opens the consistency calendar. */
-export function AppHeader({ blurTarget }: { blurTarget: RefObject<HostInstance | null> }) {
+export function AppHeader() {
     const t = useT();
     const insets = useSafeAreaInsets();
     const { currentStreak } = useStore(streakStore);
@@ -24,7 +24,7 @@ export function AppHeader({ blurTarget }: { blurTarget: RefObject<HostInstance |
 
     return (
         <View style={[styles.header, { height: insets.top + HEADER_HEIGHT, paddingTop: insets.top }]}>
-            <BarBlur target={blurTarget} />
+            <BarBlur />
             <Text style={styles.wordmark}>ExecutionOS</Text>
             <Pressable accessibilityLabel={t('header.openStreak')} accessibilityRole="button" style={styles.streakButton} onPress={openCalendar}>
                 <Text style={styles.streak}>{`🔥 ${currentStreak ?? '—'}`}</Text>
