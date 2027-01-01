@@ -282,10 +282,11 @@ Firestore remains authoritative.
 then `missed`, which resets the streak. Today without work is `today`. The Dashboard summary has the days worked: the
 distinct local days with a session in the period.
 
-## AccPal
+## Together
 
-AccPal, a private app by the same owner, read finished work time from the old server. That stopped with v0.9, and
-connecting it to Firebase is pending (see the roadmap).
+Together, a private app by the same owner, reads when finished sessions ended and how long they were.
+`firebase/together-key.mjs` gives a person a key to a read-only account, and the security rules let that account read that
+person's sessions and nothing else. Running it again replaces the key.
 
 ## Dynamic DOM
 

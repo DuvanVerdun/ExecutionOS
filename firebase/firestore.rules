@@ -6,7 +6,8 @@ service cloud.firestore {
       allow get: if isOwner(userId);
 
       match /sessions/{sessionId} {
-        allow read, delete: if isOwner(userId);
+        allow read: if isOwner(userId) || isReaderOf(userId);
+        allow delete: if isOwner(userId);
         allow create: if isOwner(userId) && isSession(request.resource.data);
         allow update: if isOwner(userId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mission'])
@@ -16,6 +17,10 @@ service cloud.firestore {
 
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isReaderOf(userId) {
+      return request.auth != null && request.auth.token.get('readsSessionsOf', '') == userId;
     }
 
     function isMission(mission) {

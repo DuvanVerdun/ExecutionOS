@@ -15,7 +15,6 @@ to the doc that owns it.
 
 ## Leftovers
 
-- **AccPal** no longer receives work time. It needs a way to read it from Firebase.
 - **iPhone app and app stores:** the Android app is installed from an APK.
 - **Offline mode:** both apps only queue finished sessions, and opening them needs a connection.
 - **README screenshots** show the old header.
