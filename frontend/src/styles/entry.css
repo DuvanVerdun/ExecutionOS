@@ -231,11 +231,10 @@
     white-space: nowrap;
 }
 
-/** The label moves to the top of the field, inside it. */
 .auth-form .input {
     width: 100%;
     height: 60px;
-    padding: 20px 20px 4px;
+    padding: 0 20px;
     border: 1px solid var(--color-border);
     border-radius: 12px;
     color: var(--color-white);
@@ -254,21 +253,21 @@
     padding-right: 60px;
 }
 
-.auth-form .input-placeholder {
-    top: 18px;
-    left: 21px;
-    font-size: 18px;
-    line-height: 24px;
-}
-
+/** The label looks like a normal placeholder: it stays in its place and leaves when there is text. Screen readers still hear it. */
+.auth-form .input-placeholder,
 .auth-form .input:focus ~ .input-placeholder,
 .auth-form .input:not(:placeholder-shown) ~ .input-placeholder {
-    top: 7px;
+    top: 18px;
     left: 21px;
     padding: 0;
     background: none;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: 18px;
+    line-height: 24px;
+    transition: none;
+}
+
+.auth-form .input:not(:placeholder-shown) ~ .input-placeholder {
+    opacity: 0;
 }
 
 .auth-form .password-visibility-btn {

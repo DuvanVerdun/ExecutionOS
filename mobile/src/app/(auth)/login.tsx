@@ -53,12 +53,12 @@ export default function LoginScreen() {
             )}
         >
             <AuthField
-                raisedLabel="inside" label={t('auth.login.emailLabel')} value={email} error={emailError} autoComplete="email"
+                isLabelPlaceholder label={t('auth.login.emailLabel')} value={email} error={emailError} autoComplete="email"
                 keyboardType="email-address" returnKeyType="next" onSubmitEditing={() => { passwordRef.current?.focus(); }}
                 onChangeText={(value) => { setEmail(value); setEmailError(''); setGeneralError(''); }}
             />
             <AuthField
-                inputRef={passwordRef} isPassword raisedLabel="inside" label={t('auth.passwordLabel')} value={password} error={passwordError}
+                inputRef={passwordRef} isPassword isLabelPlaceholder label={t('auth.passwordLabel')} value={password} error={passwordError}
                 autoComplete="current-password" returnKeyType="go" onSubmitEditing={() => { void handleLogin(); }}
                 onChangeText={(value) => { setPassword(value); setPasswordError(''); setGeneralError(''); }}
             />
