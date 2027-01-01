@@ -1,0 +1,249 @@
+:root {
+    /** colors */
+    --color-page: #0b0b0b;
+    --color-surface: #141414;
+    --color-surface-selected: #1c1c1c;
+    --color-border: #333333;
+    --color-reward: #10c9bc;
+    --color-cta: #ed3535;
+    --color-text: #b8b5b3;
+    --color-white: #ffffff;
+    /** what lets the page show through, blurred: the bars of the phone layout and its button back to the top, and everything else */
+    --color-glass-bar: rgb(20 20 20 / 35%);
+    --color-glass: rgb(20 20 20 / 80%);
+
+    /** shadow of the app header and of every menu that hangs from it */
+    --shadow-raised: 0 6px 16px rgb(0 0 0 / 35%);
+
+    /** font sizes */
+    --body: 1rem;
+    --button: clamp(1.3rem, 1.4vw, 1.65rem);
+    --header: clamp(1.69rem, 1.82vw, 2.15rem);
+    --title: clamp(2.2rem, 2.37vw, 2.79rem);
+}
+
+@property --pct {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+
+@property --ring-pct {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+
+@property --ring-over {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+
+html {
+    scrollbar-gutter: stable;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-page);
+    color: var(--color-text);
+}
+
+p, h1, h2, h3 {
+    margin: 0;
+    user-select: none;
+}
+
+.screen {
+    font-family: 'Outfit', sans-serif;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+}
+
+.loading-screen {
+    display: flex;
+    gap: clamp(24px, 1.67vw, 32px);
+}
+
+.plan-screen,
+.focus-screen,
+.review-screen,
+.dashboard-screen,
+.settings-screen {
+    display: none;
+}
+
+.loading-screen,
+.plan-screen,
+.focus-screen,
+.review-screen {
+    height: 100vh;
+}
+
+.wordmark-centered-layout {
+    grid-template-rows: 1fr auto 1fr;
+    height: 100vh;
+    justify-content: center;
+    gap: 0;
+}
+
+.wordmark {
+    text-align: center;
+    font-size: var(--title);
+    color: var(--color-white);
+    user-select: none;
+}
+
+.card-header {
+    width: clamp(350px, 20.83vw, 400px);
+    text-align: center;
+    font-size: var(--title);
+    color: var(--color-white);
+    user-select: none;
+}
+
+.input {
+    box-sizing: border-box;
+    width: clamp(350px, 22vw, 425px);
+    padding: clamp(12px, 0.83vw, 16px) clamp(16px, 1.04vw, 20px);
+    border-radius: 8px;
+    border: 3px solid var(--color-border);
+    font-family: 'Outfit', sans-serif;
+    font-size: var(--button);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+
+    transition: .1s ease-in;
+}
+
+.input:focus {
+    border-color: var(--color-text);
+    outline: none;
+}
+
+.input-container {
+    position: relative;
+}
+
+.input-placeholder {
+    position: absolute;
+    font-size: var(--button);
+    left: clamp(18px, 1.15vw, 22px);
+    top: clamp(14px, 0.94vw, 18px);
+    pointer-events: none;
+
+    transition: .1s ease-in;
+}
+
+.input:focus ~ .input-placeholder,
+.input:not(:placeholder-shown) ~ .input-placeholder {
+    top: clamp(-17px, -0.89vw, -13px);
+    left: clamp(16px, 0.83vw, 20px); 
+    padding: 0 4px;
+    background-color: var(--color-surface);
+}
+
+.password-visibility-btn {
+    position: absolute;
+    right: clamp(16px, 1.04vw, 20px);
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.password-hide-icon,
+.password-show-icon {
+    display: block;
+}
+
+.password-hide-icon {
+    display: none;
+}
+
+.register-password-input-container .input,
+.login-password-input-container .input {
+    padding-right: clamp(48px, 3vw, 58px);
+}
+
+.form-error-message {
+    width: clamp(350px, 20.83vw, 400px);
+    color: var(--color-cta);
+    font-size: var(--button);
+    text-align: start;
+}
+
+button {
+    border-radius: 8px;
+    font-size: var(--button);
+    padding: clamp(16px, 1.04vw, 20px) clamp(32px, 2.08vw, 40px);
+
+    transition: .1s ease-in;
+    user-select: none;
+}
+
+.normal-button {
+    background-color: var(--color-surface);
+    border: 3px solid var(--color-border);
+    color: var(--color-text);
+}
+
+.normal-button:hover {
+    filter: brightness(1.1);
+}
+
+.cta-button {
+    background-color: var(--color-surface);
+    border: 3px solid var(--color-cta);
+    color: var(--color-cta);
+}
+
+.cta-button:hover {
+    filter: brightness(1.1);
+}
+
+.reward-button {
+    background-color: var(--color-reward);
+    border: none;
+    color: var(--color-page);
+}
+
+.white-filled-button {
+    background-color: var(--color-white);
+    border: none;
+    color: var(--color-page);
+}
+
+.white-filled-button:hover:not(:disabled) {
+    filter: brightness(0.85);
+}
+
+.switch-btn-container {
+    display: flex;
+    justify-content: end;
+    width: clamp(350px, 20.83vw, 400px);
+}
+
+.switch-btn {
+    background-color: var(--color-page);
+    color: var(--color-text);
+    border: 0;
+    padding: 0;
+}
+
+.switch-btn:hover {
+    filter: brightness(1.1);
+}

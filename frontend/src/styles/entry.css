@@ -1,0 +1,341 @@
+#loading-spinner-container {
+    display: flex;
+    min-height: 0;
+}
+
+.loading-retry-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: min(560px, calc(100vw - 48px));
+    box-sizing: border-box;
+    gap: clamp(24px, 1.67vw, 32px);
+}
+
+.loading-screen.has-loading-error .loading-retry-container {
+    padding: 32px;
+    border-radius: 24px;
+    background-color: var(--color-surface);
+}
+
+#loading-error-message, #loading-retry-btn {
+    display: none;
+}
+
+#loading-error-message {
+    font-size: var(--button);
+    text-align: center;
+}
+
+#loading-retry-btn {
+    border-width: 1px;
+    border-radius: 12px;
+    font-family: inherit;
+}
+
+#loading-retry-btn:disabled {
+    cursor: wait;
+    opacity: .7;
+}
+
+.loading-screen > .wordmark {
+    font-size: clamp(32px, 2.5vw, 36px);
+    line-height: 1.2;
+}
+
+/** The wordmark and the language toggle sit where they sit in the app header. */
+.auth-header {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 80%;
+    height: clamp(48px, 4.166667vw, 96px);
+    margin: clamp(16px, 1.666667vw, 40px) auto 0;
+    padding: 0 clamp(16px, 2.083333vw, 48px);
+    border: 1px solid transparent;
+}
+
+.auth-header > .wordmark {
+    font-size: clamp(28px, 2.5vw, 36px);
+    line-height: 1.2;
+    text-align: left;
+}
+
+/** language toggle: auth screens and settings menu */
+
+.language-toggle {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, calc(2.35em - 6px));
+    grid-auto-rows: calc(2.35em - 6px);
+    padding: 3px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-page);
+    font-size: clamp(14px, 1.25vw, 30px);
+}
+
+.language-toggle-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(2.35em - 6px);
+    border-radius: 50%;
+    background-color: var(--color-white);
+    box-shadow: 0 0 10px 0 rgb(255 255 255 / 30%);
+    transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+}
+
+.language-toggle[data-selected="1"] .language-toggle-thumb {
+    transform: translateX(100%);
+}
+
+.language-toggle-option {
+    position: relative;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 0.85em;
+    line-height: 1;
+    cursor: pointer;
+    transition: color .3s ease;
+}
+
+.language-toggle-option:hover {
+    color: var(--color-white);
+}
+
+.language-toggle-option.is-selected,
+.language-toggle-option.is-selected:hover {
+    color: var(--color-page);
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .language-toggle-thumb,
+    .language-toggle-option {
+        transition: none;
+    }
+}
+
+.auth-body {
+    align-self: center;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: clamp(48px, 6.94vw, 100px);
+    padding: 0 clamp(24px, 5.56vw, 80px) clamp(24px, 4vh, 48px);
+}
+
+.auth-column {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2.5vh, 24px);
+    width: clamp(480px, 38vw, 540px);
+}
+
+.register-card,
+.login-card {
+    box-sizing: border-box;
+    width: 100%;
+    padding: clamp(16px, 3vh, 40px) clamp(32px, 3.33vw, 48px);
+    background-color: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(16px, 3vh, 32px);
+    border-radius: 24px;
+}
+
+:is(.register-card, .login-card) .card-header {
+    width: 100%;
+    font-size: clamp(28px, 2.5vw, 36px);
+    line-height: 1.25;
+    color: var(--color-text);
+}
+
+#register-form,
+#login-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: clamp(8px, 1.6vh, 16px);
+}
+
+:is(.register-card, .login-card) .input-container {
+    width: 100%;
+}
+
+:is(.register-card, .login-card) .input {
+    width: 100%;
+    padding: clamp(10px, 1.6vh, 14px) 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    font-size: clamp(20px, 1.67vw, 24px);
+    line-height: 1.25;
+}
+
+:is(.register-card, .login-card) .input:focus {
+    border-color: var(--color-text);
+}
+
+:is(.register-card, .login-card) .input-placeholder {
+    top: calc(clamp(10px, 1.6vh, 14px) + 1px);
+    left: 25px;
+    font-size: clamp(20px, 1.67vw, 24px);
+    line-height: 1.25;
+}
+
+:is(.register-card, .login-card) .input:focus ~ .input-placeholder,
+:is(.register-card, .login-card) .input:not(:placeholder-shown) ~ .input-placeholder {
+    top: -9px;
+    left: 20px;
+    font-size: 14px;
+    line-height: 18px;
+}
+
+:is(.register-password-input-container, .login-password-input-container) .input {
+    padding-right: 60px;
+}
+
+.register-error-and-button-container,
+.login-error-and-button-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: clamp(8px, 1.6vh, 16px);
+}
+
+:is(.register-card, .login-card) .form-error-message {
+    width: 100%;
+    font-size: 16px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+:is(.register-card, .login-card) .form-error-message:empty {
+    display: block;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.auth-field-message {
+    min-height: 22.4px;
+}
+
+.auth-field:has(.auth-password-guidance) .auth-field-message {
+    min-height: 44.8px;
+}
+
+.auth-password-guidance {
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.auth-field-message:has(.form-error-message:not(:empty)) .auth-password-guidance {
+    display: none;
+}
+
+:is(.register-card, .login-card) .auth-general-error {
+    min-height: 22.4px;
+}
+
+.auth-switch-action {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+#register-submit-btn,
+#login-submit-btn {
+    width: 100%;
+    padding: 16px 24px;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--color-cta);
+    color: var(--color-white);
+    font-family: inherit;
+    font-size: clamp(20px, 1.67vw, 24px);
+    line-height: 1.25;
+    font-weight: bold;
+    cursor: pointer;
+    transition: filter .15s ease, box-shadow .15s ease;
+}
+
+#register-submit-btn:not(:disabled),
+#login-submit-btn:not(:disabled) {
+    box-shadow: 0 0 8px rgb(237 53 53 / 25%);
+}
+
+#register-submit-btn:hover:not(:disabled),
+#login-submit-btn:hover:not(:disabled) {
+    box-shadow: 0 0 16px rgb(237 53 53 / 40%);
+}
+
+:is(.register-card, .login-card) .switch-btn-container {
+    width: 100%;
+    justify-content: center;
+}
+
+:is(.register-card, .login-card) .switch-btn {
+    background: none;
+    font-family: inherit;
+    font-size: clamp(18px, 1.39vw, 20px);
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+:is(.register-card, .login-card) .input[aria-invalid="true"] {
+    border-color: var(--color-cta);
+}
+
+:is(.register-card, .login-card) .input[aria-invalid="true"]:focus ~ .input-placeholder {
+    color: var(--color-cta);
+}
+
+:is(.register-card, .login-card) .password-visibility-btn {
+    width: 40px;
+    height: 40px;
+    right: 12px;
+    filter: brightness(0.8);
+}
+
+:is(.register-card, .login-card) .password-visibility-btn:hover,
+:is(.register-card, .login-card) .password-visibility-btn:focus-visible {
+    filter: brightness(1);
+}
+
+:is(#register-submit-btn, #login-submit-btn):disabled {
+    cursor: wait;
+    filter: brightness(0.85);
+}
+
+@media (min-height: 900px) {
+    .auth-column {
+        width: clamp(540px, 31vw, 596px);
+    }
+
+    .register-card,
+    .login-card {
+        padding-block: 40px;
+    }
+}
+
+.login-card {
+    padding-block: clamp(32px, 6.5vh, 72px);
+    gap: clamp(28px, 4.6vh, 48px);
+}
+
+.login-error-and-button-container {
+    gap: 12px;
+}

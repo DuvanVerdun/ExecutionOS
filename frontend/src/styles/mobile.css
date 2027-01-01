@@ -1,0 +1,463 @@
+@media (max-width: 950px) {
+    :root {
+        --mobile-nav-height: 56px;
+        --mobile-nav-offset: 12px;
+        --mobile-nav-space: calc(var(--mobile-nav-height) + var(--mobile-nav-offset));
+        --mobile-header-space: 68px;
+        --mobile-header-inset: 16px;
+    }
+
+    .plan-header,
+    .dashboard-header {
+        --header-offset: 0px;
+        --header-height: 56px;
+        --header-padding: var(--mobile-header-inset);
+        --header-gap: 16px;
+        --header-streak-size: 18px;
+        border-width: 0 0 1px;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .plan-header {
+        left: 0;
+        width: 100%;
+    }
+
+    .dashboard-header {
+        width: 100%;
+    }
+
+    .plan-header .wordmark,
+    .dashboard-header .wordmark {
+        font-size: 20px;
+    }
+
+    .streak-btn {
+        margin: 0;
+    }
+
+    .streak-popup {
+        right: var(--mobile-header-inset);
+    }
+
+    /** The blur is on the bar itself, and the bar is clipped to its own shape, so no strip of blur can show beside it. */
+    .header-nav {
+        position: fixed;
+        z-index: 10;
+        right: 0;
+        bottom: var(--mobile-nav-offset);
+        left: 0;
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        width: min(80%, 320px);
+        height: var(--mobile-nav-height);
+        margin: 0 auto;
+        padding: 5px;
+        border: 1px solid var(--color-border);
+        border-radius: 999px;
+        clip-path: inset(0 round 999px);
+    }
+
+    .plan-header::before,
+    .dashboard-header::before,
+    .header-nav {
+        background-color: var(--color-glass-bar);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+
+    .dashboard-back-to-stats {
+        background-color: var(--color-glass-bar);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+
+    .header-nav-btn {
+        position: relative;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        margin: 0;
+        border-radius: 999px;
+    }
+
+    .header-nav-icon {
+        display: block;
+        width: 26px;
+        height: 26px;
+    }
+
+    .header-nav-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .header-nav-btn[aria-current='page'] {
+        background-color: var(--color-border);
+    }
+
+    .plan-screen,
+    .dashboard-screen,
+    .settings-screen {
+        box-sizing: border-box;
+        padding-bottom: calc(var(--mobile-nav-space) + 24px);
+    }
+
+    .settings-screen {
+        gap: 16px;
+        padding-top: var(--mobile-header-space);
+    }
+
+    .dashboard-back-to-stats {
+        right: 16px;
+        bottom: calc(var(--mobile-nav-space) + 16px);
+        width: 48px;
+        height: 48px;
+    }
+
+    .streak-popup {
+        --calendar-size-unit: min(0.8px, calc((100vw - 32px) / 460));
+        max-height: calc(100dvh - var(--header-height) - var(--mobile-nav-space) - 24px);
+    }
+
+    .streak-day-summary {
+        --calendar-size-unit: 0.75px;
+    }
+
+    .streak-day-summary {
+        margin-left: var(--tooltip-shift, 0px);
+        width: max-content;
+        max-width: calc(100vw - 32px);
+    }
+
+    .floating-message {
+        top: var(--mobile-header-space);
+        max-width: calc(100vw - 32px);
+    }
+}
+
+@media (max-width: 950px) {
+
+    .auth-header {
+        width: 100%;
+        height: 56px;
+        margin-top: 0;
+        padding: 0 var(--mobile-header-inset);
+    }
+
+    .auth-body {
+        padding: 16px 16px 32px;
+    }
+
+    .auth-column {
+        width: min(480px, 100%);
+        gap: 16px;
+    }
+
+    .register-card,
+    .login-card {
+        gap: 24px;
+        padding: 32px 20px;
+    }
+}
+
+@media (max-width: 950px) {
+
+    .language-toggle {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 950px) {
+    .plan-screen {
+        height: auto;
+        min-height: 100dvh;
+    }
+
+    .plan-container {
+        flex: 1;
+        height: auto;
+        padding-top: var(--mobile-header-space);
+    }
+
+    .plan-content {
+        flex: 1;
+        height: auto;
+        padding-top: 16px;
+    }
+
+    .plan-time-container h3 {
+        text-align: center;
+    }
+
+    .plan-input-section {
+        --plan-size-unit: 0.75px;
+        width: min(480px, calc(100vw - 32px));
+        min-height: 0;
+    }
+
+    .focus-screen {
+        padding: 16px;
+    }
+
+    #focus-timer-ring-container {
+        width: min(480px, 74dvh, calc(100vw - 32px));
+    }
+
+    .focus-display-container {
+        width: 66%;
+    }
+
+    #focus-mission-display {
+        font-size: min(18px, 4.6vw, 3.6dvh);
+    }
+
+    #focus-target-time-display {
+        font-size: 16px;
+    }
+
+    #focus-current-time-display {
+        flex: 0 0 auto;
+        font-size: min(64px, 15vw, 13dvh);
+    }
+
+    .focus-button-container .normal-button {
+        padding: 18px;
+    }
+
+    .review-screen {
+        padding: 0 16px;
+    }
+
+    .review-container {
+        width: min(480px, calc(100vw - 32px));
+        padding: 24px 20px;
+    }
+
+    .review-summary > div {
+        padding: 24px 8px;
+    }
+
+    #review-actual-time-display {
+        font-size: min(28px, 7vw);
+        overflow-wrap: normal;
+        text-wrap: balance;
+    }
+
+    .review-button-container {
+        gap: 12px;
+    }
+
+    .review-button-container button {
+        flex: 1;
+        padding: 14px 12px;
+        font-size: 18px;
+    }
+
+    .streak-screen {
+        --streak-size-unit: min(0.75px, calc(100vw / 560));
+        --streak-flame-size: calc(200 * var(--streak-size-unit));
+        padding: 24px;
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 950px) {
+    .dashboard-container {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .dashboard-content {
+        width: calc(100vw - 32px);
+        max-width: 560px;
+    }
+
+    .dashboard-content .dashboard-trend-plot {
+        align-self: center;
+        width: 100%;
+        max-width: 480px;
+    }
+
+    .dashboard-weekly-stats-container,
+    #dashboard-data-container {
+        width: 100%;
+    }
+
+    .dashboard-stats-header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .dashboard-content-title {
+        width: auto;
+        font-size: 22px;
+    }
+
+    .dashboard-period-controls {
+        gap: 8px;
+    }
+
+    .dashboard-period-navigation {
+        gap: 2px;
+        height: 40px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .dashboard-filter-btn {
+        height: 40px;
+        font-size: 14px;
+    }
+
+    .dashboard-summary-card {
+        gap: 8px;
+        padding: 16px;
+    }
+
+    .dashboard-summary-value {
+        font-size: 28px;
+    }
+
+    .dashboard-summary-label {
+        font-size: 16px;
+    }
+
+    .dashboard-loading {
+        --skeleton-summary-row-height: calc(2 * 16px + 28px * 1.15 + 8px + 16px * 1.25);
+    }
+
+    .dashboard-trend-section {
+        gap: 16px;
+        margin-bottom: 40px;
+        padding: 16px 4px 8px;
+    }
+
+    .dashboard-trend-header {
+        padding: 0 12px;
+    }
+
+    #dashboard-trend-chart,
+    .dashboard-skeleton-chart {
+        aspect-ratio: 360 / 260;
+    }
+
+    .dashboard-skeleton-chart {
+        min-height: 0;
+    }
+
+    #dashboard-sessions-list-container {
+        gap: 16px;
+    }
+
+    .dashboard-session-card {
+        padding: 20px 16px;
+    }
+
+    .dashboard-session-day-header {
+        flex-direction: column;
+        padding-bottom: 14px;
+    }
+
+    .dashboard-session-date {
+        font-size: 15px;
+    }
+
+    .dashboard-daily-summary,
+    .dashboard-session-times {
+        font-size: 14px;
+    }
+
+    .dashboard-session-row {
+        gap: 10px;
+        padding: 14px 0;
+    }
+
+    .dashboard-session-mission {
+        font-size: 16px;
+    }
+
+    .dashboard-session-completion {
+        gap: 8px;
+    }
+
+    .dashboard-session-percentage {
+        font-size: 15px;
+    }
+
+    .dashboard-session-ring {
+        width: 24px;
+    }
+
+    .dashboard-session-menu-slot {
+        width: 40px;
+    }
+
+    .dashboard-session-toggle-menu-icon {
+        padding: 8px;
+    }
+
+    .dashboard-error-message,
+    .empty-dashboard-cta-title {
+        font-size: 24px;
+    }
+
+    .empty-dashboard-cta-paragraph {
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 950px) {
+    .modal-card {
+        --modal-size-unit: 0.75px;
+        max-height: 100%;
+        overflow-y: auto;
+    }
+
+    .modal-close-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .modal-actions {
+        flex-wrap: wrap;
+    }
+
+    /** The password window keeps the same space between its parts: the places for errors take none while empty. */
+    #password-form {
+        padding: 24px;
+        gap: 16px;
+    }
+
+    #password-form .modal-title {
+        font-size: 22px;
+    }
+
+    #password-form .auth-field {
+        gap: 0;
+    }
+
+    #password-form .auth-field-message {
+        min-height: 0;
+    }
+
+    #password-form .auth-password-guidance,
+    #password-form .form-error-message:not(:empty) {
+        margin-top: 6px;
+    }
+
+    #password-form .modal-field-error {
+        min-height: 0;
+    }
+
+    #password-form .modal-field-error:empty {
+        margin-top: -16px;
+    }
+}

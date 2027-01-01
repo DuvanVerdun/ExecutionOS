@@ -1,0 +1,415 @@
+.plan-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+}
+
+.plan-header,
+.dashboard-header {
+    --header-offset: clamp(16px, 1.666667vw, 40px);
+    --header-padding: clamp(16px, 2.083333vw, 48px);
+    --header-gap: clamp(24px, 4.166667vw, 96px);
+    --header-avatar-size: clamp(28px, 2.5vw, 64px);
+    --header-height: clamp(48px, 4.166667vw, 96px);
+    --header-streak-size: clamp(14px, 1.25vw, 30px);
+    /** The menus hang as far under the header as the streak button ends above its bottom. The button is 1.95 times its font size high. */
+    --header-panel-gap: calc((var(--header-height) - 1.95 * var(--header-streak-size)) / 2 + 1px);
+    top: var(--header-offset);
+    height: var(--header-height);
+    padding: 0 var(--header-padding);
+    gap: var(--header-gap);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-raised);
+}
+
+.plan-header {
+    position: fixed;
+    left: 10%;
+    z-index: 10;
+    display: flex;
+    width: 80%;
+    box-sizing: border-box;
+    align-items: center;
+    border-radius: 999px;
+    background-color: var(--color-surface);
+}
+
+.plan-header .wordmark,
+.dashboard-header .wordmark {
+    margin-right: auto;
+    font-size: clamp(20px, 1.875vw, 44px);
+}
+
+.header-nav {
+    display: contents;
+}
+
+.header-nav-icon {
+    display: none;
+}
+
+.streak-container {
+    order: 1;
+}
+
+.settings-container {
+    order: 2;
+}
+
+.settings-btn {
+    display: grid;
+    place-items: center;
+    width: var(--header-avatar-size);
+    height: var(--header-avatar-size);
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.settings-btn:hover,
+.settings-btn[aria-expanded='true'] {
+    background-color: var(--color-surface-selected);
+    color: var(--color-white);
+}
+
+.settings-btn svg {
+    width: 70%;
+    height: 70%;
+}
+
+.settings-menu {
+    position: absolute;
+    top: calc(100% + var(--header-panel-gap));
+    right: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 24px;
+    background-color: var(--color-surface);
+}
+
+.settings-menu-row,
+.settings-menu-btn {
+    border-radius: 12px;
+    background-color: var(--color-page);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: clamp(18px, 1.25vw, 24px);
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.settings-menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 8px 8px 8px 24px;
+}
+
+.settings-menu-btn {
+    padding: 16px 24px;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.settings-menu-btn:hover {
+    filter: brightness(1.1);
+}
+
+.settings-menu-btn.is-danger {
+    color: var(--color-cta);
+}
+
+
+.header-nav-btn {
+    /** The padding is paid back by the negative margin, so the pill of the current screen does not move the others. */
+    padding: 0.35em 0.9em;
+    margin: -0.35em -0.9em;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: clamp(14px, 1.25vw, 30px);
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+.header-nav-btn:hover {
+    filter: brightness(1.1);
+}
+
+.header-nav-btn[aria-current='page'] {
+    background-color: var(--color-surface-selected);
+    color: var(--color-white);
+    cursor: default;
+}
+
+.streak-btn {
+    /** The padding is paid back by the negative margin, so the button keeps the place it had. */
+    padding: 0.35em 0.6em;
+    margin: -0.35em -0.6em;
+    border: none;
+    border-radius: 0.6em;
+    background: none;
+    color: var(--color-white);
+    font-family: inherit;
+    font-size: var(--header-streak-size);
+    line-height: 1.25;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+.streak-btn:hover,
+.streak-btn[aria-expanded='true'] {
+    background-color: var(--color-surface-selected);
+}
+
+.streak-popup {
+    --calendar-size-unit: clamp(0.625px, 0.052083333vw, 1.25px);
+    position: absolute;
+    top: calc(100% + var(--header-panel-gap));
+    right: 0;
+    z-index: 20;
+    box-sizing: border-box;
+    width: min(calc(460 * var(--calendar-size-unit)), calc(100vw - 32px));
+    max-height: calc(100dvh - var(--header-offset) - var(--header-height) - 48 * var(--calendar-size-unit));
+    overflow-y: auto;
+    padding: calc(36 * var(--calendar-size-unit));
+    border: var(--calendar-size-unit) solid var(--color-border);
+    border-radius: calc(24 * var(--calendar-size-unit));
+    background-color: var(--color-surface);
+}
+
+/** The streak calendar and every menu grow out of their top right corner when they open. */
+.streak-popup,
+.dashboard-session-menu,
+.dashboard-filter-menu,
+.settings-menu {
+    transform-origin: 100% 0;
+    animation: header-panel-in .15s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+/** What closes leaves the way it came, and can no longer be clicked. */
+.streak-popup.is-leaving,
+.dashboard-session-menu.is-leaving,
+.dashboard-filter-menu.is-leaving,
+.settings-menu.is-leaving {
+    animation: header-panel-out .15s cubic-bezier(.4, 0, .8, .2) both;
+    pointer-events: none;
+}
+
+@keyframes header-panel-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translate(10px, -10px) scale(0.9);
+    }
+}
+
+@keyframes header-panel-in {
+    from {
+        opacity: 0;
+        transform: translate(10px, -10px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .streak-popup,
+    .dashboard-session-menu,
+    .dashboard-filter-menu,
+    .settings-menu,
+    .streak-popup.is-leaving,
+    .dashboard-session-menu.is-leaving,
+    .dashboard-filter-menu.is-leaving,
+    .settings-menu.is-leaving {
+        animation: none;
+    }
+}
+
+.streak-popup,
+.dashboard-session-menu,
+.dashboard-filter-menu,
+.settings-menu {
+    box-shadow: var(--shadow-raised);
+}
+
+.streak-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(12 * var(--calendar-size-unit));
+    margin-bottom: calc(32 * var(--calendar-size-unit));
+    color: var(--color-white);
+    font-size: calc(32 * var(--calendar-size-unit));
+    line-height: 1.25;
+}
+
+.streak-calendar-header button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+}
+
+.streak-calendar-header button:hover {
+    filter: brightness(1.1);
+}
+
+.streak-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: calc(6 * var(--calendar-size-unit));
+    align-items: center;
+    justify-items: center;
+    color: var(--color-white);
+    font-size: calc(24 * var(--calendar-size-unit));
+    line-height: 1.25;
+}
+
+.streak-calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transition: background-color .3s ease, filter .3s ease;
+}
+
+.streak-calendar-day-work {
+    background-color: var(--color-reward);
+    color: var(--color-page);
+}
+
+.streak-calendar-day-rest {
+    border: calc(3 * var(--calendar-size-unit)) solid var(--color-reward);
+}
+
+.streak-calendar-day-today {
+    background-color: var(--color-border);
+}
+
+.streak-calendar-day.is-future {
+    opacity: 0.4;
+}
+
+.streak-calendar .streak-calendar-day-neutral:hover,
+.streak-calendar .streak-calendar-day-rest:hover {
+    background-color: var(--color-surface-selected);
+}
+
+.streak-calendar .streak-calendar-day-work:hover,
+.streak-calendar .streak-calendar-day-today:hover {
+    filter: brightness(1.15);
+}
+
+.streak-day-summary {
+    --calendar-size-unit: clamp(0.625px, 0.052083333vw, 1.25px);
+    position: fixed;
+    z-index: 20;
+    transform: translate(-50%, calc(-100% - 8 * var(--calendar-size-unit)));
+    box-sizing: border-box;
+    padding: calc(12 * var(--calendar-size-unit)) calc(16 * var(--calendar-size-unit));
+    border: var(--calendar-size-unit) solid var(--color-border);
+    border-radius: calc(16 * var(--calendar-size-unit));
+    background-color: var(--color-surface-selected);
+    color: var(--color-white);
+    font-family: 'Outfit', sans-serif;
+    font-size: calc(24 * var(--calendar-size-unit));
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.streak-calendar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(24 * var(--calendar-size-unit));
+    margin-top: calc(24 * var(--calendar-size-unit));
+}
+
+.streak-calendar-total {
+    box-sizing: border-box;
+    padding: calc(16 * var(--calendar-size-unit)) calc(24 * var(--calendar-size-unit));
+    border: var(--calendar-size-unit) solid var(--color-border);
+    border-radius: calc(16 * var(--calendar-size-unit));
+    background-color: var(--color-surface-selected);
+    text-align: center;
+}
+
+.streak-calendar-total-value {
+    color: var(--color-white);
+    font-size: calc(32 * var(--calendar-size-unit));
+    font-weight: bold;
+    line-height: 1.25;
+}
+
+.streak-calendar-total-label {
+    color: var(--color-text);
+    font-size: calc(24 * var(--calendar-size-unit));
+    line-height: 1.25;
+}
+
+.streak-calendar-legend {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--calendar-size-unit));
+    color: var(--color-white);
+    font-size: calc(24 * var(--calendar-size-unit));
+    line-height: 1.25;
+}
+
+.streak-calendar-legend > div {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--calendar-size-unit));
+}
+
+.streak-calendar-legend-marker {
+    box-sizing: border-box;
+    width: calc(22 * var(--calendar-size-unit));
+    height: calc(22 * var(--calendar-size-unit));
+    border-radius: 50%;
+}
+
+.streak-calendar-rest-days {
+    margin-top: calc(16 * var(--calendar-size-unit));
+    color: var(--color-text);
+    font-size: calc(24 * var(--calendar-size-unit));
+    line-height: 1.25;
+}
+
+.plan-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
