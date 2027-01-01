@@ -9,6 +9,8 @@ import { AuthField } from './AuthField';
 import { AuthShell } from './AuthShell';
 import { authFormStore } from './forms-state';
 import { setAuthenticatedUser } from './identity';
+import { PasswordRules } from './PasswordRules';
+import { getRegisterProgress } from './progress';
 
 type FieldName = 'email' | 'password';
 
@@ -64,42 +66,37 @@ export function RegisterScreen({ onSignedIn }: { onSignedIn: (from: 'register') 
     }
 
     return (
-        <AuthShell screen="register">
-            <div className="register-card">
-                <h2 className="card-header">{t('auth.register.title')}</h2>
-
-                <form id="register-form" noValidate aria-busy={isSubmitting ? true : undefined} onSubmit={(event) => { void handleRegister(event); }}>
-                    <AuthField
-                        id="register-email-input" label={t('auth.register.emailLabel')} type="email" autoComplete="email"
-                        containerClass="register-email-input-container"
-                        value={registerEmail}
-                        onChange={(value) => { authFormStore.update({ registerEmail: value }); clearErrorsOf('email'); }}
-                        error={fieldErrors.email} errorId="register-email-error-message"
-                        describedBy="register-email-error-message" inputRef={emailRef}
-                    />
-                    <AuthField
-                        id="register-password-input" label={t('auth.passwordLabel')} type="password" autoComplete="new-password"
-                        containerClass="register-password-input-container"
-                        value={registerPassword}
-                        onChange={(value) => { authFormStore.update({ registerPassword: value }); clearErrorsOf('password'); }}
-                        error={fieldErrors.password} errorId="register-password-error-message"
-                        describedBy="register-password-guidance register-password-error-message" inputRef={passwordRef}
-                        guidance={<p className="auth-password-guidance" id="register-password-guidance">{t('auth.register.passwordGuidance')}</p>}
-                    />
-                    <div className="register-error-and-button-container">
-                        <p className="form-error-message auth-general-error" id="register-error-message" aria-live="polite">{generalError}</p>
-                        <button type="submit" className="cta-button" id="register-submit-btn" disabled={isSubmitting}>
-                            {isSubmitting ? t('auth.register.submitting') : t('auth.register.submit')}
-                        </button>
-                        <div className="switch-btn-container">
-                            <button type="button" className="switch-btn" id="register-switch-to-login-btn" onClick={() => { navigateTo('login', 'register'); }}>
-                                <span>{t('auth.register.switchPrompt')}</span> <span className="auth-switch-action">{t('auth.register.switchToLogin')}</span>
-                            </button>
-                        </div>
-                    </div>
-                </form>
-
-            </div>
+        <AuthShell
+            screen="register" title={t('auth.register.title')} progress={getRegisterProgress(registerEmail, registerPassword)} isSubmitting={isSubmitting}
+            footer={(
+                <button type="button" className="auth-switch-btn" id="register-switch-to-login-btn" onClick={() => { navigateTo('login', 'register'); }}>
+                    <span>{t('auth.register.switchPrompt')}</span> <span className="auth-switch-action">{t('auth.register.switchToLogin')}</span>
+                </button>
+            )}
+        >
+            <form id="register-form" className="auth-form" noValidate aria-busy={isSubmitting ? true : undefined} onSubmit={(event) => { void handleRegister(event); }}>
+                <AuthField
+                    id="register-email-input" label={t('auth.register.emailLabel')} type="email" autoComplete="email"
+                    containerClass="auth-input-container"
+                    value={registerEmail}
+                    onChange={(value) => { authFormStore.update({ registerEmail: value }); clearErrorsOf('email'); }}
+                    error={fieldErrors.email} errorId="register-email-error-message"
+                    describedBy="register-email-error-message" inputRef={emailRef}
+                />
+                <AuthField
+                    id="register-password-input" label={t('auth.passwordLabel')} type="password" autoComplete="new-password"
+                    containerClass="auth-input-container"
+                    value={registerPassword}
+                    onChange={(value) => { authFormStore.update({ registerPassword: value }); clearErrorsOf('password'); }}
+                    error={fieldErrors.password} errorId="register-password-error-message"
+                    describedBy="register-password-rules register-password-error-message" inputRef={passwordRef}
+                />
+                <PasswordRules id="register-password-rules" password={registerPassword} isInvalid={fieldErrors.password !== ''} />
+                <p className="form-error-message" id="register-error-message" aria-live="polite">{generalError}</p>
+                <button type="submit" className="auth-submit-btn" id="register-submit-btn" disabled={isSubmitting}>
+                    {isSubmitting ? t('auth.register.submitting') : t('auth.register.submit')}
+                </button>
+            </form>
         </AuthShell>
     );
 }

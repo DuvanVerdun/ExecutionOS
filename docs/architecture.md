@@ -58,7 +58,7 @@ src/
   shared/        navigation (which screen shows), last-screen, floating message, modals, Screen, ProgressRing,
                  LanguageToggle
   header/        Header, and moving between its screens
-  auth/          state, api, identity, logout, sign-out-watch, AuthShell, Register and Login screens
+  auth/          state, api, identity, logout, sign-out-watch, progress, layout, AuthShell, Register and Login screens
   session/       state, ui-state, records (live copy of the sessions), api (writes), timer, storage (active session +
                  offline queue), sync, plan, focus, review, MissionCard, Plan, Focus and Review screens
   dashboard/     api, stats (derives the numbers), dashboard (state and loading flows), chart-math, TrendChart,
@@ -121,6 +121,16 @@ area, then `mobile`, which holds the phone layout.
 - On desktop the flame stands beside the rest, drawn for 1440 by 800. On phones the screen is one column, drawn for 390
   by 844. `--streak-size-unit` scales both to the window. The Android app draws the phone column with the same sizes and
   scales it whole, so change the sizes in both.
+
+## Login and Register
+
+- `AuthShell` on the web and `AuthScreen` on Android draw the header, the flame and the title around a form. The flame is
+  the one of the streak screen. `auth/progress.ts` says how much of the form is filled in, which is the size of the flame.
+- On phones, `auth/layout.ts` chooses the layout from the height the keyboard leaves and the measured height of the form:
+  the flame above the title, beside it, or beside it without the header. It is the same file in both apps. Its heights are
+  drawn by `styles/mobile.css` and by the styles of `AuthScreen`, so change them together.
+- On the web the keyboard covers the page without resizing it. `useAuthLayout` follows `visualViewport`, and the page is fixed
+  to that visible part. On Android `KeyboardAvoidingView` leaves that height.
 
 ## Tab Icon
 

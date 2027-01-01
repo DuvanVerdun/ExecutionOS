@@ -102,14 +102,6 @@ p, h1, h2, h3 {
     user-select: none;
 }
 
-.card-header {
-    width: clamp(350px, 20.83vw, 400px);
-    text-align: center;
-    font-size: var(--title);
-    color: var(--color-white);
-    user-select: none;
-}
-
 .input {
     box-sizing: border-box;
     width: clamp(350px, 22vw, 425px);
@@ -177,11 +169,6 @@ p, h1, h2, h3 {
     display: none;
 }
 
-.register-password-input-container .input,
-.login-password-input-container .input {
-    padding-right: clamp(48px, 3vw, 58px);
-}
-
 .form-error-message {
     width: clamp(350px, 20.83vw, 400px);
     color: var(--color-cta);
@@ -232,21 +219,4 @@ button {
 
 .white-filled-button:hover:not(:disabled) {
     filter: brightness(0.85);
-}
-
-.switch-btn-container {
-    display: flex;
-    justify-content: end;
-    width: clamp(350px, 20.83vw, 400px);
-}
-
-.switch-btn {
-    background-color: var(--color-page);
-    color: var(--color-text);
-    border: 0;
-    padding: 0;
-}
-
-.switch-btn:hover {
-    filter: brightness(1.1);
 }

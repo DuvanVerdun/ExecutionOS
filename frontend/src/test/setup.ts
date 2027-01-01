@@ -69,6 +69,16 @@ class IntersectionObserverStub {
 
 Object.defineProperty(window, 'IntersectionObserver', { configurable: true, value: IntersectionObserverStub });
 
+Object.defineProperty(window, 'visualViewport', { configurable: true, value: null });
+
+class ResizeObserverStub {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+}
+
+Object.defineProperty(window, 'ResizeObserver', { configurable: true, value: ResizeObserverStub });
+
 Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     value: (query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })

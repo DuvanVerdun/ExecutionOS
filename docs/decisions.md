@@ -5,6 +5,11 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — Login and Register have the flame
+
+It was chosen over two other designs: the Focus ring around the form, and a calendar beside it. With a tall keyboard the
+flame goes to the left and the title to its right, so that nothing breaks. The flame is no longer only the sign of the streak.
+
 ## 2027-01-01 — Phone designs look the same on the web and in the Android app
 
 They are one product on a phone. A change to a phone screen goes to both. The stronger header and navigation of the Android app stay as

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPasswordError } from './validation';
+import { getPasswordError, getPasswordRules } from './validation';
 
 describe('getPasswordError', () => {
     it('asks for at least 12 characters first', () => {
@@ -17,5 +17,12 @@ describe('getPasswordError', () => {
 
     it.each(['Abcdefghij1!', 'Correct-Horse-9', 'xxxxxxxxxxY1/'])('accepts %s', (password) => {
         expect(getPasswordError(password)).toBe('');
+    });
+});
+
+describe('getPasswordRules', () => {
+    it('says which requirements are met while typing', () => {
+        const met = getPasswordRules('Abc1').filter(({ isMet }) => isMet).map(({ key }) => key);
+        expect(met).toEqual(['uppercase', 'lowercase', 'number']);
     });
 });

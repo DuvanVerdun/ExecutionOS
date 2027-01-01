@@ -1,9 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, type TextInputInstance } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { register } from '@/auth/api';
+import { AuthScreen } from '@/auth/AuthScreen';
+import { PasswordRules } from '@/auth/PasswordRules';
+import { getRegisterProgress } from '@/auth/progress';
 import { AuthField } from '@/components/AuthField';
-import { AuthScreen } from '@/components/AuthScreen';
 import { Button } from '@/components/Button';
 import { useT } from '@/i18n/i18n';
 import { errorCode } from '@/lib/errors';
@@ -40,6 +42,7 @@ export default function RegisterScreen() {
             password: getPasswordError(password)
         };
         setFieldErrors(errors);
+        if (errors.password) AccessibilityInfo.announceForAccessibility(errors.password);
         if (errors.email || errors.password) return;
         setIsSubmitting(true);
         try {
@@ -54,28 +57,35 @@ export default function RegisterScreen() {
     }
 
     return (
-        <AuthScreen title={t('auth.register.title')}>
+        <AuthScreen
+            title={t('auth.register.title')} progress={getRegisterProgress(email, password)} isSubmitting={isSubmitting}
+            footer={(
+                <Pressable accessibilityRole="link" style={styles.switchArea} onPress={() => { router.replace('/login'); }}>
+                    <Text style={styles.switch}>
+                        {t('auth.register.switchPrompt')} <Text style={styles.switchAction}>{t('auth.register.switchToLogin')}</Text>
+                    </Text>
+                </Pressable>
+            )}
+        >
             <AuthField
-                label={t('auth.register.emailLabel')} value={email} error={fieldErrors.email} autoComplete="email"
+                raisedLabel="inside" label={t('auth.register.emailLabel')} value={email} error={fieldErrors.email} autoComplete="email"
                 keyboardType="email-address" returnKeyType="next" onSubmitEditing={() => { passwordRef.current?.focus(); }}
                 onChangeText={(value) => { setEmail(value); clearErrorsOf('email'); }}
             />
             <AuthField
-                inputRef={passwordRef} isPassword label={t('auth.passwordLabel')} value={password} error={fieldErrors.password}
-                hint={t('auth.register.passwordGuidance')} autoComplete="new-password" returnKeyType="go"
+                inputRef={passwordRef} isPassword raisedLabel="inside" label={t('auth.passwordLabel')} value={password} error=""
+                isInvalid={fieldErrors.password !== ''} autoComplete="new-password" returnKeyType="go"
                 onSubmitEditing={() => { void handleRegister(); }}
                 onChangeText={(value) => { setPassword(value); clearErrorsOf('password'); }}
             />
+            <PasswordRules password={password} isInvalid={fieldErrors.password !== ''} />
             {generalError !== '' && <Text style={styles.error}>{generalError}</Text>}
-            <Button
-                disabled={isSubmitting} label={isSubmitting ? t('auth.register.submitting') : t('auth.register.submit')}
-                onPress={() => { void handleRegister(); }}
-            />
-            <Pressable accessibilityRole="link" onPress={() => { router.replace('/login'); }}>
-                <Text style={styles.switch}>
-                    {t('auth.register.switchPrompt')} <Text style={styles.switchAction}>{t('auth.register.switchToLogin')}</Text>
-                </Text>
-            </Pressable>
+            <View style={styles.submit}>
+                <Button
+                    disabled={isSubmitting} label={isSubmitting ? t('auth.register.submitting') : t('auth.register.submit')}
+                    onPress={() => { void handleRegister(); }}
+                />
+            </View>
         </AuthScreen>
     );
 }
@@ -84,16 +94,24 @@ const styles = StyleSheet.create({
     error: {
         color: colors.cta,
         fontFamily: fonts.regular,
-        fontSize: 16,
-        lineHeight: 22
+        fontSize: 15,
+        lineHeight: 20
+    },
+    submit: {
+        marginTop: 8
+    },
+    switchArea: {
+        justifyContent: 'center',
+        minHeight: 44
     },
     switch: {
         color: colors.text,
         fontFamily: fonts.regular,
-        fontSize: 18,
+        fontSize: 17,
         textAlign: 'center'
     },
     switchAction: {
+        color: colors.white,
         textDecorationLine: 'underline'
     }
 });

@@ -33,6 +33,11 @@ function useDesignScale(): number {
     return Math.max(MIN_SCALE, Math.min(MAX_SCALE, width / DESIGN.width, (height - top - bottom) / DESIGN.height));
 }
 
+/** Return the size of the flame for a streak, from 0 to 1. It is small on day 1 and whole from day 10. */
+function getFlameSize(streak: number): number {
+    return Math.min(1, 0.6 + streak * 0.04);
+}
+
 /** Draw the streak number. It shows the old one, and then the new one with a small pop. */
 function StreakNumber({ from, to }: { from: number; to: number }) {
     const [shown, setShown] = useState(from);
@@ -70,7 +75,7 @@ export default function StreakScreen() {
         <SafeAreaView style={styles.screen}>
             <View style={[styles.column, { transform: [{ scale }] }]}>
                 <View style={styles.hero}>
-                    <Flame streak={to} height={FLAME_HEIGHT} />
+                    <Flame size={getFlameSize(to)} height={FLAME_HEIGHT} hops="once" />
                     <StreakNumber from={from} to={to} />
                     <Text style={styles.label}>{to === 1 ? t('streak.celebration.dayOne') : t('streak.celebration.dayOther')}</Text>
                 </View>

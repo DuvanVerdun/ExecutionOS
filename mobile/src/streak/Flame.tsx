@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet } from 'react-native';
 import Svg, { Ellipse, Path } from 'react-native-svg';
 import { colors } from '@/theme';
 
@@ -38,10 +38,8 @@ const HOP_DELAY_MS = 1100;
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/** Return the size of the flame for a streak, from 0 to 1. It is small on day 1 and whole from day 10. */
-function getFlameScale(streak: number): number {
-    return Math.min(1, 0.6 + streak * 0.04);
-}
+/** When the flame hops: once after it lights up, one hop after another, or never. */
+type FlameHops = 'once' | 'repeat' | 'none';
 
 /** Return a value that runs from 0 to 1 once, after a delay. */
 function useRun(delay: number, duration: number, easing: (value: number) => number): Animated.Value {
@@ -54,6 +52,37 @@ function useRun(delay: number, duration: number, easing: (value: number) => numb
     }, [progress, delay, duration, easing]);
 
     return progress;
+}
+
+/** Return a value that runs from 0 to 1 with each hop: one after the flame lights up, one after another, or none. */
+function useHop(hops: FlameHops): Animated.Value {
+    const [progress] = useState(() => new Animated.Value(0));
+
+    useEffect(() => {
+        if (hops === 'none') return undefined;
+        const hop = Animated.timing(progress, { toValue: 1, delay: hops === 'once' ? HOP_DELAY_MS : 0, duration: 800, easing: Easing.linear, useNativeDriver: true });
+        const run = hops === 'once' ? hop : Animated.loop(hop);
+        run.start();
+        return () => {
+            run.stop();
+            progress.setValue(0);
+        };
+    }, [progress, hops]);
+
+    return progress;
+}
+
+/** Return a value that springs to a size when it changes. */
+function useSpring(size: number): Animated.Value {
+    const [value] = useState(() => new Animated.Value(size));
+
+    useEffect(() => {
+        const spring = Animated.spring(value, { toValue: size, friction: 5, useNativeDriver: true });
+        spring.start();
+        return () => { spring.stop(); };
+    }, [value, size]);
+
+    return value;
 }
 
 /** Return a value that runs from 0 to 1 again and again. Shapes cannot move on the native side, so they ask for `isShape`. */
@@ -104,19 +133,28 @@ function Ember({ x, y, radius, delay, scale }: { x: number; y: number; radius: n
     );
 }
 
-/** Draw the flame of the streak screen, in a box of the height given. It lights up, hops when the number changes, and keeps burning. */
-export function Flame({ streak, height }: { streak: number; height: number }) {
+interface FlameProps {
+    /** The size of the flame in its box, from 0 to 1. */
+    size: number;
+    /** The height of the box. */
+    height: number;
+    hops: FlameHops;
+}
+
+/** Draw the big flame. It lights up, hops when it is told to, and keeps burning. */
+export function Flame({ size, height, hops }: FlameProps) {
     const scale = height / DRAWING.height;
     const ignite = useRun(IGNITE_DELAY_MS, 800, Easing.out(Easing.back(1.5)));
-    const hop = useRun(HOP_DELAY_MS, 800, Easing.linear);
+    const hop = useHop(hops);
+    const spring = useSpring(size);
     const sway = useLoop(5600);
     const hopSteps = [0, 0.18, 0.48, 0.78, 1];
 
     return (
-        <View
+        <Animated.View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            style={{ width: DRAWING.width * scale, height, transformOrigin: 'bottom', transform: [{ scale: getFlameScale(streak) }] }}
+            style={{ width: DRAWING.width * scale, height, transformOrigin: 'bottom', transform: [{ scale: spring }] }}
         >
             <Animated.View style={[StyleSheet.absoluteFill, styles.shadow, { transform: [{ scale: hop.interpolate({ inputRange: hopSteps, outputRange: [1, 0.9, 0.7, 0.9, 1] }) }] }]}>
                 <Svg viewBox={VIEW_BOX} style={StyleSheet.absoluteFill}>
@@ -156,7 +194,7 @@ export function Flame({ streak, height }: { streak: number; height: number }) {
                     <FlameShape shapes={HEART_SHAPES} color={colors.rewardLight} duration={3400} />
                 </Animated.View>
             </Animated.View>
-        </View>
+        </Animated.View>
     );
 }
 

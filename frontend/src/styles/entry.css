@@ -124,103 +124,57 @@
     }
 }
 
+/** Login and Register: the flame beside the title and the form, drawn for a 1440 by 800 window. It scales to fit any other. */
+
+.auth-screen {
+    grid-template-columns: 100%;
+}
+
+.auth-page {
+    --auth-size-unit: max(0.8px, min(1.4px, calc(100vw / 1440), calc(100dvh / 800)));
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100dvh;
+}
+
 .auth-body {
-    align-self: center;
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    gap: clamp(48px, 6.94vw, 100px);
-    padding: 0 clamp(24px, 5.56vw, 80px) clamp(24px, 4vh, 48px);
-}
-
-.auth-column {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(12px, 2.5vh, 24px);
-    width: clamp(480px, 38vw, 540px);
-}
-
-.register-card,
-.login-card {
-    box-sizing: border-box;
-    width: 100%;
-    padding: clamp(16px, 3vh, 40px) clamp(32px, 3.33vw, 48px);
-    background-color: var(--color-surface);
-    display: flex;
-    flex-direction: column;
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto calc(440 * var(--auth-size-unit));
+    grid-template-rows: 1fr auto auto 1fr;
     align-items: center;
-    gap: clamp(16px, 3vh, 32px);
-    border-radius: 24px;
+    justify-content: center;
+    column-gap: calc(112 * var(--auth-size-unit));
+    padding: 0 24px 24px;
 }
 
-:is(.register-card, .login-card) .card-header {
-    width: 100%;
-    font-size: clamp(28px, 2.5vw, 36px);
-    line-height: 1.25;
-    color: var(--color-text);
+.auth-page .streak-flame {
+    grid-row: 1 / -1;
+    width: calc(420 * var(--auth-size-unit));
+    height: calc(508 * var(--auth-size-unit));
+    transition: transform .6s cubic-bezier(.2, 1.6, .4, 1);
 }
 
-#register-form,
-#login-form {
+.auth-title {
+    grid-row: 2;
+    grid-column: 2;
+    margin-bottom: calc(28 * var(--auth-size-unit));
+    color: var(--color-white);
+    font-size: calc(48 * var(--auth-size-unit));
+    line-height: 1.15;
+}
+
+.auth-form-column {
+    grid-row: 3;
+    grid-column: 2;
+    min-width: 0;
+}
+
+.auth-form {
     display: flex;
     flex-direction: column;
-    width: 100%;
-    gap: clamp(8px, 1.6vh, 16px);
-}
-
-:is(.register-card, .login-card) .input-container {
-    width: 100%;
-}
-
-:is(.register-card, .login-card) .input {
-    width: 100%;
-    padding: clamp(10px, 1.6vh, 14px) 24px;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    font-size: clamp(20px, 1.67vw, 24px);
-    line-height: 1.25;
-}
-
-:is(.register-card, .login-card) .input:focus {
-    border-color: var(--color-text);
-}
-
-:is(.register-card, .login-card) .input-placeholder {
-    top: calc(clamp(10px, 1.6vh, 14px) + 1px);
-    left: 25px;
-    font-size: clamp(20px, 1.67vw, 24px);
-    line-height: 1.25;
-}
-
-:is(.register-card, .login-card) .input:focus ~ .input-placeholder,
-:is(.register-card, .login-card) .input:not(:placeholder-shown) ~ .input-placeholder {
-    top: -9px;
-    left: 20px;
-    font-size: 14px;
-    line-height: 18px;
-}
-
-:is(.register-password-input-container, .login-password-input-container) .input {
-    padding-right: 60px;
-}
-
-.register-error-and-button-container,
-.login-error-and-button-container {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: clamp(8px, 1.6vh, 16px);
-}
-
-:is(.register-card, .login-card) .form-error-message {
-    width: 100%;
-    font-size: 16px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-
-:is(.register-card, .login-card) .form-error-message:empty {
-    display: block;
+    gap: 12px;
 }
 
 .auth-field {
@@ -233,10 +187,6 @@
     min-height: 22.4px;
 }
 
-.auth-field:has(.auth-password-guidance) .auth-field-message {
-    min-height: 44.8px;
-}
-
 .auth-password-guidance {
     color: var(--color-text);
     font-size: 16px;
@@ -247,95 +197,197 @@
     display: none;
 }
 
-:is(.register-card, .login-card) .auth-general-error {
-    min-height: 22.4px;
+.auth-form .auth-field {
+    gap: 0;
 }
 
-.auth-switch-action {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+.auth-form .auth-field-message {
+    min-height: 0;
 }
 
-#register-submit-btn,
-#login-submit-btn {
+.auth-form .auth-field-message .form-error-message:not(:empty) {
+    margin-top: 6px;
+}
+
+.auth-form .form-error-message {
     width: 100%;
-    padding: 16px 24px;
+    font-size: 15px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+/** An empty message takes no room, and stays on the page so that screen readers hear it when it fills. */
+.auth-form > .form-error-message:empty {
+    margin-top: -12px;
+}
+
+/** The requirements turn red in its place. Screen readers still hear it. */
+#register-password-error-message {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/** The label moves to the top of the field, inside it. */
+.auth-form .input {
+    width: 100%;
+    height: 60px;
+    padding: 20px 20px 4px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    color: var(--color-white);
+    font-size: 18px;
+}
+
+.auth-form .input:focus {
+    border-color: var(--color-text);
+}
+
+.auth-form .input[aria-invalid="true"] {
+    border-color: var(--color-cta);
+}
+
+.auth-form .input-container:has(.password-visibility-btn) .input {
+    padding-right: 60px;
+}
+
+.auth-form .input-placeholder {
+    top: 18px;
+    left: 21px;
+    font-size: 18px;
+    line-height: 24px;
+}
+
+.auth-form .input:focus ~ .input-placeholder,
+.auth-form .input:not(:placeholder-shown) ~ .input-placeholder {
+    top: 7px;
+    left: 21px;
+    padding: 0;
+    background: none;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.auth-form .password-visibility-btn {
+    width: 44px;
+    height: 44px;
+    right: 8px;
+    filter: none;
+}
+
+.auth-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.auth-rule {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color .2s;
+}
+
+.auth-rule svg {
+    width: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+
+.auth-rules.is-invalid .auth-rule {
+    color: var(--color-cta);
+}
+
+.auth-rules .auth-rule.is-met {
+    color: var(--color-white);
+}
+
+.auth-rule.is-met circle {
+    fill: var(--color-reward);
+    stroke: var(--color-reward);
+}
+
+.auth-rule.is-met path {
+    stroke: var(--color-page);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.auth-submit-btn {
+    width: 100%;
+    height: 60px;
+    margin-top: 8px;
+    padding: 0 24px;
     border: none;
     border-radius: 12px;
     background-color: var(--color-cta);
     color: var(--color-white);
     font-family: inherit;
-    font-size: clamp(20px, 1.67vw, 24px);
-    line-height: 1.25;
+    font-size: 20px;
     font-weight: bold;
     cursor: pointer;
     transition: filter .15s ease, box-shadow .15s ease;
 }
 
-#register-submit-btn:not(:disabled),
-#login-submit-btn:not(:disabled) {
+.auth-submit-btn:not(:disabled) {
     box-shadow: 0 0 8px rgb(237 53 53 / 25%);
 }
 
-#register-submit-btn:hover:not(:disabled),
-#login-submit-btn:hover:not(:disabled) {
+.auth-submit-btn:hover:not(:disabled) {
     box-shadow: 0 0 16px rgb(237 53 53 / 40%);
 }
 
-:is(.register-card, .login-card) .switch-btn-container {
-    width: 100%;
-    justify-content: center;
-}
-
-:is(.register-card, .login-card) .switch-btn {
-    background: none;
-    font-family: inherit;
-    font-size: clamp(18px, 1.39vw, 20px);
-    line-height: 1.4;
-    cursor: pointer;
-}
-
-:is(.register-card, .login-card) .input[aria-invalid="true"] {
-    border-color: var(--color-cta);
-}
-
-:is(.register-card, .login-card) .input[aria-invalid="true"]:focus ~ .input-placeholder {
-    color: var(--color-cta);
-}
-
-:is(.register-card, .login-card) .password-visibility-btn {
-    width: 40px;
-    height: 40px;
-    right: 12px;
-    filter: brightness(0.8);
-}
-
-:is(.register-card, .login-card) .password-visibility-btn:hover,
-:is(.register-card, .login-card) .password-visibility-btn:focus-visible {
-    filter: brightness(1);
-}
-
-:is(#register-submit-btn, #login-submit-btn):disabled {
+.auth-submit-btn:disabled {
     cursor: wait;
     filter: brightness(0.85);
 }
 
-@media (min-height: 900px) {
-    .auth-column {
-        width: clamp(540px, 31vw, 596px);
+.auth-footer {
+    display: flex;
+    justify-content: center;
+    padding-top: 4px;
+}
+
+.auth-switch-btn {
+    min-height: 44px;
+    padding: 0 8px;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 17px;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.auth-switch-action {
+    color: var(--color-white);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .auth-page.is-submitting .streak-flame-hop {
+        animation: streak-hop .8s ease-out infinite;
     }
 
-    .register-card,
-    .login-card {
-        padding-block: 40px;
+    .auth-page.is-submitting .streak-flame-shadow {
+        animation: streak-hop-shadow .8s ease-out infinite;
     }
 }
 
-.login-card {
-    padding-block: clamp(32px, 6.5vh, 72px);
-    gap: clamp(28px, 4.6vh, 48px);
-}
-
-.login-error-and-button-container {
-    gap: 12px;
+@media (prefers-reduced-motion: reduce) {
+    .auth-page .streak-flame {
+        transition: none;
+    }
 }

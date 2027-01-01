@@ -2,6 +2,13 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.12.0 — Flame on Login and Register (Jan 1, 2027)
+
+- Login and Register have a new design, with the teal flame. It grows as the form is filled in and hops while it is sent. On desktop it stands beside the form.
+- On phones, the flame is above the form. When the keyboard leaves little height, it moves to the left of the title. The button
+  stays above the keyboard, unless the height is too short for the form, and then the page scrolls.
+- Register checks each password requirement while you type.
+
 ## v0.11.4 — No Navigation Over the Keyboard (Jan 1, 2027)
 
 - On Android, the bottom navigation hides while the keyboard is open, so it no longer covers the button of the Plan screen.
