@@ -176,7 +176,14 @@ Do not reset, discard changes, rewrite history, or overwrite unrelated work unle
 
 Before changing files that already have uncommitted changes, understand what they are.
 
-Commit messages are short and title only: one line, no body.
+Commit messages are short and title only: one line, no body. They follow `type(scope): what changes`, such as
+`feat(frontend): add the category picker`:
+
+- `type`: `feat`, `fix`, `refactor`, `docs`, `test` or `chore`.
+- `scope`: `frontend`, `mobile` or `firebase`. Leave it out when the change is in more than one, or in none.
+
+The title of a pull request follows it too, and pull requests are squashed, so the title is the commit that lands on
+`main`. Version numbers go in tags, never in commit messages.
 
 ## Documentation Map
 
