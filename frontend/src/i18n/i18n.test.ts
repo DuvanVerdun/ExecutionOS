@@ -23,7 +23,7 @@ describe('t', () => {
     });
 
     it('accepts a number for a slot', () => {
-        expect(t('dashboard.dailySessions', { count: 3 })).toBe('3 sessions');
+        expect(t('streak.sessionsOther', { count: 3 })).toBe('3 sessions');
     });
 });
 

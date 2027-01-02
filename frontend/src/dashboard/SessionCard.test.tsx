@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authStore } from '../auth/state';
 import { fakeFirebase, writes } from '../test/firebase';
 import { ConfirmModal } from '../shared/ConfirmModal';
-import { SessionMenu } from './SessionCard';
+import { SessionMenu, SessionRow } from './SessionCard';
 
 /** Draw a session menu, already open, with the confirm modal beside it. Return the functions it calls. */
 function renderMenu() {
@@ -23,6 +23,21 @@ function renderMenu() {
 beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     authStore.set({ userId: 'u1' });
+});
+
+describe('the details of a session', () => {
+    const session = { targetTimeSeconds: 5400, actualTimeSeconds: 4478, percentageCompleted: 82.9 };
+
+    it('shows its category, and says what each time is', () => {
+        render(<SessionRow mission="Write" session={{ ...session, category: 'shallow' }} />);
+        expect(screen.getByText('Shallow')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: '1h 14m focused, 1h 30m target' })).toHaveTextContent('1h 14m / 1h 30m');
+    });
+
+    it('shows only the times of a session without a category', () => {
+        const { container } = render(<SessionRow mission="Write" session={session} />);
+        expect(container.querySelector('.dashboard-session-details')).toHaveTextContent(/^1h 14m \/ 1h 30m$/);
+    });
 });
 
 describe('deleting a session', () => {

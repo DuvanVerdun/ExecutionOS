@@ -9,12 +9,24 @@ import { confirmAction } from '../shared/confirm';
 import { EditMissionModal } from './EditMissionModal';
 import { ProgressRing } from '../shared/ProgressRing';
 
+/** A number of the summary of a day, and what it counts. */
+interface SummaryFact {
+    value: string;
+    label: string;
+}
+
 /** Draw the header of a day of sessions: its date, and the summary of the day when it has one. */
-export function SessionDayHeader({ label, summary }: { label: string; summary?: readonly string[] | undefined }) {
+export function SessionDayHeader({ label, summary }: { label: string; summary?: readonly SummaryFact[] | undefined }) {
     return (
         <div className="dashboard-session-day-header">
             <p className="dashboard-session-date">{label}</p>
-            {summary && <p className="dashboard-daily-summary">{summary.join(' · ')}</p>}
+            {summary && (
+                <p className="dashboard-daily-summary">
+                    {summary.map(/** Draw one number and its label. */ ({ value, label }) => (
+                        <span key={label}><strong>{value}</strong> {label}</span>
+                    ))}
+                </p>
+            )}
         </div>
     );
 }
@@ -40,27 +52,26 @@ interface SessionRowProps {
     mission: string;
     /** Draw the mission in grey, for a text that stands in for it, such as a hidden mission. */
     isMissionMuted?: boolean;
-    /** What goes before the times, such as who worked the session. */
-    author?: ReactNode;
     session: Pick<HistorySession, 'category' | 'targetTimeSeconds' | 'actualTimeSeconds' | 'percentageCompleted'>;
     /** The menu of the session, when the user may change it. Its slot keeps its width without one, so the rings line up. */
     menu?: ReactNode;
 }
 
-/** Draw a session on two lines, the mission and then its category and its times, with its completion and its menu at the end. */
-export function SessionRow({ mission, isMissionMuted = false, author, session, menu }: SessionRowProps) {
+/** Draw a session on two lines, the mission and then its category beside the time worked and the target, with its completion and its menu at the end. */
+export function SessionRow({ mission, isMissionMuted = false, session, menu }: SessionRowProps) {
     const t = useT();
+    const focused = formatDurationHoursMinutes(session.actualTimeSeconds);
+    const target = formatDurationHoursMinutes(session.targetTimeSeconds);
     return (
         <div className="dashboard-session-row">
             <div className="dashboard-session-info">
                 <p className={isMissionMuted ? 'dashboard-session-mission is-muted' : 'dashboard-session-mission'}>{mission}</p>
-                <p className="dashboard-session-times">
-                    {author}
-                    {session.category && `${t(`category.${session.category}`)} · `}
-                    {t('session.focused', { time: formatDurationHoursMinutes(session.actualTimeSeconds) })}
-                    {' · '}
-                    {t('session.target', { time: formatDurationHoursMinutes(session.targetTimeSeconds) })}
-                </p>
+                <div className="dashboard-session-details">
+                    {session.category && <span className="dashboard-session-category">{t(`category.${session.category}`)}</span>}
+                    <span role="img" aria-label={`${t('session.focused', { time: focused })}, ${t('session.target', { time: target })}`}>
+                        <strong>{focused}</strong> / {target}
+                    </span>
+                </div>
             </div>
             <SessionCompletion percentage={session.percentageCompleted} />
             <div className="dashboard-session-menu-slot">{menu}</div>

@@ -51,11 +51,14 @@
 }
 
 .streak-container {
+    display: flex;
     order: 1;
 }
 
+/** The margin is the one of the navigation buttons, so the streak has the same space on both sides. */
 .settings-container {
     order: 2;
+    margin-left: calc(-0.9 * var(--header-streak-size));
 }
 
 .settings-btn {

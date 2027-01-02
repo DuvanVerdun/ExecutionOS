@@ -5,6 +5,11 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — Only the category of a session is a pill
+
+Category, time and target were hard to tell apart as one line with dots. A pill for each was the other option, but three
+in every row would crowd the list. The times are one unit beside the pill, with the time worked brighter.
+
 ## 2027-01-01 — Commit messages say what changed, and tags hold the version
 
 They follow `feat(frontend): ...`. For a while the commits of a version were only its number, but tagging and describing a

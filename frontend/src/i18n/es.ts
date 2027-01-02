@@ -139,8 +139,9 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'dashboard.startMission': 'Empezar misión',
     'dashboard.backToStats': 'Volver a las estadísticas',
     'dashboard.noSessions': 'No hay sesiones en este período.',
-    'dashboard.dailySessions': '{count} sesiones',
-    'dashboard.dailyCompletion': '{percentage}% de completado promedio',
+    'dashboard.dailySessions': 'sesiones',
+    'dashboard.dailyFocused': 'enfocado',
+    'dashboard.dailyCompletion': 'de completado promedio',
 
     'streak.previousMonth': 'Mes anterior',
     'streak.nextMonth': 'Mes siguiente',
