@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurBackground } from '@/components/BlurBackground';
 import { useBarSpace } from '@/header/bars';
 import { Button } from '@/components/Button';
@@ -9,9 +9,12 @@ import { OptionMenu } from '@/components/OptionMenu';
 import { ScreenFrame } from '@/header/ScreenFrame';
 import { changeDashboardMetric, dashboardStore, loadDashboard, loadMoreSessions, retryPagination } from '@/dashboard/dashboard';
 import { PeriodControls } from '@/dashboard/PeriodControls';
-import { DayCard, SessionRow, type DayGroup } from '@/dashboard/SessionHistory';
+import { OpenSessionMenuContext } from '@/dashboard/openMenu';
+import { DayCard, DayCell, SessionRow, type DayGroup } from '@/dashboard/SessionHistory';
+import { SESSION_MENU_SPACE } from '@/dashboard/SessionMenu';
 import { SummaryCards } from '@/dashboard/SummaryCards';
 import { TrendChart } from '@/dashboard/TrendChart';
+import { useLeaving } from '@/hooks/useLeaving';
 import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { groupSessionsByLocalDate } from '@/lib/dates';
 import { useStore } from '@/lib/store';
@@ -44,6 +47,9 @@ export default function DashboardScreen() {
     const [statsHeight, setStatsHeight] = useState(0);
     const [isPastStats, setIsPastStats] = useState(false);
     const [selectedTrendStart, setSelectedTrendStart] = useState<string | null>(null);
+    const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+    const { shown: shownMenuId, isLeaving } = useLeaving(openMenuId);
+    const openMenu = useMemo(() => ({ sessionId: shownMenuId, isLeaving, setOpenId: setOpenMenuId }), [shownMenuId, isLeaving]);
     const groups: DayGroup[] = [...groupSessionsByLocalDate(sessions).entries()].map(/** Join the sessions of a day with the summary of that day. */ ([dateKey, daySessions]) => ({
         dateKey,
         sessions: daySessions,
@@ -52,7 +58,17 @@ export default function DashboardScreen() {
 
     useFocusEffect(useCallback(() => {
         if (dashboardStore.get().data === null) void loadDashboard();
+        return /** Close the session menu when another screen opens. */ () => { setOpenMenuId(null); };
     }, []));
+
+    useEffect(() => {
+        if (openMenuId === null) return undefined;
+        const subscription = BackHandler.addEventListener('hardwareBackPress', /** Close the session menu with the Android back button. */ () => {
+            setOpenMenuId(null);
+            return true;
+        });
+        return () => { subscription.remove(); };
+    }, [openMenuId]);
 
     const header = (
         <View style={styles.header} onLayout={(event) => { setStatsHeight(event.nativeEvent.layout.height); }}>
@@ -93,7 +109,7 @@ export default function DashboardScreen() {
     return (
         <ScreenFrame
             tab="dashboard"
-            overlay={isPastStats && (
+            overlay={isPastStats && openMenuId === null && (
                 <Pressable
                     accessibilityLabel={t('dashboard.backToStats')}
                     accessibilityRole="button"
@@ -105,30 +121,33 @@ export default function DashboardScreen() {
                 </Pressable>
             )}
         >
-            <View style={styles.screen} onTouchStart={() => { setSelectedTrendStart(null); }}>
-                <FlatList
-                    ref={listRef}
-                    contentContainerStyle={[styles.content, { paddingTop: space.top + 16, paddingBottom: space.bottom + 32 }]}
-                    data={groups}
-                    keyExtractor={(group) => group.dateKey}
-                    ListFooterComponent={
-                        <View style={styles.footer}>
-                            {isLoadingMore && <ActivityIndicator color={colors.text} />}
-                            {paginationFailed && (
-                                <>
-                                    <Text style={styles.messageText}>{t('common.moreSessionsFailed')}</Text>
-                                    <Button label={t('common.retry')} tone="quiet" onPress={retryPagination} />
-                                </>
-                            )}
-                        </View>
-                    }
-                    ListHeaderComponent={header}
-                    renderItem={({ item }) => <DayCard group={item} renderSession={(session) => <SessionRow session={session} />} />}
-                    scrollEventThrottle={100}
-                    onEndReached={() => { void loadMoreSessions(); }}
-                    onEndReachedThreshold={0.5}
-                    onScroll={(event) => { setIsPastStats(event.nativeEvent.contentOffset.y > statsHeight); }}
-                />
+            <View style={styles.screen} onTouchEnd={() => { setOpenMenuId(null); }} onTouchStart={() => { setSelectedTrendStart(null); }}>
+                <OpenSessionMenuContext value={openMenu}>
+                    <FlatList
+                        ref={listRef}
+                        contentContainerStyle={[styles.content, { paddingTop: space.top + 16, paddingBottom: space.bottom + (groups.length > 0 ? SESSION_MENU_SPACE : 32) }]}
+                        CellRendererComponent={DayCell}
+                        data={groups}
+                        keyExtractor={(group) => group.dateKey}
+                        ListFooterComponent={
+                            <View style={styles.footer}>
+                                {isLoadingMore && <ActivityIndicator color={colors.text} />}
+                                {paginationFailed && (
+                                    <>
+                                        <Text style={styles.messageText}>{t('common.moreSessionsFailed')}</Text>
+                                        <Button label={t('common.retry')} tone="quiet" onPress={retryPagination} />
+                                    </>
+                                )}
+                            </View>
+                        }
+                        ListHeaderComponent={header}
+                        renderItem={({ item }) => <DayCard group={item} renderSession={(session) => <SessionRow session={session} />} />}
+                        scrollEventThrottle={100}
+                        onEndReached={() => { void loadMoreSessions(); }}
+                        onEndReachedThreshold={0.5}
+                        onScroll={(event) => { setIsPastStats(event.nativeEvent.contentOffset.y > statsHeight); }}
+                    />
+                </OpenSessionMenuContext>
             </View>
         </ScreenFrame>
     );

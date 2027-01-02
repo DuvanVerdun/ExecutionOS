@@ -5,6 +5,11 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-02 — The menu of a session is a layer under the navigation
+
+It could cover the navigation in the Android app, and on the web the navigation covered its options. The menu now scrolls
+with its session in both, and the history always keeps space at its end, so the menu of the last session fits.
+
 ## 2027-01-01 — Only the category of a session is a pill
 
 Category, time and target were hard to tell apart as one line with dots. A pill for each was the other option, but three

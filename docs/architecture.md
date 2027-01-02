@@ -293,6 +293,9 @@ Layout is fluid: design for a range of windows, not for one. The 1440×1024 canv
   stronger, with a blur of 15 and 40% color. `AnimatedPanel` draws the same movement. A blur shows the
   content of a `BlurTargetView` and must not be inside it: `ScreenFrame` gives the screen, and the calendar gives its
   days to the summary of a day. Android 11 and older show the color without the blur.
+- On Android, the menu of a session is not a `Modal`. It is part of the list, so it scrolls with its session and goes
+  under the navigation. It is inside what the blur shows, so its color is solid. The day and the row that hold it get a
+  `zIndex`, or the ones after them would cover it.
 - On Android, place what opens in a `Modal` by its distance from the frame of `ScreenFrame`, never by `measureInWindow`
   alone: that measure includes the status bar in the installed app, but not in Expo Go.
 
