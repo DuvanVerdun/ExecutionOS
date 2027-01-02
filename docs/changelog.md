@@ -2,6 +2,12 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.14.1 — Clearer Session Details (Jan 1, 2027)
+
+- The category of a session is a pill, and the time worked and the target are beside it, like "1h 14m / 1h 30m".
+- The summary of a day has no dots. Its numbers are bright and what they count is gray.
+- On desktop, the streak in the header has the same space on both sides, and above and below.
+
 ## v0.14.0 — Shallow or Deep (Jan 1, 2027)
 
 - Plan asks for the category of the session: Shallow or Deep. Deep comes selected.

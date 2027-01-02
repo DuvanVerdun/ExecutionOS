@@ -4,7 +4,7 @@ import { ProgressRing } from '@/components/ProgressRing';
 import { useT } from '@/i18n/i18n';
 import { at } from '@/lib/arrays';
 import { formatSessionDateLabel } from '@/lib/dates';
-import { formatDurationCompact } from '@/lib/durations';
+import { formatDurationHoursMinutes } from '@/lib/durations';
 import { colors, fonts } from '@/theme';
 import type { DailySummary, HistorySession } from '@/types/session';
 import { refreshDashboard, setSessionMission } from './dashboard';
@@ -23,15 +23,21 @@ export interface DayGroup<S extends { id: string; date: Date } = HistorySession>
     summary: DailySummary | undefined;
 }
 
-/** Return the summary of a day of sessions as one line of short facts. */
+/** Draw the summary of a day of sessions: each number and what it counts. */
 function DailySummaryLine({ summary }: { summary: DailySummary }) {
     const t = useT();
     const facts = [
-        t('dashboard.dailySessions', { count: summary.totalSessions }),
-        t('session.focused', { time: formatDurationCompact(summary.totalTimeSeconds) }),
-        t('dashboard.dailyCompletion', { percentage: Math.round(summary.averageCompletionPercentage) })
+        { value: String(summary.totalSessions), label: t('dashboard.dailySessions') },
+        { value: formatDurationHoursMinutes(summary.totalTimeSeconds), label: t('dashboard.dailyFocused') },
+        { value: `${Math.round(summary.averageCompletionPercentage)}%`, label: t('dashboard.dailyCompletion') }
     ];
-    return <Text style={styles.summary}>{facts.join(' · ')}</Text>;
+    return (
+        <View style={styles.summary}>
+            {facts.map(/** Draw one number and its label. */ ({ value, label }) => (
+                <Text key={label} style={styles.detail}><Text style={styles.number}>{value}</Text> {label}</Text>
+            ))}
+        </View>
+    );
 }
 
 /** Draw how much of its target a session reached: the percentage and a ring that turns teal once the target is reached. */
@@ -53,19 +59,25 @@ interface SessionLineProps {
     menu?: ReactNode;
 }
 
-/** Draw a session on two lines, the mission and then its category and its times, with its completion and its menu at the end. */
+/** Draw a session on two lines, the mission and then its category beside the time worked and the target, with its completion and its menu at the end. */
 function SessionLine({ mission, session, menu }: SessionLineProps) {
     const t = useT();
+    const focused = formatDurationHoursMinutes(session.actualTimeSeconds);
+    const target = formatDurationHoursMinutes(session.targetTimeSeconds);
     return (
         <View style={styles.row}>
             <View style={styles.info}>
                 <Text style={styles.mission}>{mission}</Text>
-                <Text style={styles.times}>
-                    {session.category && `${t(`category.${session.category}`)} · `}
-                    {t('session.focused', { time: formatDurationCompact(session.actualTimeSeconds) })}
-                    {' · '}
-                    {t('session.target', { time: formatDurationCompact(session.targetTimeSeconds) })}
-                </Text>
+                <View style={styles.details}>
+                    {session.category && (
+                        <View style={styles.category}>
+                            <Text style={styles.categoryLabel}>{t(`category.${session.category}`)}</Text>
+                        </View>
+                    )}
+                    <Text accessibilityLabel={`${t('session.focused', { time: focused })}, ${t('session.target', { time: target })}`} style={styles.detail}>
+                        <Text style={styles.number}>{focused}</Text> / {target}
+                    </Text>
+                </View>
             </View>
             <SessionCompletion percentage={session.percentageCompleted} />
             <View style={styles.menuSlot}>{menu}</View>
@@ -125,10 +137,20 @@ const styles = StyleSheet.create({
         fontSize: 15
     },
     summary: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        columnGap: 16,
+        rowGap: 4
+    },
+    detail: {
         color: colors.text,
         fontFamily: fonts.regular,
         fontSize: 14,
         lineHeight: 19
+    },
+    number: {
+        color: colors.white,
+        fontFamily: fonts.medium
     },
     divider: {
         height: 1,
@@ -145,7 +167,7 @@ const styles = StyleSheet.create({
     },
     info: {
         flex: 1,
-        gap: 4
+        gap: 8
     },
     mission: {
         color: colors.white,
@@ -153,11 +175,26 @@ const styles = StyleSheet.create({
         fontSize: 16,
         lineHeight: 21
     },
-    times: {
+    details: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        columnGap: 12,
+        rowGap: 6
+    },
+    category: {
+        paddingVertical: 2,
+        paddingHorizontal: 10,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 999,
+        backgroundColor: colors.page
+    },
+    categoryLabel: {
         color: colors.text,
         fontFamily: fonts.regular,
-        fontSize: 14,
-        lineHeight: 19
+        fontSize: 12.6,
+        lineHeight: 17
     },
     completion: {
         flexDirection: 'row',

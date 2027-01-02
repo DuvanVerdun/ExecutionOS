@@ -79,9 +79,9 @@ export function SessionHistory() {
                         <SessionDayHeader
                             label={formatSessionDateLabel(firstSession)}
                             summary={hasSummary ? [
-                                t('dashboard.dailySessions', { count: dailySummary.totalSessions }),
-                                t('session.focused', { time: formatDurationHoursMinutes(dailySummary.totalTimeSeconds) }),
-                                t('dashboard.dailyCompletion', { percentage: Math.round(dailySummary.averageCompletionPercentage) })
+                                { value: String(dailySummary.totalSessions), label: t('dashboard.dailySessions') },
+                                { value: formatDurationHoursMinutes(dailySummary.totalTimeSeconds), label: t('dashboard.dailyFocused') },
+                                { value: `${Math.round(dailySummary.averageCompletionPercentage)}%`, label: t('dashboard.dailyCompletion') }
                             ] : undefined}
                         />
                         {daySessions.map(/** Draw a session and the line above it. */ (session) => (

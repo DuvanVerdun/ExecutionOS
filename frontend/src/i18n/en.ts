@@ -140,8 +140,9 @@ export const en = {
     'dashboard.startMission': 'Start Mission',
     'dashboard.backToStats': 'Back to stats',
     'dashboard.noSessions': 'No sessions in this period.',
-    'dashboard.dailySessions': '{count} sessions',
-    'dashboard.dailyCompletion': '{percentage}% avg. completion',
+    'dashboard.dailySessions': 'sessions',
+    'dashboard.dailyFocused': 'focused',
+    'dashboard.dailyCompletion': 'avg. completion',
 
     'streak.previousMonth': 'Previous month',
     'streak.nextMonth': 'Next month',
