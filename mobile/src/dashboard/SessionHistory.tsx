@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useContext, type ReactNode } from 'react';
+import { StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { ProgressRing } from '@/components/ProgressRing';
 import { useT } from '@/i18n/i18n';
 import { at } from '@/lib/arrays';
@@ -8,6 +8,7 @@ import { formatDurationHoursMinutes } from '@/lib/durations';
 import { colors, fonts } from '@/theme';
 import type { DailySummary, HistorySession } from '@/types/session';
 import { refreshDashboard, setSessionMission } from './dashboard';
+import { OpenSessionMenuContext } from './openMenu';
 import { SessionMenu } from './SessionMenu';
 
 /** The size of the completion ring of a session. */
@@ -100,6 +101,7 @@ export function SessionRow({ session }: { session: HistorySession }) {
 export function DayCard<S extends { id: string; date: Date }>({ group, renderSession }: { group: DayGroup<S>; renderSession: (session: S) => ReactNode }) {
     const hasSummary = group.summary !== undefined && group.summary.totalSessions > 1;
     const firstSession = at(group.sessions, 0);
+    const { sessionId: menuSessionId } = useContext(OpenSessionMenuContext);
 
     return (
         <View style={styles.card}>
@@ -108,7 +110,7 @@ export function DayCard<S extends { id: string; date: Date }>({ group, renderSes
                 {hasSummary && group.summary !== undefined && <DailySummaryLine summary={group.summary} />}
             </View>
             {group.sessions.map(/** Draw a session and the line above it. */ (session, index) => (
-                <View key={session.id} style={index < group.sessions.length - 1 && styles.beforeDivider}>
+                <View key={session.id} style={[index < group.sessions.length - 1 && styles.beforeDivider, session.id === menuSessionId && styles.withMenu]}>
                     <View style={styles.divider} />
                     {renderSession(session)}
                 </View>
@@ -117,7 +119,17 @@ export function DayCard<S extends { id: string; date: Date }>({ group, renderSes
     );
 }
 
+/** Draw the place of a day in the list. The day with the open menu is over the days after it, so they do not cover the menu. */
+export function DayCell({ item, style, ...props }: ViewProps & { item: DayGroup }) {
+    const { sessionId } = useContext(OpenSessionMenuContext);
+    const hasMenu = item.sessions.some((session) => session.id === sessionId);
+    return <View {...props} style={[style, hasMenu && styles.withMenu]} />;
+}
+
 const styles = StyleSheet.create({
+    withMenu: {
+        zIndex: 1
+    },
     card: {
         marginTop: 16,
         paddingVertical: 20,

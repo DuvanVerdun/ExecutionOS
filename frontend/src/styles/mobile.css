@@ -470,8 +470,15 @@
         min-height: 0;
     }
 
+    /** The space at the end is always there, so the menu of the last session opens above the navigation. */
     #dashboard-sessions-list-container {
         gap: 16px;
+        padding-bottom: 88px;
+    }
+
+    .dashboard-screen:has(.dashboard-session-toggle-menu-icon.is-open) .dashboard-back-to-stats {
+        opacity: 0;
+        pointer-events: none;
     }
 
     .dashboard-session-card {

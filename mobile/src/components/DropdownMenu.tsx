@@ -1,5 +1,5 @@
-import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, type HostInstance } from 'react-native';
+import { createContext, useContext, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, type HostInstance, type StyleProp, type ViewStyle } from 'react-native';
 import { AnimatedPanel } from '@/components/AnimatedPanel';
 import { BlurBackground } from '@/components/BlurBackground';
 import { useLeaving } from '@/hooks/useLeaving';
@@ -7,7 +7,7 @@ import { useT, type PlainTranslationKey } from '@/i18n/i18n';
 import { colors, fonts } from '@/theme';
 
 /** The space between the button and its menu, and where the menu comes from: toward the top right. */
-const MENU_GAP = 8;
+export const MENU_GAP = 8;
 const MENU_FROM = { x: 10, y: -10 };
 
 /** The view that fills the phone from its top, under the status bar. `ScreenFrame` gives it, and a menu measures its button from there. */
@@ -17,6 +17,52 @@ export const MenuFrameContext = createContext<RefObject<HostInstance | null>>({ 
 interface MenuPosition {
     top: number;
     right: number;
+}
+
+interface MenuButtonProps {
+    /** The name of the menu, for screen readers. */
+    label: string;
+    icon: ReactNode;
+    /** A value to show before the icon. With it, the button is a pill instead of a circle. */
+    text?: string | undefined;
+    isOpen: boolean;
+    onPress: () => void;
+    ref?: Ref<HostInstance>;
+}
+
+/** Draw the button that opens a menu. */
+export function MenuButton({ label, icon, text, isOpen, onPress, ref }: MenuButtonProps) {
+    return (
+        <Pressable
+            ref={ref}
+            accessibilityLabel={text === undefined ? label : `${label}: ${text}`}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: isOpen }}
+            style={[styles.button, text !== undefined && styles.pill]}
+            onPress={onPress}
+        >
+            {text !== undefined && <Text style={styles.value}>{text}</Text>}
+            {icon}
+        </Pressable>
+    );
+}
+
+interface MenuPanelProps {
+    isLeaving: boolean;
+    /** Draw a solid color instead of the blur, for a menu inside the content that the blur shows. */
+    isSolid?: boolean;
+    style?: StyleProp<ViewStyle>;
+    children: ReactNode;
+}
+
+/** Draw the panel of a menu around its items. */
+export function MenuPanel({ isLeaving, isSolid = false, style, children }: MenuPanelProps) {
+    return (
+        <AnimatedPanel accessibilityRole="menu" from={MENU_FROM} isLeaving={isLeaving} origin="top right" style={[styles.menu, isSolid && styles.menuSolid, style]}>
+            {!isSolid && <BlurBackground />}
+            {children}
+        </AnimatedPanel>
+    );
 }
 
 interface DropdownMenuProps {
@@ -58,24 +104,13 @@ export function DropdownMenu({ label, icon, text, children }: DropdownMenuProps)
 
     return (
         <>
-            <Pressable
-                ref={buttonRef}
-                accessibilityLabel={text === undefined ? t(label) : `${t(label)}: ${text}`}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: position !== null }}
-                style={[styles.button, text !== undefined && styles.pill]}
-                onPress={openMenu}
-            >
-                {text !== undefined && <Text style={styles.value}>{text}</Text>}
-                {icon}
-            </Pressable>
+            <MenuButton ref={buttonRef} icon={icon} isOpen={position !== null} label={t(label)} text={text} onPress={openMenu} />
             <Modal animationType="none" statusBarTranslucent transparent visible={shownPosition !== null} onRequestClose={closeMenu}>
                 <Pressable accessibilityLabel={t(label)} style={StyleSheet.absoluteFill} onPress={closeMenu} />
                 {shownPosition !== null && (
-                    <AnimatedPanel accessibilityRole="menu" from={MENU_FROM} isLeaving={isLeaving} origin="top right" style={[styles.menu, shownPosition]}>
-                        <BlurBackground />
+                    <MenuPanel isLeaving={isLeaving} style={[styles.menuInWindow, shownPosition]}>
                         {children(closeMenu)}
-                    </AnimatedPanel>
+                    </MenuPanel>
                 )}
             </Modal>
         </>
@@ -129,8 +164,13 @@ const styles = StyleSheet.create({
         fontFamily: fonts.regular,
         fontSize: 14
     },
+    menuInWindow: {
+        position: 'absolute'
+    },
+    menuSolid: {
+        backgroundColor: colors.surface
+    },
     menu: {
-        position: 'absolute',
         gap: 8,
         padding: 8,
         borderWidth: 1,

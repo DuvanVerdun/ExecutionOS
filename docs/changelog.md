@@ -2,6 +2,13 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.14.2 — Session Menu Under the Navigation (Jan 2, 2027)
+
+- On phones, there is always space after the last session, so its menu opens above the navigation.
+- In the Android app, the menu of a session scrolls with it and goes under the navigation, like on the web.
+- On phones, the button back to the top hides while the menu of a session is open.
+- On the web, the options of that menu use the font of the app.
+
 ## v0.14.1 — Clearer Session Details (Jan 1, 2027)
 
 - The category of a session is a pill, and the time worked and the target are beside it, like "1h 14m / 1h 30m".

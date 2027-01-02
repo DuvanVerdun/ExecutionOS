@@ -34,7 +34,7 @@
     position: fixed;
     right: clamp(24px, 3vw, 48px);
     bottom: 32px;
-    z-index: 9;
+    z-index: 1;
     width: 56px;
     height: 56px;
     padding: 0;
@@ -319,6 +319,7 @@
     border: none;
     color: var(--color-text);
     padding: 16px 24px;
+    font-family: inherit;
     font-size: var(--body);
     border-radius: 16px;
 }
