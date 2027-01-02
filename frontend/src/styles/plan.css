@@ -1,155 +1,238 @@
-.plan-input-section {
-    --plan-size-unit: clamp(0.625px, 0.052083333vw, 1.25px);
-    --plan-control-font-size: calc(24 * var(--plan-size-unit));
-    background-color: var(--color-surface);
+/** The Plan screen is drawn for a window 1440 wide and scales with it. `mobile.css` has its layout on phones. */
+.plan-container {
+    --plan-size-unit: max(0.8px, min(1.6px, calc(100vw / 1440)));
+}
+
+.plan-content {
+    gap: calc(32 * var(--plan-size-unit));
+}
+
+.plan-heading {
+    color: var(--color-white);
+    font-size: calc(64 * var(--plan-size-unit));
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    text-align: center;
+}
+
+.plan-card {
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    box-sizing: border-box;
-    width: min(calc(596 * var(--plan-size-unit)), calc(100vw - 32px));
-    min-height: calc(534 * var(--plan-size-unit));
-    padding: calc(36 * var(--plan-size-unit)) calc(48 * var(--plan-size-unit));
-    gap: calc(36 * var(--plan-size-unit));
+    gap: calc(24 * var(--plan-size-unit));
+    width: calc(900 * var(--plan-size-unit));
+    padding: calc(24 * var(--plan-size-unit)) calc(21 * var(--plan-size-unit)) calc(21 * var(--plan-size-unit));
     border: 1px solid var(--color-border);
     border-radius: calc(24 * var(--plan-size-unit));
+    background-color: var(--color-surface);
+    transition: border-color .2s ease;
 }
 
-.plan-mission-container,
-.plan-time-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: calc(21 * var(--plan-size-unit));
-}
-
-.plan-mission-container,
-.plan-mission-input-container {
-    width: 100%;
-}
-
-.plan-mission-container h3,
-.plan-time-container h3 {
-    font-size: calc(36 * var(--plan-size-unit));
-    line-height: 1.25;
-    color: var(--color-text);
-}
-
-.plan-input-section .input {
-    width: 100%;
-    padding: calc(14 * var(--plan-size-unit)) calc(24 * var(--plan-size-unit));
-    border: var(--plan-size-unit) solid var(--color-border);
-    border-radius: calc(12 * var(--plan-size-unit));
-    font-size: var(--plan-control-font-size);
-    line-height: 1.25;
-}
-
-.plan-input-section .input:focus {
+.plan-card:focus-within {
     border-color: var(--color-text);
 }
 
-.plan-input-section .input-placeholder {
-    top: calc(15 * var(--plan-size-unit));
-    left: calc(25 * var(--plan-size-unit));
-    font-size: var(--plan-control-font-size);
+.plan-mission {
+    position: relative;
+}
+
+.plan-mission-text,
+.plan-mission-error {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0 calc(12 * var(--plan-size-unit));
+    border: none;
+    color: var(--color-white);
+    font-family: inherit;
+    font-size: calc(28 * var(--plan-size-unit));
+    font-weight: 600;
     line-height: 1.25;
 }
 
-.plan-input-section .input:focus ~ .input-placeholder,
-.plan-input-section .input:not(:placeholder-shown) ~ .input-placeholder {
-    top: calc(-11 * var(--plan-size-unit));
-    left: calc(18 * var(--plan-size-unit));
-    padding: 0 calc(6 * var(--plan-size-unit));
-    font-size: calc(18 * var(--plan-size-unit));
+.plan-mission-text {
+    display: block;
+    height: 1.25em;
+    overflow: hidden;
+    outline: none;
+    background: none;
+    caret-color: var(--color-cta);
+    white-space: pre;
+    resize: none;
 }
 
-#plan-target-time-input {
+.plan-mission-text::placeholder {
+    color: var(--color-text);
+    font-weight: normal;
+    opacity: 1;
+}
+
+.plan-mission-error {
+    position: absolute;
+    inset: 0;
+    color: var(--color-cta);
+    font-weight: normal;
+    pointer-events: none;
+}
+
+.plan-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(12 * var(--plan-size-unit));
+}
+
+.plan-times {
+    display: flex;
+    gap: calc(6 * var(--plan-size-unit));
+}
+
+.plan-time {
+    box-sizing: border-box;
+    height: calc(44 * var(--plan-size-unit));
+    padding: 0 calc(18 * var(--plan-size-unit));
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: calc(16 * var(--plan-size-unit));
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.plan-time:hover {
+    border-color: var(--color-text);
+}
+
+.plan-time[aria-pressed='true'],
+.plan-time.is-used {
+    border-color: var(--color-text);
+    background-color: var(--color-text);
+    color: var(--color-page);
+    font-weight: 600;
+}
+
+.plan-own-time {
+    width: calc(88 * var(--plan-size-unit));
+    padding: 0;
+    outline: none;
+    caret-color: transparent;
     text-align: center;
-    width: calc(128 * var(--plan-size-unit));
+    cursor: text;
 }
 
-#plan-target-time-input ~ .input-placeholder,
-#plan-target-time-input:focus ~ .input-placeholder,
-#plan-target-time-input:not(:placeholder-shown) ~ .input-placeholder {
-    left: 50%;
-    transform: translateX(-50%);
+.plan-own-time::placeholder {
+    color: var(--color-text);
+    opacity: 1;
 }
 
-.plan-input-section .plan-field-error {
-    width: 100%;
-    margin-top: calc(-13 * var(--plan-size-unit));
-    font-size: calc(24 * var(--plan-size-unit));
-    text-align: left;
+.plan-own-time:focus {
+    border-color: var(--color-white);
 }
 
-.plan-input-section #plan-time-error {
-    text-align: center;
-}
-
-.plan-field-error:empty {
-    display: none;
-}
-
-.plan-input-section .input[aria-invalid="true"] {
+.plan-own-time[aria-invalid='true'] {
     border-color: var(--color-cta);
 }
 
-.plan-input-section .input[aria-invalid="true"] ~ .input-placeholder {
+.plan-time-error {
+    order: 1;
+    flex-basis: 100%;
     color: var(--color-cta);
+    font-size: calc(16 * var(--plan-size-unit));
+    line-height: 1.25;
+}
+
+.plan-time-error:empty {
+    display: none;
 }
 
 .plan-category {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     box-sizing: border-box;
-    width: 100%;
-    padding: calc(4 * var(--plan-size-unit));
-    border: var(--plan-size-unit) solid var(--color-border);
-    border-radius: calc(12 * var(--plan-size-unit));
-}
-
-.plan-category-option {
-    padding: calc(10 * var(--plan-size-unit));
-    border: none;
-    border-radius: calc(8 * var(--plan-size-unit));
-    background: none;
-    color: var(--color-text);
-    font-family: inherit;
-    font-size: var(--plan-control-font-size);
-    line-height: 1.25;
-    cursor: pointer;
-    transition: background-color .15s ease, color .15s ease;
-}
-
-.plan-category-option:hover,
-.plan-category-option[aria-pressed="true"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(8 * var(--plan-size-unit));
+    width: calc(124 * var(--plan-size-unit));
+    height: calc(44 * var(--plan-size-unit));
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-surface-selected);
     color: var(--color-white);
+    font-family: inherit;
+    font-size: calc(16 * var(--plan-size-unit));
+    cursor: pointer;
 }
 
-.plan-category-option[aria-pressed="true"] {
-    background-color: var(--color-border);
+.plan-category:hover {
+    border-color: var(--color-text);
 }
 
-#plan-start-work-btn {
-    width: 100%;
-    padding: calc(16 * var(--plan-size-unit)) calc(24 * var(--plan-size-unit));
+.plan-category svg {
+    width: calc(20 * var(--plan-size-unit));
+    height: calc(20 * var(--plan-size-unit));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+/** Deep has three waves. In Shallow the first one comes down to the middle, and the other two leave. */
+.plan-category path {
+    transition: opacity .25s ease, transform .35s cubic-bezier(.3, 1.35, .4, 1);
+}
+
+.plan-category.is-shallow path {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+.plan-category.is-shallow path:first-child {
+    opacity: 1;
+    transform: translateY(6px);
+}
+
+.plan-start {
+    min-width: calc(170 * var(--plan-size-unit));
+    min-height: calc(56 * var(--plan-size-unit));
+    margin-left: auto;
+    padding: 0 calc(20 * var(--plan-size-unit));
     border: none;
     border-radius: calc(12 * var(--plan-size-unit));
     background-color: var(--color-cta);
     color: var(--color-white);
-    font-family: inherit;
-    font-size: var(--plan-control-font-size);
-    line-height: 1.25;
-    font-weight: bold;
-    cursor: pointer;
-    transition: filter .15s ease, box-shadow .15s ease;
-}
-
-#plan-start-work-btn:not(:disabled) {
     box-shadow: 0 0 calc(12 * var(--plan-size-unit)) rgb(237 53 53 / 35%);
+    font-family: inherit;
+    font-size: calc(20 * var(--plan-size-unit));
+    font-weight: bold;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: box-shadow .3s ease, transform .16s cubic-bezier(.3, 1.35, .4, 1);
 }
 
-#plan-start-work-btn:hover:not(:disabled) {
+.is-ready .plan-start,
+.plan-start:hover {
     box-shadow: 0 0 calc(24 * var(--plan-size-unit)) rgb(237 53 53 / 55%);
+}
+
+.plan-start:active {
+    transform: scale(.95);
+}
+
+button.plan-time:focus-visible,
+.plan-category:focus-visible,
+.plan-start:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plan-card,
+    .plan-time,
+    .plan-category path,
+    .plan-start {
+        transition: none;
+    }
 }

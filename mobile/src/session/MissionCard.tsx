@@ -1,91 +1,133 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState, type RefObject } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { useT } from '@/i18n/i18n';
 import type { MissionValidationError } from '@/session/plan';
 import { colors, fonts } from '@/theme';
-import { Button } from '@/components/Button';
 import type { SessionCategory } from '@/types/session';
-import { CategoryPicker } from '@/session/CategoryPicker';
-import { TimeInput } from '@/session/TimeInput';
+import { CategoryPicker } from './CategoryPicker';
+import type { Places } from './places';
+import type { PlanPart } from './start';
+import { PLAN_MISSION_LINE, planStyles } from './styles';
+import { TimePicker } from './TimePicker';
 
 interface MissionCardProps {
     mission: string;
     targetTime: string;
+    isOwnTime: boolean;
     category: SessionCategory;
     error: MissionValidationError | null;
+    missionInputRef?: RefObject<TextInputInstance | null>;
+    /** What remembers where the parts of the card are, for when the session starts. */
+    places: Places<PlanPart>;
     onMissionChange: (value: string) => void;
-    onTargetTimeChange: (value: string) => void;
+    onTargetTimeChange: (value: string, isOwnTime: boolean) => void;
     onCategoryChange: (category: SessionCategory) => void;
     onStart: () => void;
 }
 
-/** Draw the mission card: what to work on, for how long, and the button that starts the work. The Plan screen uses it. */
-export function MissionCard({ mission, targetTime, category, error, onMissionChange, onTargetTimeChange, onCategoryChange, onStart }: MissionCardProps) {
+/** Draw the mission card, which looks like the box of a chat: the mission, its time and its category, and the button that starts. The Enter key of the keyboard starts too. */
+export function MissionCard({
+    mission, targetTime, isOwnTime, category, error, missionInputRef, places, onMissionChange, onTargetTimeChange, onCategoryChange, onStart
+}: MissionCardProps) {
     const t = useT();
+    const [isWriting, setIsWriting] = useState(false);
+    const missionError = error?.field === 'mission' ? error.message : null;
+    const timeError = error?.field === 'targetTime' ? error.message : null;
+
     return (
-        <View style={styles.card}>
-            <View style={styles.group}>
-                <Text style={styles.heading}>{t('mission.heading')}</Text>
+        <View ref={places.ref('card')} style={[styles.card, isWriting && styles.cardInUse]}>
+            <View ref={places.ref('mission')} style={styles.mission}>
                 <TextInput
+                    ref={missionInputRef}
+                    multiline
                     accessibilityLabel={t('mission.label')}
+                    cursorColor={colors.cta}
                     maxLength={50}
-                    placeholder={t('mission.label')}
+                    placeholder={missionError ? '' : t('mission.label')}
                     placeholderTextColor={colors.text}
-                    style={[styles.input, error?.field === 'mission' && styles.inputInvalid]}
+                    returnKeyType="go"
+                    selectionColor={colors.cta}
+                    style={[planStyles.mission, styles.missionInput]}
+                    submitBehavior="submit"
+                    textBreakStrategy="simple"
                     value={mission}
-                    onChangeText={onMissionChange}
+                    onBlur={() => { setIsWriting(false); }}
+                    onChangeText={(text) => { onMissionChange(text.replace(/\s*\n\s*/g, ' ')); }}
+                    onFocus={() => { setIsWriting(true); }}
+                    onSubmitEditing={onStart}
                 />
-                {error?.field === 'mission' && <Text style={styles.error}>{error.message}</Text>}
+                {missionError !== null && <Text accessibilityRole="alert" pointerEvents="none" style={[planStyles.mission, styles.missionError]}>{missionError}</Text>}
             </View>
-            <View style={styles.group}>
-                <Text style={styles.heading}>{t('mission.timeHeading')}</Text>
-                <TimeInput isInvalid={error?.field === 'targetTime'} label={t('mission.timeLabel')} value={targetTime} onChange={onTargetTimeChange} />
-                {error?.field === 'targetTime' && <Text style={[styles.error, styles.centered]}>{error.message}</Text>}
+            <TimePicker isInvalid={timeError !== null} isOwnTime={isOwnTime} places={places} targetTime={targetTime} onChange={onTargetTimeChange} />
+            {timeError !== null && <Text accessibilityRole="alert" style={styles.timeError}>{timeError}</Text>}
+            <View style={styles.actions}>
+                <CategoryPicker ref={places.ref('category')} category={category} onChange={onCategoryChange} />
+                <Pressable
+                    ref={places.ref('start')}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [styles.start, mission.trim() !== '' && styles.startReady, pressed && styles.startPressed]}
+                    onPress={onStart}
+                >
+                    <Text adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1} style={planStyles.startLabel}>{t('mission.start')}</Text>
+                </Pressable>
             </View>
-            <CategoryPicker category={category} onChange={onCategoryChange} />
-            <Button label={t('mission.start')} onPress={onStart} />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     card: {
-        gap: 32,
-        padding: 24,
+        gap: 12,
+        paddingTop: 16,
+        paddingHorizontal: 12,
+        paddingBottom: 12,
         borderWidth: 1,
         borderColor: colors.border,
         borderRadius: 24,
         backgroundColor: colors.surface
     },
-    group: {
-        gap: 16
+    cardInUse: {
+        borderColor: colors.text
     },
-    heading: {
-        color: colors.text,
-        fontFamily: fonts.bold,
-        fontSize: 26,
-        lineHeight: 32,
-        textAlign: 'center'
+    mission: {
+        height: 2 * PLAN_MISSION_LINE,
+        marginHorizontal: 4,
+        marginBottom: 4
     },
-    input: {
-        paddingVertical: 14,
-        paddingHorizontal: 20,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: 12,
-        color: colors.text,
-        fontFamily: fonts.regular,
-        fontSize: 20
+    missionInput: {
+        flex: 1,
+        padding: 0,
+        textAlignVertical: 'top'
     },
-    inputInvalid: {
-        borderColor: colors.cta
+    missionError: {
+        ...StyleSheet.absoluteFill,
+        color: colors.cta,
+        fontFamily: fonts.regular
     },
-    error: {
+    timeError: {
         color: colors.cta,
         fontFamily: fonts.regular,
         fontSize: 16,
         lineHeight: 22
     },
-    centered: {
-        textAlign: 'center'
+    actions: {
+        flexDirection: 'row',
+        gap: 8
+    },
+    start: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: 56,
+        paddingHorizontal: 12,
+        borderRadius: 12,
+        backgroundColor: colors.cta,
+        boxShadow: '0 0 12px rgba(237, 53, 53, 0.35)'
+    },
+    startReady: {
+        boxShadow: '0 0 24px rgba(237, 53, 53, 0.55)'
+    },
+    startPressed: {
+        transform: [{ scale: 0.95 }]
     }
 });

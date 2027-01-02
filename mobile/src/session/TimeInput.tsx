@@ -1,13 +1,17 @@
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, type TextInputInstance } from 'react-native';
-import { colors, fonts } from '@/theme';
+import { Pressable, StyleSheet, Text, TextInput, type HostInstance, type TextInputInstance } from 'react-native';
+import { colors } from '@/theme';
+import { chipStyles } from './TimeChip';
 
 interface TimeInputProps {
     label: string;
     /** The time as HH:MM. */
     value: string;
     onChange: (value: string) => void;
+    /** True when this is the time in use. */
+    isUsed: boolean;
     isInvalid: boolean;
+    ref?: (view: HostInstance | null) => void;
 }
 
 /**
@@ -29,21 +33,22 @@ function changeTime(time: string, text: string): string {
 }
 
 /**
- * Draw a time that is typed with the number keypad, as HH:MM.
+ * Draw a time that is typed with the number keypad, as HH:MM. It looks like the buttons beside it, and is empty while one of them is used.
  * The keys go to a hidden field, and the box shows the time they make. The phone never shows the keys on their own, so the time never jumps.
  */
-export function TimeInput({ label, value, onChange, isInvalid }: TimeInputProps) {
+export function TimeInput({ label, value, isUsed, isInvalid, onChange, ref }: TimeInputProps) {
     const inputRef = useRef<TextInputInstance>(null);
     const [isFocused, setIsFocused] = useState(false);
 
     return (
         <Pressable
+            ref={ref}
             accessibilityLabel={label}
-            accessibilityValue={{ text: value }}
-            style={[styles.box, isFocused && styles.boxFocused, isInvalid && styles.boxInvalid]}
+            accessibilityValue={{ text: isUsed ? value : '' }}
+            style={[chipStyles.chip, styles.box, isUsed && chipStyles.chipSelected, isFocused && styles.boxFocused, isInvalid && styles.boxInvalid]}
             onPress={() => { inputRef.current?.focus(); }}
         >
-            <Text style={styles.time}>{value}</Text>
+            <Text numberOfLines={1} style={[chipStyles.label, isUsed && chipStyles.labelSelected]}>{isUsed ? value : label}</Text>
             <TextInput
                 ref={inputRef}
                 caretHidden
@@ -60,25 +65,13 @@ export function TimeInput({ label, value, onChange, isInvalid }: TimeInputProps)
 
 const styles = StyleSheet.create({
     box: {
-        alignSelf: 'center',
-        alignItems: 'center',
-        minWidth: 140,
-        paddingVertical: 14,
-        paddingHorizontal: 20,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: 12
+        minWidth: 60
     },
     boxFocused: {
-        borderColor: colors.text
+        borderColor: colors.white
     },
     boxInvalid: {
         borderColor: colors.cta
-    },
-    time: {
-        color: colors.text,
-        fontFamily: fonts.regular,
-        fontSize: 20
     },
     keys: {
         position: 'absolute',

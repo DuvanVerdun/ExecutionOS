@@ -9,15 +9,17 @@ import type { MissionValidationError } from './plan';
 /** A small page that holds the mission card's state, the way the real screens do. */
 function Harness({ error = null, onStart = vi.fn() }: { error?: MissionValidationError | null; onStart?: () => void }) {
     const [mission, setMission] = useState('');
-    const [targetTime, setTargetTime] = useState('00:00');
+    const [targetTime, setTargetTime] = useState('01:00');
+    const [isOwnTime, setIsOwnTime] = useState(false);
     const [category, setCategory] = useState<SessionCategory>('deep');
-    const missionRef = useRef<HTMLInputElement>(null);
+    const missionRef = useRef<HTMLTextAreaElement>(null);
     const timeRef = useRef<HTMLInputElement>(null);
     return (
         <MissionCard
-            mission={mission} targetTime={targetTime} category={category} error={error}
+            mission={mission} targetTime={targetTime} isOwnTime={isOwnTime} category={category} error={error}
             missionInputRef={missionRef} targetTimeInputRef={timeRef}
-            onMissionChange={setMission} onTargetTimeChange={setTargetTime} onCategoryChange={setCategory} onStart={onStart}
+            onMissionChange={setMission} onCategoryChange={setCategory} onStart={onStart}
+            onTargetTimeChange={(value, isOwn) => { setTargetTime(value); setIsOwnTime(isOwn); }}
         />
     );
 }
@@ -29,52 +31,36 @@ function timeBox(): HTMLInputElement {
     return input;
 }
 
-describe('MissionCard focus time box', () => {
-    it('replaces the digit before the cursor when a digit is typed', async () => {
-        const user = userEvent.setup();
+describe('MissionCard focus time', () => {
+    it('starts on one hour, and a button sets another time', async () => {
         render(<Harness />);
-        await user.click(timeBox());
-        timeBox().setSelectionRange(2, 2);
-        await user.keyboard('5');
-        expect(timeBox().value).toBe('05:00');
+        expect(screen.getByRole('button', { name: '1h', pressed: true })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: '1h 30m' }));
+        expect(screen.getByRole('button', { name: '1h 30m', pressed: true })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: '1h', pressed: false })).toBeInTheDocument();
     });
 
-    it('skips the colon: typing at the end changes the last minute digit', async () => {
-        const user = userEvent.setup();
+    it.each([
+        ['5', '00:05'],
+        ['45', '00:45'],
+        ['100', '01:00'],
+        ['1000', '10:00'],
+        ['01302', '13:02'],
+        ['130{Backspace}', '00:13'],
+        ['1a2', '00:12']
+    ])('turns the keys %s into %s, like a kitchen timer', async (keys, expected) => {
         render(<Harness />);
-        await user.click(timeBox());
-        timeBox().setSelectionRange(5, 5);
-        await user.keyboard('7');
-        expect(timeBox().value).toBe('00:07');
+        await userEvent.click(timeBox());
+        await userEvent.keyboard(keys);
+        expect(timeBox()).toHaveValue(expected);
+        expect(screen.queryByRole('button', { pressed: true })).toBeNull();
     });
 
-    it('puts a zero back when Backspace is pressed', async () => {
-        const user = userEvent.setup();
+    it('empties the time box when a button sets the time', async () => {
         render(<Harness />);
-        await user.click(timeBox());
-        timeBox().setSelectionRange(5, 5);
-        await user.keyboard('2');
-        timeBox().setSelectionRange(5, 5);
-        await user.keyboard('{Backspace}');
-        expect(timeBox().value).toBe('00:00');
-    });
-
-    it('keeps the cursor next to the digit that changed', async () => {
-        const user = userEvent.setup();
-        render(<Harness />);
-        await user.click(timeBox());
-        timeBox().setSelectionRange(5, 5);
-        await user.keyboard('3');
-        expect(timeBox().selectionStart).toBe(5);
-    });
-
-    it('does nothing when the cursor is at the very start', async () => {
-        const user = userEvent.setup();
-        render(<Harness />);
-        await user.click(timeBox());
-        timeBox().setSelectionRange(0, 0);
-        await user.keyboard('4');
-        expect(timeBox().value).toBe('00:00');
+        await userEvent.type(timeBox(), '45');
+        await userEvent.click(screen.getByRole('button', { name: '2h' }));
+        expect(timeBox()).toHaveValue('');
     });
 });
 
@@ -84,7 +70,7 @@ describe('MissionCard', () => {
         expect(document.getElementById('plan-mission-input')).toHaveAttribute('maxlength', '50');
     });
 
-    it('shows a mission error under the mission box and marks it invalid', () => {
+    it('shows a mission error in the mission box and marks it invalid', () => {
         render(<Harness error={{ field: 'mission', message: 'Enter your mission.' }} />);
         expect(screen.getByText('Enter your mission.')).toHaveAttribute('id', 'plan-mission-error');
         expect(document.getElementById('plan-mission-input')).toHaveAttribute('aria-invalid', 'true');
@@ -97,12 +83,20 @@ describe('MissionCard', () => {
         expect(document.getElementById('plan-mission-error')).toBeEmptyDOMElement();
     });
 
-    it('changes the category', async () => {
+    it('changes the category with one button', async () => {
         render(<Harness />);
-        expect(screen.getByRole('button', { name: 'Deep', pressed: true })).toBeInTheDocument();
-        await userEvent.click(screen.getByRole('button', { name: 'Shallow' }));
-        expect(screen.getByRole('button', { name: 'Shallow', pressed: true })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Deep', pressed: false })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Category: Deep' }));
+        expect(screen.getByRole('button', { name: 'Category: Shallow' })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Category: Shallow' }));
+        expect(screen.getByRole('button', { name: 'Category: Deep' })).toBeInTheDocument();
+    });
+
+    it('starts on Enter, without a new line in the mission', async () => {
+        const onStart = vi.fn();
+        render(<Harness onStart={onStart} />);
+        await userEvent.type(screen.getByRole('textbox', { name: "Today's Mission" }), 'Write{Enter}');
+        expect(onStart).toHaveBeenCalledOnce();
+        expect(screen.getByDisplayValue('Write')).toBeInTheDocument();
     });
 
     it('calls onStart when Start Work is clicked', async () => {

@@ -1,13 +1,19 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useBlockBackButton } from '@/hooks/useBlockBackButton';
+import { formatDuration } from '@/lib/durations';
 import { useStore } from '@/lib/store';
+import { getFocusSizes } from '@/session/focus-sizes';
 import { FocusLayer } from '@/session/FocusLayer';
 import type { SessionPhase } from '@/session/motion';
+import { createPlaces } from '@/session/places';
 import { handleContinueWork, handleFinishWork, showFinishMessage } from '@/session/review';
 import { ReviewLayer } from '@/session/ReviewLayer';
 import { SessionMotionProvider } from '@/session/SharedPart';
+import { getRememberedPlan } from '@/session/start';
+import type { FocusPart } from '@/session/start-flight';
+import { StartTransition } from '@/session/StartTransition';
 import { sessionStore } from '@/session/state';
 import { catchUpTimer, stopSession } from '@/session/timer';
 import { streakCelebrationStore } from '@/streak/celebration';
@@ -17,14 +23,19 @@ import type { ActiveSession } from '@/types/session';
 /**
  * Draw Focus and Review as one screen with two layers, so what both have can move from one to the other.
  * Only the layer of the current phase can be seen and used. It opens on Focus, unless the route asks for Review.
+ * When the route says that the session started on Plan, Focus comes out of it.
  */
 export default function SessionScreen() {
     const router = useRouter();
-    const { phase: firstPhase } = useLocalSearchParams<{ phase?: SessionPhase }>();
+    const { phase: firstPhase, from } = useLocalSearchParams<{ phase?: SessionPhase; from?: 'plan' }>();
     const [phase, setPhase] = useState<SessionPhase>(firstPhase ?? 'focus');
     const { active } = useStore(sessionStore);
     const [savingSession, setSavingSession] = useState<ActiveSession | null>(null);
     const session = savingSession ?? active;
+    const clockText = formatDuration(session.actualTimeSeconds);
+    const sizes = getFocusSizes(useWindowDimensions(), clockText);
+    const [focusPlaces] = useState(() => createPlaces<FocusPart>());
+    const plan = from === 'plan' ? getRememberedPlan() : null;
     useBlockBackButton();
 
     useEffect(() => {
@@ -64,9 +75,12 @@ export default function SessionScreen() {
     return (
         <View style={styles.screen}>
             <SessionMotionProvider design={session.reviewDesign} phase={phase}>
-                <FocusLayer phase={phase} session={session} onStop={handleStop} />
+                <FocusLayer phase={phase} places={focusPlaces} session={session} sizes={sizes} onStop={handleStop} />
                 <ReviewLayer phase={phase} session={session} onContinue={handleContinue} onFinish={() => { void handleFinish(); }} />
             </SessionMotionProvider>
+            {plan && phase === 'focus' && (
+                <StartTransition clockText={clockText} focusPlaces={focusPlaces} plan={plan} sizes={sizes} onEnd={() => { router.setParams({ from: undefined }); }} />
+            )}
         </View>
     );
 }

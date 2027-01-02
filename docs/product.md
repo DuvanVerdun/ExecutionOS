@@ -50,6 +50,9 @@ Define the meaningful work to execute.
 
 Planning should create enough clarity to begin without becoming an activity that replaces execution.
 
+Plan asks for the mission, the time and the category in one card. The time is one of four buttons (1h, 1h 30m, 2h, 3h) or
+any other typed as HH:MM. Only the mission has to be filled in: the time starts on 1h.
+
 ### 2. Focus
 
 Execute the planned work with minimal distraction.

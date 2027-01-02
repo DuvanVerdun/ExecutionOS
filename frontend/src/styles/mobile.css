@@ -103,7 +103,6 @@
         background-color: var(--color-border);
     }
 
-    .plan-screen,
     .dashboard-screen,
     .settings-screen {
         box-sizing: border-box;
@@ -233,33 +232,136 @@
 }
 
 @media (max-width: 950px) {
-    .plan-screen {
-        height: auto;
-        min-height: 100dvh;
+
+    /** The page is the part of the window that the keyboard leaves visible. The card stands at its bottom, over the navigation or over the keyboard. */
+    .plan-container {
+        --plan-size-unit: 1px;
+        --plan-bottom-space: calc(var(--mobile-nav-space) + 16px);
+        position: fixed;
+        top: var(--visible-top);
+        left: 0;
+        box-sizing: border-box;
+        height: var(--visible-height);
+        padding: var(--mobile-header-space) 16px var(--plan-bottom-space);
     }
 
-    .plan-container {
-        flex: 1;
-        height: auto;
-        padding-top: var(--mobile-header-space);
+    .plan-container.has-keyboard {
+        --plan-bottom-space: 16px;
     }
 
     .plan-content {
+        container-type: size;
         flex: 1;
-        height: auto;
-        padding-top: 16px;
-    }
-
-    .plan-time-container h3 {
-        text-align: center;
-    }
-
-    .plan-input-section {
-        --plan-size-unit: 0.75px;
-        width: min(480px, calc(100vw - 32px));
+        justify-content: flex-end;
+        gap: 24px;
         min-height: 0;
     }
 
+    .plan-heading,
+    .plan-card {
+        box-sizing: border-box;
+        width: min(100%, 520px);
+    }
+
+    .plan-heading {
+        padding: 0 8px;
+        font-size: min(64px, 17cqw);
+        line-height: 1.05;
+        text-align: left;
+    }
+
+    .has-keyboard .plan-heading {
+        font-size: min(34px, 9cqw);
+    }
+
+    .plan-card {
+        flex: none;
+        gap: 16px;
+        padding: 16px 12px 12px;
+    }
+
+    .plan-mission-text,
+    .plan-mission-error {
+        padding: 0 4px;
+        font-size: 22px;
+    }
+
+    .plan-mission-text {
+        height: 2.5em;
+        white-space: pre-wrap;
+    }
+
+    .plan-controls {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px 8px;
+    }
+
+    .plan-times {
+        gap: min(6px, 1.5vw);
+    }
+
+    .plan-times,
+    .plan-time-error {
+        order: 0;
+        grid-column: 1 / -1;
+    }
+
+    .plan-time {
+        flex: 1 1 auto;
+        padding: 0 min(10px, 1.6vw);
+    }
+
+    .plan-own-time {
+        min-width: 52px;
+        width: 70px;
+    }
+
+    .plan-category {
+        height: 56px;
+        border-radius: 12px;
+    }
+
+    .plan-start {
+        min-width: 0;
+        margin-left: 0;
+        padding: 0 8px;
+        font-size: min(20px, 5vw);
+    }
+
+    .has-keyboard .header-nav {
+        transform: translateY(90px);
+    }
+
+    /** Where the large heading has no room, it is one line, and it leaves when that does not fit either. */
+    @container (max-height: 480px) {
+        .plan-heading {
+            font-size: min(34px, 9cqw);
+        }
+    }
+
+    @container (max-height: 290px) {
+        .plan-heading {
+            display: none;
+        }
+    }
+}
+
+@media (max-width: 950px) and (prefers-reduced-motion: no-preference) {
+    .plan-container {
+        transition: height .42s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .plan-heading {
+        transition: font-size .42s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .header-nav {
+        transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+    }
+}
+
+@media (max-width: 950px) {
     .focus-layer {
         padding: 16px;
     }

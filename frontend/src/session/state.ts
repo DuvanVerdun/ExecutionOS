@@ -36,14 +36,17 @@ export function updateActiveSession(patch: Partial<ActiveSession>): void {
     sessionStore.update({ active: { ...sessionStore.get().active, ...patch } });
 }
 
-interface PlanDraft {
+export interface PlanDraft {
     mission: string;
+    /** The focus time as HH:MM. */
     targetTime: string;
+    /** True when the user typed the time, instead of choosing one of the buttons. */
+    isOwnTime: boolean;
     category: SessionCategory;
 }
 
-/** The Plan screen before the user fills it in. Work is deep unless the user says otherwise. */
-export const EMPTY_PLAN: PlanDraft = { mission: '', targetTime: '00:00', category: 'deep' };
+/** The Plan screen before the user fills it in. Work is deep and takes an hour unless the user says otherwise. */
+export const EMPTY_PLAN: PlanDraft = { mission: '', targetTime: '01:00', isOwnTime: false, category: 'deep' };
 
 /** What the Plan screen fields hold. They survive a visit to another screen. */
 export const planDraftStore = createStore<PlanDraft>(EMPTY_PLAN);

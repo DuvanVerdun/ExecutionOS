@@ -29,7 +29,7 @@ afterEach(() => {
 
 describe('finishing a session', () => {
     it('saves it and clears the work', async () => {
-        planDraftStore.set({ mission: 'Write', targetTime: '00:10', category: 'shallow' });
+        planDraftStore.set({ mission: 'Write', targetTime: '00:10', isOwnTime: true, category: 'shallow' });
         expect(await finish()).toBe('saved');
         expect(writes).toHaveLength(1);
         expect(sessionStore.get().active.currentMission).toBe('');
