@@ -3,19 +3,21 @@ import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { MissionCard } from './MissionCard';
+import type { SessionCategory } from '../types/session';
 import type { MissionValidationError } from './plan';
 
 /** A small page that holds the mission card's state, the way the real screens do. */
 function Harness({ error = null, onStart = vi.fn() }: { error?: MissionValidationError | null; onStart?: () => void }) {
     const [mission, setMission] = useState('');
     const [targetTime, setTargetTime] = useState('00:00');
+    const [category, setCategory] = useState<SessionCategory>('deep');
     const missionRef = useRef<HTMLInputElement>(null);
     const timeRef = useRef<HTMLInputElement>(null);
     return (
         <MissionCard
-            mission={mission} targetTime={targetTime} error={error}
+            mission={mission} targetTime={targetTime} category={category} error={error}
             missionInputRef={missionRef} targetTimeInputRef={timeRef}
-            onMissionChange={setMission} onTargetTimeChange={setTargetTime} onStart={onStart}
+            onMissionChange={setMission} onTargetTimeChange={setTargetTime} onCategoryChange={setCategory} onStart={onStart}
         />
     );
 }
@@ -93,6 +95,14 @@ describe('MissionCard', () => {
         render(<Harness error={{ field: 'targetTime', message: 'Choose a focus time greater than zero.' }} />);
         expect(screen.getByText('Choose a focus time greater than zero.')).toHaveAttribute('id', 'plan-time-error');
         expect(document.getElementById('plan-mission-error')).toBeEmptyDOMElement();
+    });
+
+    it('changes the category', async () => {
+        render(<Harness />);
+        expect(screen.getByRole('button', { name: 'Deep', pressed: true })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Shallow' }));
+        expect(screen.getByRole('button', { name: 'Shallow', pressed: true })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Deep', pressed: false })).toBeInTheDocument();
     });
 
     it('calls onStart when Start Work is clicked', async () => {

@@ -8,7 +8,7 @@ import { planDraftStore } from './state';
 
 /** Draw the Plan screen. */
 export function PlanScreen() {
-    const { mission, targetTime } = useStore(planDraftStore);
+    const { mission, targetTime, category } = useStore(planDraftStore);
     const [error, setError] = useState<MissionValidationError | null>(null);
     const missionInputRef = useRef<HTMLInputElement>(null);
     const targetTimeInputRef = useRef<HTMLInputElement>(null);
@@ -21,7 +21,7 @@ export function PlanScreen() {
             (validationError.field === 'mission' ? missionInputRef : targetTimeInputRef).current?.focus();
             return;
         }
-        startWork(mission, targetTime);
+        startWork(mission, targetTime, category);
     }
 
     return (
@@ -33,6 +33,7 @@ export function PlanScreen() {
                     <MissionCard
                         mission={mission}
                         targetTime={targetTime}
+                        category={category}
                         error={error}
                         missionInputRef={missionInputRef}
                         targetTimeInputRef={targetTimeInputRef}
@@ -44,6 +45,7 @@ export function PlanScreen() {
                             planDraftStore.update({ targetTime: value });
                             if (error?.field === 'targetTime') setError(null);
                         }}
+                        onCategoryChange={(value) => { planDraftStore.update({ category: value }); }}
                         onStart={handleStartWork}
                     />
                 </section>

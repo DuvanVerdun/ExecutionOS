@@ -51,6 +51,7 @@ export const sessionQueue = {
 export async function saveActiveSession(session: ActiveSession): Promise<void> {
     const activeSession: StoredActiveSession = {
         mission: session.currentMission,
+        category: session.category,
         targetTimeSeconds: session.targetTimeSeconds,
         actualTimeSeconds: session.actualTimeSeconds,
         startTimestamp: session.startTimestamp,
@@ -77,6 +78,7 @@ export async function loadActiveSession(): Promise<boolean> {
     const { actualTimeSeconds, targetTimeSeconds } = activeSession;
     updateActiveSession({
         currentMission: activeSession.mission,
+        category: activeSession.category,
         targetTimeSeconds,
         actualTimeSeconds,
         startTimestamp: activeSession.startTimestamp,

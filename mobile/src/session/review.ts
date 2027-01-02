@@ -11,7 +11,7 @@ import { loadStreak } from '@/streak/streak';
 import type { SessionSubmission } from '@/types/session';
 import { postSession } from './api';
 import { getMissionError } from './plan';
-import { planDraftStore, reviewStore, sessionStore, updateActiveSession } from './state';
+import { EMPTY_PLAN, planDraftStore, reviewStore, sessionStore, updateActiveSession } from './state';
 import { clearActiveSession, saveActiveSession, sessionQueue } from './storage';
 import { resetSessionState, resumeSession } from './timer';
 
@@ -38,7 +38,7 @@ export function handleMissionChange(value: string): void {
 async function resetApp(): Promise<void> {
     sessionStore.update({ pendingSubmission: null });
     resetSessionState();
-    planDraftStore.set({ mission: '', targetTime: '00:00' });
+    planDraftStore.set(EMPTY_PLAN);
     await clearActiveSession();
 }
 
@@ -57,6 +57,7 @@ async function takeSubmission(): Promise<SessionSubmission> {
         submissionId: randomUUID(),
         date: new Date().toISOString(),
         mission: active.currentMission,
+        category: active.category,
         targetTimeSeconds: active.targetTimeSeconds,
         actualTimeSeconds: active.actualTimeSeconds
     };

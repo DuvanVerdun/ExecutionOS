@@ -40,6 +40,16 @@ describe('finishing a session', () => {
         expect(sessionQueue.load('u1')).toEqual([]);
     });
 
+    it('saves the category, and writes none for a session without one', async () => {
+        updateActiveSession({ category: 'shallow' });
+        await finish();
+        expect(writes[0]?.data).toHaveProperty('category', 'shallow');
+
+        updateActiveSession({ currentMission: 'Write', targetTimeSeconds: 600, actualTimeSeconds: 300 });
+        await finish();
+        expect(writes[1]?.data).not.toHaveProperty('category');
+    });
+
     it('saves the mission and the times that were on screen, under the ID of the submission', async () => {
         await finish();
         expect(writes[0]?.kind).toBe('set');

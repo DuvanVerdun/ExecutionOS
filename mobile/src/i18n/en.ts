@@ -57,6 +57,10 @@ export const en = {
     'mission.timeFormat': 'Enter a focus time as HH:MM, for example 00:25.',
     'mission.minutesRange': 'Enter minutes between 00 and 59.',
     'mission.timeZero': 'Choose a focus time greater than zero.',
+    'category.label': 'Category',
+    'category.shallow': 'Shallow',
+    'category.deep': 'Deep',
+
     'focus.pause': 'Pause',
     'focus.resume': 'Resume',
     'focus.stop': 'Stop',

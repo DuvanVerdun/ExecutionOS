@@ -69,6 +69,9 @@ try {
     await expect('refused', 'lists the users', () => getDocs(collection(database, 'users')));
     await expect('refused', 'writes a user document', () => setDoc(doc(database, 'users', mine), { email: 'x@example.com' }));
     await expect('allowed', 'creates a session', () => setDoc(own('new'), session));
+    await expect('allowed', 'creates a shallow session', () => setDoc(own('shallow'), { ...session, category: 'shallow' }));
+    await expect('allowed', 'creates a deep session', () => setDoc(own('deep'), { ...session, category: 'deep' }));
+    await expect('refused', 'creates a session with an unknown category', () => setDoc(own('unknown'), { ...session, category: 'other' }));
     await expect('allowed', 'sends the same session again', () => setDoc(own('new'), session));
     await expect('refused', 'creates a session of another', () => setDoc(other('new'), session));
     await expect('refused', 'creates a session with an extra field', () => setDoc(own('extra'), { ...session, extra: 1 }));
@@ -78,6 +81,7 @@ try {
     await expect('refused', 'creates a session with a text date', () => setDoc(own('text'), { ...session, date: '2026-01-01' }));
     await expect('allowed', 'changes the mission', () => updateDoc(own('seed'), { mission: 'Changed' }));
     await expect('refused', 'changes the time worked', () => updateDoc(own('seed'), { actualTimeSeconds: 9999 }));
+    await expect('refused', 'changes the category', () => updateDoc(own('deep'), { category: 'shallow' }));
     await expect('refused', 'changes the mission of another', () => updateDoc(other('seed'), { mission: 'Changed' }));
     await expect('refused', 'deletes the session of another', () => deleteDoc(other('seed')));
     await expect('allowed', 'deletes own session', () => deleteDoc(own('seed')));

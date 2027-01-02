@@ -1,5 +1,5 @@
 import { createStore } from '@/lib/store';
-import type { ActiveSession, SessionSubmission } from '@/types/session';
+import type { ActiveSession, SessionCategory, SessionSubmission } from '@/types/session';
 
 interface SessionState {
     active: ActiveSession;
@@ -36,11 +36,17 @@ export function updateActiveSession(patch: Partial<ActiveSession>): void {
     sessionStore.update({ active: { ...sessionStore.get().active, ...patch } });
 }
 
+interface PlanDraft {
+    mission: string;
+    targetTime: string;
+    category: SessionCategory;
+}
+
+/** The Plan screen before the user fills it in. Work is deep unless the user says otherwise. */
+export const EMPTY_PLAN: PlanDraft = { mission: '', targetTime: '00:00', category: 'deep' };
+
 /** What the Plan screen fields hold. They survive a visit to another screen. */
-export const planDraftStore = createStore<{ mission: string; targetTime: string }>({
-    mission: '',
-    targetTime: '00:00'
-});
+export const planDraftStore = createStore<PlanDraft>(EMPTY_PLAN);
 
 /** What the Finish button is doing. The screen turns each value into text. */
 export type FinishLabel = 'Finish' | 'Saving…' | 'Retrying…' | 'Try again';

@@ -1,7 +1,7 @@
 import { collection, onSnapshot, orderBy, query, type DocumentData, type Timestamp } from 'firebase/firestore';
 import { REQUEST_TIMEOUT_MS } from '../config';
 import { database } from '../firebase';
-import type { SessionRecord } from '../types/session';
+import type { SessionCategory, SessionRecord } from '../types/session';
 
 /** The live copy of one account's sessions. */
 interface Records {
@@ -26,6 +26,7 @@ function toRecord(id: string, data: DocumentData): SessionRecord {
         id,
         date: (data['date'] as Timestamp).toDate(),
         mission: data['mission'] as string,
+        category: data['category'] as SessionCategory | undefined,
         targetTimeSeconds: data['targetTimeSeconds'] as number,
         actualTimeSeconds: data['actualTimeSeconds'] as number
     };

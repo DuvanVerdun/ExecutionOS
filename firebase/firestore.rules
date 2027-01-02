@@ -28,8 +28,9 @@ service cloud.firestore {
     }
 
     function isSession(session) {
-      return session.keys().hasOnly(['date', 'mission', 'targetTimeSeconds', 'actualTimeSeconds'])
+      return session.keys().hasOnly(['date', 'mission', 'category', 'targetTimeSeconds', 'actualTimeSeconds'])
         && session.keys().hasAll(['date', 'mission', 'targetTimeSeconds', 'actualTimeSeconds'])
+        && session.get('category', 'deep') in ['shallow', 'deep']
         && session.date is timestamp
         && isMission(session.mission)
         && session.targetTimeSeconds is int && session.targetTimeSeconds > 0

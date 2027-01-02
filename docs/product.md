@@ -176,6 +176,8 @@ Languages: Spanish (the default) and English, chosen in Settings or on Login and
 
 - **Session:** one timed run on a mission.
 - **Mission:** what you plan to work on.
+- **Category:** the kind of work of a session, Shallow or Deep. It is chosen on Plan, where Deep comes selected, and does
+  not change after the session is saved. Sessions from before version 0.14 have none.
 - **Target time:** the time you set as your goal for the session.
 - **Actual time:** time the timer really ran. Paused time never counts.
 - **Streak:** the days worked in a row. Rest days do not break it.
