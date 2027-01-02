@@ -59,15 +59,15 @@ describe('the active session in the browser', () => {
     it('saves and restores a paused session with its progress', () => {
         authStore.update({ userId: 'u1' });
         updateActiveSession({
-            currentMission: 'Write', targetTimeSeconds: 600, actualTimeSeconds: 120, pausedTimeSeconds: 30,
+            currentMission: 'Write', category: 'shallow', targetTimeSeconds: 600, actualTimeSeconds: 120, pausedTimeSeconds: 30,
             startTimestamp: '2026-11-09T12:00:00.000Z', pauseStartTimestamp: '2026-11-09T12:02:30.000Z'
         });
         saveActiveSession(sessionStore.get().active);
-        updateActiveSession({ currentMission: '', actualTimeSeconds: 0 });
+        updateActiveSession({ currentMission: '', category: undefined, actualTimeSeconds: 0 });
 
         expect(loadActiveSession()).toBe(true);
         expect(sessionStore.get().active).toMatchObject({
-            currentMission: 'Write', targetTimeSeconds: 600, actualTimeSeconds: 120, percentageCompleted: 20,
+            currentMission: 'Write', category: 'shallow', targetTimeSeconds: 600, actualTimeSeconds: 120, percentageCompleted: 20,
             completionStatus: 'partial', pauseStartTimestamp: '2026-11-09T12:02:30.000Z'
         });
     });

@@ -16,15 +16,19 @@ describe('the time field', () => {
 });
 
 describe('the mission card', () => {
-    it('shows the error under its field and starts on the button', async () => {
+    it('shows the error under its field, changes the category and starts on the button', async () => {
         const onStart = jest.fn();
+        const onCategoryChange = jest.fn();
         await render(
             <MissionCard
-                error={{ field: 'mission', message: 'Enter your mission.' }} mission="" targetTime="00:00"
-                onMissionChange={jest.fn()} onStart={onStart} onTargetTimeChange={jest.fn()}
+                error={{ field: 'mission', message: 'Enter your mission.' }} mission="" targetTime="00:00" category="deep"
+                onCategoryChange={onCategoryChange} onMissionChange={jest.fn()} onStart={onStart} onTargetTimeChange={jest.fn()}
             />
         );
         expect(screen.getByText('Enter your mission.')).toBeOnTheScreen();
+        expect(screen.getByRole('radio', { name: 'Deep' })).toBeChecked();
+        await fireEvent.press(screen.getByRole('radio', { name: 'Shallow' }));
+        expect(onCategoryChange).toHaveBeenCalledWith('shallow');
         await fireEvent.press(screen.getByRole('button'));
         expect(onStart).toHaveBeenCalled();
     });

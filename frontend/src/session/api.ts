@@ -17,6 +17,7 @@ export async function postSession(submission: SessionSubmission, userId: string)
     await withTimeout(setDoc(sessionDocument(userId, submission.submissionId), {
         date: Timestamp.fromDate(new Date(submission.date)),
         mission: submission.mission,
+        ...(submission.category && { category: submission.category }),
         targetTimeSeconds: submission.targetTimeSeconds,
         actualTimeSeconds: submission.actualTimeSeconds
     }), REQUEST_TIMEOUT_MS);

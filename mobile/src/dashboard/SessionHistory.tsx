@@ -48,12 +48,12 @@ function SessionCompletion({ percentage }: { percentage: number }) {
 
 interface SessionLineProps {
     mission: string;
-    session: Pick<HistorySession, 'targetTimeSeconds' | 'actualTimeSeconds' | 'percentageCompleted'>;
+    session: Pick<HistorySession, 'category' | 'targetTimeSeconds' | 'actualTimeSeconds' | 'percentageCompleted'>;
     /** The menu of the session, when the user may change it. Its slot keeps its width without one, so the rings line up. */
     menu?: ReactNode;
 }
 
-/** Draw a session on two lines, the mission and then its times, with its completion and its menu at the end. */
+/** Draw a session on two lines, the mission and then its category and its times, with its completion and its menu at the end. */
 function SessionLine({ mission, session, menu }: SessionLineProps) {
     const t = useT();
     return (
@@ -61,6 +61,7 @@ function SessionLine({ mission, session, menu }: SessionLineProps) {
             <View style={styles.info}>
                 <Text style={styles.mission}>{mission}</Text>
                 <Text style={styles.times}>
+                    {session.category && `${t(`category.${session.category}`)} · `}
                     {t('session.focused', { time: formatDurationCompact(session.actualTimeSeconds) })}
                     {' · '}
                     {t('session.target', { time: formatDurationCompact(session.targetTimeSeconds) })}

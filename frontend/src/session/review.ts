@@ -10,7 +10,7 @@ import type { ScreenName } from '../types/screens';
 import type { SessionSubmission } from '../types/session';
 import { postSession } from './api';
 import { getMissionError } from './plan';
-import { planDraftStore, sessionStore, updateActiveSession } from './state';
+import { EMPTY_PLAN, planDraftStore, sessionStore, updateActiveSession } from './state';
 import { clearActiveSession, persistActiveSession, sessionQueue } from './storage';
 import { resetSessionState, resumeSession } from './timer';
 import { focusStore, reviewStore } from './ui-state';
@@ -39,7 +39,7 @@ export function handleMissionChange(value: string): void {
 function resetApp(): void {
     sessionStore.update({ pendingSubmission: null });
     resetSessionState();
-    planDraftStore.set({ mission: '', targetTime: '00:00' });
+    planDraftStore.set(EMPTY_PLAN);
     try {
         clearActiveSession();
     } catch (error) {
@@ -54,6 +54,7 @@ function takeSubmission(): SessionSubmission {
         submissionId: crypto.randomUUID(),
         date: new Date().toISOString(),
         mission: active.currentMission,
+        category: active.category,
         targetTimeSeconds: active.targetTimeSeconds,
         actualTimeSeconds: active.actualTimeSeconds
     };

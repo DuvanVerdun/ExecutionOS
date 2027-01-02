@@ -29,12 +29,22 @@ afterEach(() => {
 
 describe('finishing a session', () => {
     it('saves it and clears the work', async () => {
-        planDraftStore.set({ mission: 'Write', targetTime: '00:10' });
+        planDraftStore.set({ mission: 'Write', targetTime: '00:10', category: 'shallow' });
         expect(await finish()).toBe('saved');
         expect(writes).toHaveLength(1);
         expect(sessionStore.get().active.currentMission).toBe('');
         expect(planDraftStore.get().mission).toBe('');
         expect(await sessionQueue.load('u1')).toEqual([]);
+    });
+
+    it('saves the category, and writes none for a session without one', async () => {
+        updateActiveSession({ category: 'shallow' });
+        await finish();
+        expect(writes[0]?.data).toHaveProperty('category', 'shallow');
+
+        updateActiveSession({ currentMission: 'Write', targetTimeSeconds: 600, actualTimeSeconds: 300 });
+        await finish();
+        expect(writes[1]?.data).not.toHaveProperty('category');
     });
 
     it('saves the mission and the times that were on screen, under the ID of the submission', async () => {

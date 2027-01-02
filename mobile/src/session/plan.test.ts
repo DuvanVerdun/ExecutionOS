@@ -26,8 +26,8 @@ describe('validateMissionFields', () => {
 
 describe('startWork', () => {
     it('starts the timer with the mission and the target', () => {
-        startWork('Write tests', '00:25');
-        expect(sessionStore.get().active).toMatchObject({ currentMission: 'Write tests', targetTimeSeconds: 1500, isTimerRunning: true });
+        startWork('Write tests', '00:25', 'shallow');
+        expect(sessionStore.get().active).toMatchObject({ currentMission: 'Write tests', category: 'shallow', targetTimeSeconds: 1500, isTimerRunning: true });
         resetSessionState();
     });
 });

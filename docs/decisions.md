@@ -5,6 +5,10 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-01 — Sessions saved before categories stay without one
+
+Every new session is Shallow or Deep. The older ones are not filled in with a guess: they have no category and show none.
+
 ## 2027-01-01 — The README shows four phone screens above the web dashboard
 
 Plan, Focus, Review and the calendar, in one image without the bars of the phone. They follow the product loop. The phone

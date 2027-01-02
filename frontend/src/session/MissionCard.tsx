@@ -1,22 +1,26 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
 import { useT } from '../i18n/i18n';
+import type { SessionCategory } from '../types/session';
+import { CategoryPicker } from './CategoryPicker';
 import type { MissionValidationError } from './plan';
 
 interface MissionCardProps {
     mission: string;
     targetTime: string;
+    category: SessionCategory;
     error: MissionValidationError | null;
     missionInputRef: RefObject<HTMLInputElement | null>;
     targetTimeInputRef: RefObject<HTMLInputElement | null>;
     onMissionChange: (value: string) => void;
     onTargetTimeChange: (value: string) => void;
+    onCategoryChange: (category: SessionCategory) => void;
     onStart: () => void;
 }
 
 /** Draw the mission card. */
 export function MissionCard({
-    mission, targetTime, error, missionInputRef, targetTimeInputRef,
-    onMissionChange, onTargetTimeChange, onStart
+    mission, targetTime, category, error, missionInputRef, targetTimeInputRef,
+    onMissionChange, onTargetTimeChange, onCategoryChange, onStart
 }: MissionCardProps) {
     const t = useT();
     const pendingCaret = useRef<number | null>(null);
@@ -96,6 +100,7 @@ export function MissionCard({
                     {error?.field === 'targetTime' ? error.message : ''}
                 </p>
             </div>
+            <CategoryPicker category={category} onChange={onCategoryChange} />
             <button type="button" id="plan-start-work-btn" className="cta-button" onClick={onStart}>
                 {t('mission.start')}
             </button>

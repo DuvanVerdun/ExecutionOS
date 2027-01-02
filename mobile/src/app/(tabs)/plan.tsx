@@ -14,7 +14,7 @@ export default function PlanScreen() {
     const router = useRouter();
     const space = useBarSpace();
     const spaceBelow = useKeyboardOpen() ? 0 : space.bottom;
-    const { mission, targetTime } = useStore(planDraftStore);
+    const { mission, targetTime, category } = useStore(planDraftStore);
     const [error, setError] = useState<MissionValidationError | null>(null);
 
     /** Validate the plan, start the timer and open Focus. */
@@ -22,7 +22,7 @@ export default function PlanScreen() {
         const validationError = validateMissionFields(mission, targetTime);
         setError(validationError);
         if (validationError) return;
-        startWork(mission, targetTime);
+        startWork(mission, targetTime, category);
         router.push('/session');
     }
 
@@ -31,9 +31,11 @@ export default function PlanScreen() {
             <KeyboardAvoidingView behavior="padding" style={styles.screen}>
                 <ScrollView contentContainerStyle={[styles.content, { paddingTop: space.top + 16, paddingBottom: spaceBelow + 16 }]} keyboardShouldPersistTaps="handled">
                     <MissionCard
+                        category={category}
                         error={error}
                         mission={mission}
                         targetTime={targetTime}
+                        onCategoryChange={(value) => { planDraftStore.update({ category: value }); }}
                         onMissionChange={(value) => { planDraftStore.update({ mission: value }); setError(null); }}
                         onStart={handleStartWork}
                         onTargetTimeChange={(value) => { planDraftStore.update({ targetTime: value }); setError(null); }}

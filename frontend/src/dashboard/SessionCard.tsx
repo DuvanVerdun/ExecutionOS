@@ -42,12 +42,12 @@ interface SessionRowProps {
     isMissionMuted?: boolean;
     /** What goes before the times, such as who worked the session. */
     author?: ReactNode;
-    session: Pick<HistorySession, 'targetTimeSeconds' | 'actualTimeSeconds' | 'percentageCompleted'>;
+    session: Pick<HistorySession, 'category' | 'targetTimeSeconds' | 'actualTimeSeconds' | 'percentageCompleted'>;
     /** The menu of the session, when the user may change it. Its slot keeps its width without one, so the rings line up. */
     menu?: ReactNode;
 }
 
-/** Draw a session on two lines, the mission and then its times, with its completion and its menu at the end. */
+/** Draw a session on two lines, the mission and then its category and its times, with its completion and its menu at the end. */
 export function SessionRow({ mission, isMissionMuted = false, author, session, menu }: SessionRowProps) {
     const t = useT();
     return (
@@ -56,6 +56,7 @@ export function SessionRow({ mission, isMissionMuted = false, author, session, m
                 <p className={isMissionMuted ? 'dashboard-session-mission is-muted' : 'dashboard-session-mission'}>{mission}</p>
                 <p className="dashboard-session-times">
                     {author}
+                    {session.category && `${t(`category.${session.category}`)} · `}
                     {t('session.focused', { time: formatDurationHoursMinutes(session.actualTimeSeconds) })}
                     {' · '}
                     {t('session.target', { time: formatDurationHoursMinutes(session.targetTimeSeconds) })}

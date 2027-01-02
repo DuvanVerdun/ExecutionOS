@@ -34,9 +34,10 @@ describe('validateMissionFields', () => {
 describe('startWork', () => {
     it('starts the timer with the mission and the target, and shows Focus', () => {
         screenStore.set({ screen: 'plan' });
-        startWork('Write tests', '00:25');
+        startWork('Write tests', '00:25', 'shallow');
         const { active } = sessionStore.get();
         expect(active.currentMission).toBe('Write tests');
+        expect(active.category).toBe('shallow');
         expect(active.targetTimeSeconds).toBe(1500);
         expect(active.isTimerRunning).toBe(true);
         expect(Number.isNaN(Date.parse(active.startTimestamp))).toBe(false);
@@ -47,7 +48,7 @@ describe('startWork', () => {
     it('takes turns between the two Review designs, starting with the ring', () => {
         const designs = ['One', 'Two', 'Three'].map(/** Start a session and read its design. */ (mission) => {
             sessionStore.update({ active: createEmptyActiveSession() });
-            startWork(mission, '00:25');
+            startWork(mission, '00:25', 'deep');
             pauseSession();
             return sessionStore.get().active.reviewDesign;
         });

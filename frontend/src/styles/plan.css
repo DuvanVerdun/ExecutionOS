@@ -99,6 +99,38 @@
     color: var(--color-cta);
 }
 
+.plan-category {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    box-sizing: border-box;
+    width: 100%;
+    padding: calc(4 * var(--plan-size-unit));
+    border: var(--plan-size-unit) solid var(--color-border);
+    border-radius: calc(12 * var(--plan-size-unit));
+}
+
+.plan-category-option {
+    padding: calc(10 * var(--plan-size-unit));
+    border: none;
+    border-radius: calc(8 * var(--plan-size-unit));
+    background: none;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--plan-control-font-size);
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.plan-category-option:hover,
+.plan-category-option[aria-pressed="true"] {
+    color: var(--color-white);
+}
+
+.plan-category-option[aria-pressed="true"] {
+    background-color: var(--color-border);
+}
+
 #plan-start-work-btn {
     width: 100%;
     padding: calc(16 * var(--plan-size-unit)) calc(24 * var(--plan-size-unit));

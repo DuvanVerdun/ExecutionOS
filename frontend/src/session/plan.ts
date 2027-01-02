@@ -1,6 +1,7 @@
 import { t } from '../i18n/i18n';
 import { parseHHMMToSeconds } from '../lib/durations';
 import { navigateTo } from '../shared/navigation';
+import type { SessionCategory } from '../types/session';
 import { updateActiveSession } from './state';
 import { takeNextReviewDesign } from './storage';
 import { startTimer } from './timer';
@@ -39,9 +40,10 @@ export function validateMissionFields(mission: string, targetTime: string): Miss
 }
 
 /** Start a timestamp-based work session from a valid plan. */
-export function startWork(mission: string, targetTime: string): void {
+export function startWork(mission: string, targetTime: string, category: SessionCategory): void {
     updateActiveSession({
         currentMission: mission,
+        category,
         targetTimeSeconds: parseHHMMToSeconds(targetTime),
         startTimestamp: new Date().toISOString(),
         reviewDesign: takeNextReviewDesign()

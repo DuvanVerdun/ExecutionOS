@@ -3,19 +3,23 @@ import { useT } from '@/i18n/i18n';
 import type { MissionValidationError } from '@/session/plan';
 import { colors, fonts } from '@/theme';
 import { Button } from '@/components/Button';
+import type { SessionCategory } from '@/types/session';
+import { CategoryPicker } from '@/session/CategoryPicker';
 import { TimeInput } from '@/session/TimeInput';
 
 interface MissionCardProps {
     mission: string;
     targetTime: string;
+    category: SessionCategory;
     error: MissionValidationError | null;
     onMissionChange: (value: string) => void;
     onTargetTimeChange: (value: string) => void;
+    onCategoryChange: (category: SessionCategory) => void;
     onStart: () => void;
 }
 
 /** Draw the mission card: what to work on, for how long, and the button that starts the work. The Plan screen uses it. */
-export function MissionCard({ mission, targetTime, error, onMissionChange, onTargetTimeChange, onStart }: MissionCardProps) {
+export function MissionCard({ mission, targetTime, category, error, onMissionChange, onTargetTimeChange, onCategoryChange, onStart }: MissionCardProps) {
     const t = useT();
     return (
         <View style={styles.card}>
@@ -37,6 +41,7 @@ export function MissionCard({ mission, targetTime, error, onMissionChange, onTar
                 <TimeInput isInvalid={error?.field === 'targetTime'} label={t('mission.timeLabel')} value={targetTime} onChange={onTargetTimeChange} />
                 {error?.field === 'targetTime' && <Text style={[styles.error, styles.centered]}>{error.message}</Text>}
             </View>
+            <CategoryPicker category={category} onChange={onCategoryChange} />
             <Button label={t('mission.start')} onPress={onStart} />
         </View>
     );

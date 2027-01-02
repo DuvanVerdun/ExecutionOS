@@ -60,7 +60,7 @@ src/
   header/        Header, and moving between its screens
   auth/          state, api, identity, logout, sign-out-watch, progress, layout, AuthShell, Register and Login screens
   session/       state, ui-state, records (live copy of the sessions), api (writes), timer, storage (active session +
-                 offline queue), sync, plan, focus, review, MissionCard, Plan screen, SessionScreen
+                 offline queue), sync, plan, focus, review, MissionCard, CategoryPicker, Plan screen, SessionScreen
                  (Focus and Review), SessionRing, transition
   dashboard/     api, stats (derives the numbers), dashboard (state and loading flows), chart-math, TrendChart,
                  SummaryCards, SessionHistory, SessionCard, EditMissionModal, DashboardScreen
@@ -192,23 +192,26 @@ its next tick. `public/favicon.svg` is the idle ring, and `favicon.png` is the f
 
 ## Data Model
 
-The database stores facts: the mission, the target, the time worked, the date and the owner. Completion, totals,
+The database stores facts: the mission, the category, the target, the time worked, the date and the owner. Completion, totals,
 averages and streaks are derived from them, never stored.
 
 ```
 users/{userId}                      email, username (only the imported accounts have this document)
-users/{userId}/sessions/{id}        date (timestamp), mission, targetTimeSeconds, actualTimeSeconds
+users/{userId}/sessions/{id}        date (timestamp), mission, targetTimeSeconds, actualTimeSeconds,
+                                    category (optional)
 ```
 
 - A session belongs to the user in its path. The id is the `submissionId` the app created when the session finished, so
   saving it again writes the same document. Sessions imported without one are `legacy-<old id>`.
 - A mission is 1 to 200 characters (the apps allow 50). The target is above 0, and the time worked is 0 or more.
+- The category is `shallow` or `deep`. Sessions from before version 0.14, and from older installed apps, do not have the
+  field.
 - Imported users keep their old id as their Firebase id. `username` is kept for later and nothing reads it.
 
 ### Rules
 
-A user reads and deletes their own sessions, creates them with exactly the four fields, and can change only the mission.
-Times and dates never change. Nothing else is allowed: no one lists users or writes a user document.
+A user reads and deletes their own sessions, creates them with exactly the fields above, and can change only the mission.
+Times, dates and categories never change. Nothing else is allowed: no one lists users or writes a user document.
 
 `firebase/test-rules.mjs` checks this against the real project with two temporary accounts that it removes:
 `npm test -- <service account key>` in `firebase/`. Deploy with `npm run deploy`. There is no emulator.

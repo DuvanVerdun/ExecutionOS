@@ -70,6 +70,10 @@ export const es: Partial<Record<TranslationKey, string>> = {
     'mission.minutesRange': 'Ingresa minutos entre 00 y 59.',
     'mission.timeZero': 'Elige un tiempo de enfoque mayor que cero.',
 
+    'category.label': 'Categoría',
+    'category.shallow': 'Superficial',
+    'category.deep': 'Profundo',
+
     'focus.pause': 'Pausar',
     'focus.resume': 'Reanudar',
     'focus.stop': 'Detener',

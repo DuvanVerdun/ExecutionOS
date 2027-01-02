@@ -2,6 +2,11 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.14.0 — Shallow or Deep (Jan 1, 2027)
+
+- Plan asks for the category of the session: Shallow or Deep. Deep comes selected.
+- The Dashboard shows the category of each session before its times. Sessions from before this version have none.
+
 ## v0.13.1 — Auth and Session Card Fixes (Jan 1, 2027)
 
 - When the flame is beside the title on Login and Register, the title is aligned to the right.
