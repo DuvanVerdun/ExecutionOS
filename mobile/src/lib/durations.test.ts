@@ -4,6 +4,7 @@ import {
     formatDuration,
     formatDurationHoursMinutes,
     formatDurationHoursMinutesSeconds,
+    formatTargetTime,
     parseHHMMToSeconds
 } from './durations';
 
@@ -40,6 +41,16 @@ describe('formatDurationHoursMinutes', () => {
         [5400, '1h 30m']
     ])('shows %i seconds as %s', (seconds, text) => {
         expect(formatDurationHoursMinutes(seconds)).toBe(text);
+    });
+});
+
+describe('formatTargetTime', () => {
+    it.each([
+        [1500, '25m'],
+        [3600, '1h'],
+        [5400, '1h 30m']
+    ])('shows %i seconds as %s', (seconds, text) => {
+        expect(formatTargetTime(seconds)).toBe(text);
     });
 });
 

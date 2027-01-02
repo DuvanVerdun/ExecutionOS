@@ -229,3 +229,52 @@ html:has(.session-stage) {
         transform: translateY(-22px);
     }
 }
+
+/** What moves from Plan to Focus when a session starts. `session/start-transition.ts` fills this layer, and the real Focus shows when it leaves. */
+.start-transition {
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    font-family: 'Outfit', sans-serif;
+    pointer-events: none;
+}
+
+/** The copy of Plan. Its fixed parts stand inside it, where they were in the window. */
+.start-transition-plan {
+    position: absolute;
+    contain: layout;
+}
+
+.start-transition-plan .plan-container,
+.start-transition-plan .plan-card {
+    transition: none;
+}
+
+.start-transition-plan .plan-card {
+    border-color: transparent;
+    background: none;
+}
+
+.start-transition-plan .plan-mission,
+.start-transition-plan .plan-start,
+.start-transition-plan .plan-time-error {
+    visibility: hidden;
+}
+
+.start-transition-part {
+    position: absolute;
+    box-sizing: border-box;
+    border: 0 solid var(--color-border);
+    white-space: pre;
+    transform-origin: 0 0;
+}
+
+.start-transition-pulse {
+    position: absolute;
+    box-sizing: border-box;
+    border: solid var(--color-cta);
+    border-radius: 50%;
+    opacity: 0;
+}

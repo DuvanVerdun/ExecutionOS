@@ -5,6 +5,9 @@ import { updateActiveSession } from './state';
 import { takeNextReviewDesign } from './storage';
 import { startTimer } from './timer';
 
+/** The focus times that Plan offers as buttons, as HH:MM. */
+export const TIME_PRESETS = ['01:00', '01:30', '02:00', '03:00'] as const;
+
 /** The first problem found in a mission card, and the field it belongs to. */
 export interface MissionValidationError {
     field: 'mission' | 'targetTime';

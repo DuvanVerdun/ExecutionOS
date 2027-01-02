@@ -1,5 +1,5 @@
 import { useT } from '../i18n/i18n';
-import { formatDuration } from '../lib/durations';
+import { formatDuration, formatTargetTime } from '../lib/durations';
 import { useStore } from '../lib/store';
 import { handlePauseResume, handleStopWork } from './focus';
 import { PauseIcon, PlayIcon, StopIcon } from './FocusIcons';
@@ -21,7 +21,7 @@ export function FocusLayer({ isShown }: { isShown: boolean }) {
 
                 <div className="focus-display-container">
                     <p id="focus-mission-display" data-shared="mission">{session.currentMission}</p>
-                    <p id="focus-target-time-display" data-shared="target">{t('review.target', { time: formatDuration(session.targetTimeSeconds) })}</p>
+                    <p id="focus-target-time-display" data-shared="target">{t('review.target', { time: formatTargetTime(session.targetTimeSeconds) })}</p>
                 </div>
 
                 <p id="focus-current-time-display"><span data-shared="time">{formatDuration(session.actualTimeSeconds)}</span></p>

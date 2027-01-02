@@ -60,8 +60,8 @@ src/
   header/        Header, and moving between its screens
   auth/          state, api, identity, logout, sign-out-watch, progress, layout, AuthShell, Register and Login screens
   session/       state, ui-state, records (live copy of the sessions), api (writes), timer, storage (active session +
-                 offline queue), sync, plan, focus, review, MissionCard, CategoryPicker, Plan screen, SessionScreen
-                 (Focus and Review), SessionRing, transition
+                 offline queue), sync, plan, focus, review, MissionCard, TimePicker, CategoryPicker, Plan screen,
+                 SessionScreen (Focus and Review), SessionRing, start-transition (Plan to Focus), transition
   dashboard/     api, stats (derives the numbers), dashboard (state and loading flows), chart-math, TrendChart,
                  SummaryCards, SessionHistory, SessionCard, EditMissionModal, DashboardScreen
   streak/        api, calculate (derives the streak), streak (state and loading flows), StreakPopup, celebration,
@@ -105,6 +105,17 @@ area, then `mobile`, which holds the phone layout.
 - The last screen is saved in `sessionStorage` (`shared/last-screen.ts`) and forgotten at logout.
 - Reaching `login`, `register`, or `loading` clears the Dashboard data and stops listening to the sessions
   (`app/hooks.ts`).
+
+## From Plan to Focus
+
+- Plan leaves the page when Focus comes. So `rememberPlan` measures Plan and copies it right before the session starts, and
+  `playStart` (`start-transition.ts`) moves the copy and the parts over the real Focus. Focus shows when they arrive.
+- When Focus opens in another way, such as after a reload, or with reduced motion on the web, nothing moves.
+- On phones Plan fills what the keyboard leaves visible (`useVisibleArea`), so the card stands on the keyboard.
+- On Android, `places.ts` measures both screens, `start-flight.ts` says where each text goes, and `StartTransition` draws the
+  movement over Focus. The route has `from=plan` while it plays, and then the stack does not animate the screen. If the phone
+  does not measure the texts in time, Focus shows without the movement.
+- The sizes, delays and curves are the same in both apps, so change them in both.
 
 ## Focus and Review
 

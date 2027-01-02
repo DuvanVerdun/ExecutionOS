@@ -2,7 +2,7 @@
 
 ## Current State
 
-**v0.14.2 is shipped** (Jan 2, 2027). The web app is in production on Firebase.
+**v0.15.0 is shipped** (Jan 2, 2027). The web app is in production on Firebase.
 
 - What it delivered is in `docs/changelog.md`, the design in `docs/architecture.md`, and behavior in `docs/product.md`.
 

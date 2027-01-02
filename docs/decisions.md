@@ -5,6 +5,13 @@ Choices that would be easy to undo by accident, and why we made them. Newest fir
 Add an entry when a choice rules out other ways of doing something. Do not rewrite an old entry: add one that replaces
 it. How things work today is in `product.md` and `architecture.md`.
 
+## 2027-01-02 — Plan is a composer, and it becomes Focus
+
+The old card looked weird and its Shallow and Deep picker was too big. Plan exists to start a session, so it has to call
+for that, and on phones it has to feel like a phone app. Of three designs (a ring, a composer and a ruler) the composer
+won, because it looks like a chat. The preset times are 1h, 1h 30m, 2h and 3h. Starting is not a change of screen: Plan
+turns into Focus, like Focus turns into Review.
+
 ## 2027-01-02 — The menu of a session is a layer under the navigation
 
 It could cover the navigation in the Android app, and on the web the navigation covered its options. The menu now scrolls

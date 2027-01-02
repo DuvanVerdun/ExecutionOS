@@ -24,6 +24,14 @@ export function formatDurationHoursMinutes(totalSeconds: number): string {
     return `${minutes}${t('common.minutesShort')}`;
 }
 
+/** Format a target time. Whole hours have no minutes: 1h, 1h 30m, 25m. */
+export function formatTargetTime(totalSeconds: number): string {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    if (hours >= 1 && minutes === 0) return `${hours}h`;
+    return formatDurationHoursMinutes(totalSeconds);
+}
+
 /** Format a duration with unit labels and sub-minute seconds. */
 export function formatDurationHoursMinutesSeconds(totalSeconds: number): string {
     const hours = Math.floor(totalSeconds / 3600);

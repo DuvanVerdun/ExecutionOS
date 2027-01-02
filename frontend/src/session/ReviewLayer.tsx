@@ -1,6 +1,6 @@
 import { useT } from '../i18n/i18n';
 import { withCssVariables } from '../lib/css';
-import { formatDurationHoursMinutesSeconds } from '../lib/durations';
+import { formatDurationHoursMinutesSeconds, formatTargetTime } from '../lib/durations';
 import { useStore } from '../lib/store';
 import { handleContinueWork, handleFinishWork, handleMissionChange } from './review';
 import { ReviewMission } from './ReviewMission';
@@ -16,7 +16,7 @@ function ReviewHeader() {
     return (
         <div className="review-header">
             <ReviewMission mission={session.currentMission} disabled={isFinishing || pendingSubmission !== null} onChange={handleMissionChange} />
-            <p id="review-target-time-display" data-shared="target">{t('review.target', { time: formatDurationHoursMinutesSeconds(session.targetTimeSeconds) })}</p>
+            <p id="review-target-time-display" data-shared="target">{t('review.target', { time: formatTargetTime(session.targetTimeSeconds) })}</p>
         </div>
     );
 }

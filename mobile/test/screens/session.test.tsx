@@ -3,7 +3,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import SessionScreen from '@/app/session';
 import { setSignedIn } from '@/auth/state';
 import type { SessionPhase } from '@/session/motion';
-import { sessionStore, updateActiveSession } from '@/session/state';
+import { rememberPlan } from '@/session/start';
+import { EMPTY_PLAN, sessionStore, updateActiveSession } from '@/session/state';
 import { resetSessionState } from '@/session/timer';
 import type { ActiveSession } from '@/types/session';
 import { writes } from '../firebase';
@@ -63,5 +64,18 @@ describe.each(['ring', 'sheet'] as const)('the session screen with the %s design
         await act(() => jest.advanceTimersByTimeAsync(5000));
         expect(writes).toHaveLength(1);
         expect(router.replace).toHaveBeenCalledWith('/streak');
+    });
+});
+
+describe('the start of a session', () => {
+    it('shows Focus without the movement when the phone does not measure the texts of Plan', async () => {
+        const box = { left: 0, top: 0, width: 300, height: 56 };
+        rememberPlan({ draft: { ...EMPTY_PLAN, mission: 'Write' }, boxes: new Map([['card', box], ['mission', box], ['start', box]]), headingSize: 64, isKeyboardOpen: true });
+        updateActiveSession({ currentMission: 'Write', targetTimeSeconds: 3600, startTimestamp: new Date().toISOString(), isTimerRunning: true });
+        jest.mocked(useLocalSearchParams).mockReturnValue({ from: 'plan' });
+        await render(<SessionScreen />);
+        await act(() => jest.advanceTimersByTimeAsync(600));
+        expect(router.setParams).toHaveBeenCalledWith({ from: undefined });
+        expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
     });
 });

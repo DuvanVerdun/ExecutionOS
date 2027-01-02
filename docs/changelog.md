@@ -2,6 +2,17 @@
 
 Each version has one entry. Versions are named as `AGENTS.md` says.
 
+## v0.15.0 — Plan Becomes Focus (Jan 2, 2027)
+
+- The Plan card looks like the box of a chat. On phones it stands at the bottom, and follows the keyboard.
+- The time is one tap: 1h, 1h 30m, 2h or 3h, or any other typed as HH:MM. It starts on 1h. On the web the digits now come
+  in from the right, like in the Android app.
+- The category is one button that changes between Deep and Shallow.
+- Start Work turns Plan into Focus: the card becomes the ring, the mission and the time fly to their places, and the
+  button splits into Pause and Stop. Deep work leaves with three red pulses, and shallow work with one.
+- Enter starts the session.
+- Focus and Review write a target of whole hours as "1h".
+
 ## v0.14.2 — Session Menu Under the Navigation (Jan 2, 2027)
 
 - On phones, there is always space after the last session, so its menu opens above the navigation.

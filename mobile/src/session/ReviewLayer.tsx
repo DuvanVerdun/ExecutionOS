@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Button } from '@/components/Button';
 import { useT } from '@/i18n/i18n';
-import { formatDurationHoursMinutesSeconds } from '@/lib/durations';
+import { formatDurationHoursMinutesSeconds, formatTargetTime } from '@/lib/durations';
 import { useStore } from '@/lib/store';
 import { colors, fonts } from '@/theme';
 import type { ActiveSession } from '@/types/session';
@@ -53,7 +53,7 @@ function ReviewHeader({ session, isShown, missionSize }: { session: ActiveSessio
                 onChange={handleMissionChange}
             />
             <SharedPart layer="review" part="target" size={TARGET_SIZE}>
-                <Text style={styles.label}>{t('review.target', { time: formatDurationHoursMinutesSeconds(session.targetTimeSeconds) })}</Text>
+                <Text style={styles.label}>{t('review.target', { time: formatTargetTime(session.targetTimeSeconds) })}</Text>
             </SharedPart>
         </View>
     );

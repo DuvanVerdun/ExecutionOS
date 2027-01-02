@@ -18,6 +18,11 @@ import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
+/** Return whether a session was started on Plan. Its screen moves by itself, so it opens without an animation. */
+function cameFromPlan(params: object | undefined): boolean {
+    return params !== undefined && 'from' in params && params.from === 'plan';
+}
+
 /** The first thing the app does: load the fonts and the language, restore the sign-in and the saved work, and show the screens of the user who is signed in or out. */
 export default function RootLayout() {
     const [areFontsLoaded] = useFonts({ Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold });
@@ -59,7 +64,7 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}>
                 <Stack.Protected guard={status === 'signedIn'}>
                     <Stack.Screen name="(tabs)" />
-                    <Stack.Screen name="session" options={{ gestureEnabled: false, animation: 'fade' }} />
+                    <Stack.Screen name="session" options={({ route }) => ({ gestureEnabled: false, animation: cameFromPlan(route.params) ? 'none' : 'fade' })} />
                     <Stack.Screen name="streak" options={{ gestureEnabled: false, animation: 'fade' }} />
                 </Stack.Protected>
                 <Stack.Protected guard={status === 'signedOut'}>
